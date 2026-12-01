@@ -1,0 +1,30 @@
+sku,nombre,categoria,unidad_medida,precio,costo,stock,stock_minimo
+CEM-001,Cemento gris Argos 42.5 kg,Cemento y agregados,saco,245.00,191.10,850,85
+CEM-002,Cemento blanco 25 kg,Cemento y agregados,saco,410.00,319.80,60,6
+AGR-010,Arena de río (m³),Cemento y agregados,unidad,650.00,507.00,40,5
+AGR-011,"Grava 3/4"" (m³)",Cemento y agregados,unidad,780.00,608.40,35,5
+CAL-005,Cal hidratada 20 kg,Cemento y agregados,saco,120.00,93.60,200,20
+VAR-038,"Varilla corrugada 3/8"" x 6 m grado 40",Acero y varilla,unidad,118.50,92.43,1200,120
+VAR-012,"Varilla corrugada 1/2"" x 6 m grado 60",Acero y varilla,unidad,215.00,167.70,900,90
+ALM-016,Alambre de amarre calibre 16,Acero y varilla,libra,28.00,21.84,500,50
+MAL-660,Malla electrosoldada 6x6 (rollo),Acero y varilla,unidad,3150.00,2457.00,18,5
+BLQ-15,Bloque de concreto 15x20x40,Bloques y ladrillos,unidad,17.50,13.65,9000,900
+BLQ-20,Bloque de concreto 20x20x40,Bloques y ladrillos,unidad,21.00,16.38,6000,600
+LAD-01,Ladrillo rafón,Bloques y ladrillos,unidad,6.25,4.88,15000,1500
+PVC-050,"Tubo PVC 1/2"" SDR-13.5 x 6 m",Tubería y plomería,unidad,92.00,71.76,300,30
+PVC-400,"Tubo PVC 4"" drenaje x 6 m",Tubería y plomería,unidad,520.00,405.60,80,8
+PVC-C05,"Codo PVC 1/2"" x 90° (caja 50)",Tubería y plomería,caja,310.00,241.80,25,5
+PEG-PVC,Pegamento PVC 1/4 galón,Tubería y plomería,unidad,265.00,206.70,70,7
+ELE-THHN12,Cable THHN #12 (rollo 100 m),Eléctrico,unidad,1890.00,1474.20,45,5
+ELE-CAJ,Caja rectangular metálica 2x4,Eléctrico,unidad,18.00,14.04,600,60
+ELE-BRK20,Breaker 1 polo 20 A,Eléctrico,unidad,165.00,128.70,120,12
+PIN-LAT-B,Pintura látex blanca (cubeta 5 galones),Pintura,unidad,1650.00,1287.00,30,5
+PIN-ANT-R,Anticorrosivo rojo óxido (galón),Pintura,unidad,495.00,386.10,55,6
+SEL-ACR,Sellador acrílico (galón),Pintura,unidad,380.00,296.40,40,5
+HER-CAR,Carretilla 5.5 pies³ llanta neumática,Herramientas,unidad,1450.00,1131.00,12,5
+HER-PAL,Pala cuadrada mango de madera,Herramientas,unidad,210.00,163.80,48,5
+HER-NIV,"Nivel de aluminio 24""",Herramientas,unidad,285.00,222.30,20,5
+FER-CLV3,"Clavo de 3"" (caja 25 lb)",Ferretería,caja,590.00,460.20,64,6
+FER-TOR,"Tornillo para lámina 1"" (caja 100)",Ferretería,caja,145.00,113.10,90,9
+LAM-ZIN,Lámina de zinc ondulada cal. 26 x 12 pies,Techos,unidad,465.00,362.70,350,35
+LAM-TRP,Lámina troquelada esmaltada cal. 26 x 12 pies,Techos,unidad,690.00,538.20,140,14

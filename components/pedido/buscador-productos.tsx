@@ -124,6 +124,8 @@ function ResultadoProducto({
   enPedido: number;
   onAgregar: () => void;
 }) {
+  // Sin stock no bloquea: se puede pedir "bajo pedido" y despacho lo confirma
+  // al preparar (el stock se descuenta al despachar). Decisión 2026-12-01.
   const sinStock = producto.stock <= 0;
   const yaAgregado = enPedido > 0;
 
@@ -131,9 +133,8 @@ function ResultadoProducto({
     <li>
       <button
         type="button"
-        disabled={sinStock}
         onClick={onAgregar}
-        aria-label={`Agregar ${producto.nombre}${yaAgregado ? `, ya tienes ${formatearCantidad(enPedido)}` : ""}`}
+        aria-label={`Agregar ${producto.nombre}${sinStock ? ", bajo pedido" : ""}${yaAgregado ? `, ya tienes ${formatearCantidad(enPedido)}` : ""}`}
         className={cn(
           "flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors outline-none hover:bg-accent focus-visible:bg-accent disabled:cursor-not-allowed disabled:opacity-50",
           yaAgregado && "bg-success/5",
@@ -146,7 +147,12 @@ function ResultadoProducto({
             {" · "}
             <span className="uppercase">{producto.unidad}</span>
             {" · "}
-            {sinStock ? "Sin stock" : formatearMoneda(producto.precio)}
+            {formatearMoneda(producto.precio)}
+            {sinStock && (
+              <span className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700 dark:text-amber-400">
+                Bajo pedido
+              </span>
+            )}
           </p>
         </div>
         {yaAgregado ? (

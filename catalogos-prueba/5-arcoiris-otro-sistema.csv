@@ -1,0 +1,13 @@
+﻿Cod. Artículo;Descripción;Familia;U/M;Precio Venta;Existencias
+VAR-038;"Varilla corrugada 3/8"" x 6 m grado 40";Acero y varilla;unidad;118,50;1200
+VAR-012;"Varilla corrugada 1/2"" x 6 m grado 60";Acero y varilla;unidad;215,00;900
+ALM-016;Alambre de amarre calibre 16;Acero y varilla;libra;28,00;500
+MAL-660;Malla electrosoldada 6x6 (rollo);Acero y varilla;unidad;3150,00;18
+BLQ-15;Bloque de concreto 15x20x40;Bloques y ladrillos;unidad;17,50;9000
+BLQ-20;Bloque de concreto 20x20x40;Bloques y ladrillos;unidad;21,00;6000
+LAD-01;Ladrillo rafón;Bloques y ladrillos;unidad;6,25;15000
+PVC-050;"Tubo PVC 1/2"" SDR-13.5 x 6 m";Tubería y plomería;unidad;92,00;300
+PVC-400;"Tubo PVC 4"" drenaje x 6 m";Tubería y plomería;unidad;520,00;80
+PVC-C05;"Codo PVC 1/2"" x 90° (caja 50)";Tubería y plomería;caja;310,00;25
+PEG-PVC;Pegamento PVC 1/4 galón;Tubería y plomería;unidad;265,00;70
+ELE-THHN12;Cable THHN #12 (rollo 100 m);Eléctrico;unidad;1890,00;45

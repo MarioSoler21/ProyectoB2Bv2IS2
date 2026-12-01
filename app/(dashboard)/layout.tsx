@@ -1,5 +1,3 @@
-import { redirect } from "next/navigation";
-
 import { BrandLogo } from "@/components/brand-logo";
 import { DashboardNav } from "@/components/dashboard-nav";
 import { ConTecnologiaPedidly } from "@/components/logo-pedidly";
@@ -7,10 +5,12 @@ import { MarcaDeAgua } from "@/components/marca-de-agua";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { getSession, type Session } from "@/lib/session";
+import { type Session } from "@/lib/session";
+import { exigirSesion } from "@/lib/auth/acceso";
 import { getTenantBranding } from "@/lib/data/admin";
 import { brandingStyle, type TenantBranding } from "@/lib/branding";
 import { ROL_LABEL } from "@/lib/admin-labels";
+import { seccionesPermitidas } from "@/lib/auth/permisos";
 import { salirDelTenant, cambiarNegocio } from "./actions";
 import { MenuMovil } from "./_components/menu-movil";
 
@@ -19,11 +19,8 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const tenant = await getSession();
-
-  if (!tenant) {
-    redirect("/login");
-  }
+  // Sin mensualidad al día o sin la carga inicial, a /suscripcion o /bienvenida.
+  const tenant = await exigirSesion();
 
   const branding = await getTenantBranding(tenant.id);
   const logo = (
@@ -78,7 +75,7 @@ function ContenidoLateral({
           <ThemeToggle />
         </div>
         <Separator className="my-4" />
-        <DashboardNav />
+        <DashboardNav permitidas={seccionesPermitidas(tenant.rol)} />
       </div>
 
       <div className="space-y-2">

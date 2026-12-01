@@ -15,9 +15,14 @@ export default function Home() {
         <LogoPedidly priority className="h-16 sm:h-20" />
       </h1>
       <p className="max-w-sm text-muted-foreground">{PRODUCTO.lema}.</p>
-      <Button asChild size="lg">
-        <Link href="/login">Entrar</Link>
-      </Button>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Button asChild size="lg">
+          <Link href="/registro">Crear cuenta</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link href="/login">Entrar</Link>
+        </Button>
+      </div>
     </main>
   );
 }

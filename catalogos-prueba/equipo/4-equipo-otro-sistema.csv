@@ -1,0 +1,9 @@
+﻿Código empleado;Empleado;Cargo;E-mail;Móvil;Fecha ingreso;Salario
+EMP-001;Lucía Herrera;Gerente general;lucia.herrera@arcoiris.example;0000-2005;01/03/2024;12000
+EMP-002;Carlos Mejía;Ejecutivo de ventas;carlos.mejia@arcoiris.example;0000-2001;02/03/2024;13500
+EMP-003;Sofía Lara;Vendedora de ruta;sofia.lara@arcoiris.example;0000-2002;03/03/2024;15000
+EMP-004;Andrés Ponce;Agente de preventa;andres.ponce@arcoiris.example;0000-2006;04/03/2024;16500
+EMP-005;Pedro Gómez;Motorista / despacho;pedro.gomez@arcoiris.example;0000-2003;05/03/2024;18000
+EMP-006;Karen Ávila;Facturación y despacho;karen.avila@arcoiris.example;0000-2007;06/03/2024;19500
+EMP-007;Marvin Cruz;Bodeguero;;0000-2004;07/03/2024;21000
+EMP-008;José Banegas;Auxiliar de bodega;;0000-2008;08/03/2024;22500

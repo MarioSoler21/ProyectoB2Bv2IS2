@@ -1,0 +1,9 @@
+Lista de clientes nuevos (pasados por los vendedores)
+
+- Ferretería Los Pinos, don Ernesto Reyes, 0000-3001, col. Los Pinos frente a la iglesia, ruta sur. Lo lleva Sofía
+- Constructora Mendoza (ing. Paola Mendoza) tel 0000-3002 - obra en Res. Altos de Loarque - zona este - contratista, quiere crédito
+- Pulpería La Esquinita / doña Chepita / 0000-3003 / Aldea Las Tapias, ruta norte
+- Maestro de obra Ramón Ortiz 0000-3004 (paga contado) - col. 21 de Octubre
+- Distribuidora El Progreso, mayorista, encargado Hugo Pineda 0000-3005, carretera al sur km 4, vendedor carlos.mejia@arcoiris.example
+
+ojo: confirmar dirección de doña Chepita

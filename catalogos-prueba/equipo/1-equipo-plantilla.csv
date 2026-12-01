@@ -1,0 +1,9 @@
+nombre,email,rol,telefono,contrasena,pin
+Lucía Herrera,lucia.herrera@arcoiris.example,admin,0000-2005,,
+Carlos Mejía,carlos.mejia@arcoiris.example,vendedor,0000-2001,,
+Sofía Lara,sofia.lara@arcoiris.example,vendedor,0000-2002,,
+Andrés Ponce,andres.ponce@arcoiris.example,vendedor,0000-2006,,
+Pedro Gómez,pedro.gomez@arcoiris.example,despacho,0000-2003,,
+Karen Ávila,karen.avila@arcoiris.example,despacho,0000-2007,,
+Marvin Cruz,,operador_bodega,0000-2004,,4821
+José Banegas,,operador_bodega,0000-2008,,7314

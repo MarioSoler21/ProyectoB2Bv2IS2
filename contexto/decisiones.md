@@ -41,3 +41,75 @@ no deben sincronizarse con OneDrive ni mezclarse con este repo.
 ### Roadmap guiado por la revisión comercial — 2026-11-26
 El orden de trabajo sale de `revision-comercial.md`: primero lo que piden más
 distribuidoras y lo que tiene base en la BD.
+
+### Matriz de permisos única, chequeada en el servidor — 2026-11-27
+`lib/auth/permisos.ts` define qué puede cada rol; el menú y los guardas del
+servidor leen la misma matriz. Cada página llama `exigirPermiso` y cada
+acción `sesionConPermiso`, no basta con esconder el botón.
+**Por qué:** el admin usa `service_role` (se salta RLS); sin chequeo en el
+servidor un vendedor podía cambiar precios o hacerse admin.
+(Reemplaza en parte "el resto de roles ve todo": ahora despacho no entra a
+Mis clientes.)
+
+### Cambios de estado y stock solo por funciones Postgres — 2026-11-27
+`cambiar_estado_pedidos`, `deshacer_estado_pedidos` y
+`registrar_movimiento_stock` hacen estado + historial + stock en una
+transacción. Solo `service_role` puede llamarlas.
+**Por qué:** que no quede un pedido despachado sin su salida de stock, ni un
+deshacer elegido por el navegador.
+
+### Deshacer lee el historial y vence a los 15 minutos — 2026-11-27
+El estado al que vuelve un pedido sale de `pedido_historial`, nunca del
+cliente. Pasados 15 minutos ya no se deshace (hay que anular o editar).
+
+### Editar un pedido no cambia el precio pactado — 2026-11-27
+Las líneas existentes conservan su precio; solo los productos agregados
+toman el precio vigente del catálogo. Cada edición queda en el historial.
+
+### Plan e identificador de empresa no los cambia el cliente — 2026-11-27
+Se muestran de solo lectura en Configuración; los cambia el equipo de
+Pedidly.
+
+### PIN hasheado con bcrypt — 2026-11-27
+`usuarios.pin` se guarda con `extensions.crypt`; la app solo sabe si hay PIN
+o no. El acceso con correo vive en Supabase Auth y `usuarios.email` es copia
+para listarlo.
+
+### Alta pública, pago antes de usar y carga por CSV — 2026-11-30
+Cualquiera crea su empresa en /registro; nadie usa el panel sin la
+mensualidad al día (/suscripcion), y el admin nuevo pasa por /bienvenida a
+cargar equipo, catálogo y clientes por CSV.
+**Por qué:** el comprador SaaS de la evaluación no podía darse de alta ni
+cargar datos sin que Pedidly metiera SQL.
+
+### Pago simulado hasta tener pasarela — 2026-11-30
+`pagos_suscripcion.proveedor = 'simulado'`. En producción solo se permite
+con `PAGO_SIMULADO_ENABLED=true`. Stripe no acepta comercios de Honduras
+directo; la pasarela real queda pendiente.
+
+### Importar actualiza, no duplica — 2026-11-30
+Productos se identifican por SKU y clientes por nombre del negocio (sin
+mayúsculas ni espacios extremos): reimportar actualiza. Las celdas vacías de
+clientes no borran lo que había. El stock del CSV entra como ajuste por
+conteo, así siempre pasa por `movimientos_inventario`. Productos y clientes
+entran en una transacción (todo o nada); el equipo, fila por fila (Auth no
+es transaccional).
+
+### Si falta la migración, no se bloquea a nadie — 2026-11-30
+`getEstadoCuenta` trata como activa y con bienvenida hecha a una base sin
+las tablas nuevas, para no dejar a DIBSA afuera entre el deploy y la
+migración.
+
+### La IA propone, la persona confirma — 2026-11-30
+El catálogo leído por IA (PDF, Word, Excel, CSV con otras columnas) se
+convierte al CSV de la plantilla y pasa por la misma vista previa y
+validación que una carga manual; nada se guarda sin confirmar. La IA no
+inventa precios ni códigos: sin precio es error visible; sin código, el SKU
+sale del nombre (estable, así reimportar actualiza).
+Proveedor: Google Gemini (plan gratis, elegido por el usuario 2026-12-01).
+
+### Se puede pedir sin stock ("bajo pedido") — 2026-12-01
+En el portal y en despacho, un producto con stock 0 se puede agregar al
+pedido; se muestra "Bajo pedido". El stock se controla al despachar (que
+descuenta y puede quedar negativo). Decidido por el usuario: las empresas
+suelen cargar el catálogo sin existencias.

@@ -1,0 +1,68 @@
+import "server-only";
+
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/**
+ * Estado comercial de la empresa: si pagó la mensualidad y si ya hizo la carga
+ * inicial de datos. Lo usan la sesión y las guardas de acceso.
+ */
+export type EstadoSuscripcion = "activa" | "pendiente" | "vencida" | "cancelada";
+
+export type EstadoCuenta = {
+  suscripcion: EstadoSuscripcion;
+  plan: string;
+  venceEl: string | null;
+  onboardingCompleto: boolean;
+};
+
+/**
+ * El pago de la mensualidad es simulado (no se cobra) mientras no haya
+ * pasarela real. En producción solo se permite si se enciende a propósito.
+ */
+export const PAGO_SIMULADO_ENABLED =
+  process.env.PAGO_SIMULADO_ENABLED === "true" || process.env.NODE_ENV !== "production";
+
+/** Sin la migración 20261130100001 no hay tabla de suscripciones: no bloquear. */
+const SIN_MIGRAR: EstadoCuenta = {
+  suscripcion: "activa",
+  plan: "basico",
+  venceEl: null,
+  onboardingCompleto: true,
+};
+
+function faltaLaTabla(error: { code?: string }) {
+  // 42P01: tabla inexistente; 42703: columna inexistente; PGRST20x: PostgREST no la ve.
+  return ["42P01", "42703", "PGRST200", "PGRST204", "PGRST205"].includes(error.code ?? "");
+}
+
+export async function getEstadoCuenta(tenantId: string): Promise<EstadoCuenta> {
+  const admin = createAdminClient();
+  const [tenant, suscripcion] = await Promise.all([
+    admin.from("tenants").select("plan, onboarding_completado_at").eq("id", tenantId).maybeSingle(),
+    admin.from("suscripciones").select("plan, estado, vence_el").eq("tenant_id", tenantId).maybeSingle(),
+  ]);
+
+  for (const r of [tenant, suscripcion]) {
+    if (r.error) {
+      if (faltaLaTabla(r.error)) {
+        console.warn("[cuenta] Falta aplicar la migración de suscripciones; no se bloquea el acceso.");
+        return SIN_MIGRAR;
+      }
+      throw r.error;
+    }
+  }
+
+  const s = suscripcion.data;
+  let estado: EstadoSuscripcion = "pendiente";
+  if (s?.estado === "cancelada") estado = "cancelada";
+  else if (s?.estado === "activa") {
+    estado = s.vence_el && new Date(s.vence_el) > new Date() ? "activa" : "vencida";
+  }
+
+  return {
+    suscripcion: estado,
+    plan: s?.plan ?? tenant.data?.plan ?? "basico",
+    venceEl: s?.vence_el ?? null,
+    onboardingCompleto: tenant.data?.onboarding_completado_at != null,
+  };
+}

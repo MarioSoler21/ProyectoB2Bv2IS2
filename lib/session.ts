@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSesionFake } from "@/lib/auth/fake-login";
+import { getEstadoCuenta, type EstadoCuenta } from "@/lib/cuenta";
 
 /**
  * Sesion real de la app: usuario autenticado con Supabase Auth (correo +
@@ -26,6 +27,8 @@ export type Session = {
   rol: string;
   email: string;
   negocios: { tenantId: string; nombreEmpresa: string; rol: string }[];
+  /** Mensualidad y carga inicial de la empresa activa. */
+  cuenta: EstadoCuenta;
 };
 
 const ACTIVE_TENANT_COOKIE = "active_tenant_id";
@@ -80,6 +83,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
     membresias.find((m) => m.tenantId === activeTenantId) ?? membresias[0];
 
   return {
+    cuenta: await getEstadoCuenta(activa.tenantId),
     id: activa.tenantId,
     slug: activa.slug,
     nombreEmpresa: activa.nombreEmpresa,
