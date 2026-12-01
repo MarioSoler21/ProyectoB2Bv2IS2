@@ -20,8 +20,9 @@ _Última actualización: 2026-11-30_
   mientras tanto). Después probar: registro → pago simulado → bienvenida →
   importar equipo, productos y clientes → panel; y que DIBSA siga entrando
   directo.
-- [ ] Revisar y abrir PR de `feat/alta-suscripcion-carga-csv` (sale de
-  `feat/evaluacion-correcciones`: mergear esa primero).
+- [ ] Revisar y mergear el **PR #4** (`feat/alta-suscripcion-carga-csv` →
+  `main`). Incluye también el commit de `feat/evaluacion-correcciones`, así
+  que mergeando #4 entran las dos cosas.
 - [ ] **Aplicar en Supabase `20261127100002_usuarios_acceso.sql` y
   `20261127100003_ciclo_pedido_inventario.sql`** (SQL Editor). Sin ellas
   Admin → Usuarios da error 500 y fallan los cambios de estado en despacho y
@@ -29,7 +30,6 @@ _Última actualización: 2026-11-30_
 - [ ] Después de migrar, probar en el navegador: ciclo de despacho completo,
   deshacer, que baje y vuelva el stock, editar pedido (precio + historial),
   crear usuario con correo y PIN, movimientos de stock, dashboard.
-- [ ] Revisar y mergear el PR de `feat/evaluacion-correcciones`.
 - [ ] Descartar la rama `feat/vendedor-en-pedido` (quedó dentro de
   `feat/evaluacion-correcciones`).
 - [ ] **Asignar vendedor a cada cliente** en Admin → Clientes.
