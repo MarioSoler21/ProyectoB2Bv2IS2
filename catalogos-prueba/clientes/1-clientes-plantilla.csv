@@ -1,0 +1,11 @@
+nombre_negocio,nombre_contacto,telefono,direccion,zona,tipo_cliente,vendedor_email,notas
+Constructora Díaz y Asociados,Ing. Roberto Díaz,0000-1001,"Col. Palmira, 2a avenida",Centro,contratista,carlos.mejia@arcoiris.example,Crédito 30 días
+Ferretería El Martillo,Ana Ruiz,0000-1002,"Barrio Abajo, frente al parque",Centro,reventa,carlos.mejia@arcoiris.example,
+Maestro de obra Juan Pérez,,0000-1004,"Col. Kennedy, bloque 12",Este,contratista,andres.ponce@arcoiris.example,Paga contado
+Materiales La Cumbre,Luis Castro,0000-1005,Carretera al norte km 8,Norte,mayorista,sofia.lara@arcoiris.example,RTN 0000-0000-00000
+Pulpería Doña Marta,Marta Flores,0000-1006,Aldea El Rosario,Norte,pulperia,sofia.lara@arcoiris.example,
+Inversiones Romero,Ing. Karla Romero,0000-1007,"Res. Las Colinas, casa 4",Este,contratista,andres.ponce@arcoiris.example,Entregas solo en la mañana
+Depósito San José,Mario Zelaya,0000-1008,"Mercado Zonal Belén, local 15",Centro,reventa,carlos.mejia@arcoiris.example,
+Mini Súper La Bendición,Rosa Mejía,0000-1009,Col. Villa Olímpica,Sur,minimarket,sofia.lara@arcoiris.example,Solo compra pintura y ferretería
+Proyectos Lara & Hijos,Arq. Daniel Lara,0000-1010,"Blvd. Suyapa, edificio Torre Azul",Sur,contratista,andres.ponce@arcoiris.example,Pide factura con RTN
+Ferretería y Pinturas El Arco,Elena Cáceres,0000-1011,Col. Hato de Enmedio,Sur,reventa,carlos.mejia@arcoiris.example,

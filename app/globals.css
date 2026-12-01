@@ -91,7 +91,7 @@
   --sidebar-ring: oklch(0.708 0 0);
   /* Estados de dominio: "ya está en el pedido" / pedido sugerido. */
   --success: #15803d;
-  --suggestion: #7c3aed;
+  --suggestion: #124ea8;
   --today: #b45309;
   --overdue: #b91c1c;
   --manual: #c2410c;
@@ -147,5 +147,99 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Tema de la entrada (registro, suscripción, bienvenida, importar):
+ * azul y morado de Pedidly, con flechas que siguen al cursor o al dedo
+ * (<ZonaCursor>, en canvas). Solo vive dentro de .tema-entrada, así no toca
+ * los colores del panel de cada empresa. --x/--y de cada .brillo los pone
+ * <ZonaCursor>.
+ * ------------------------------------------------------------------------- */
+.tema-entrada {
+  --azul: oklch(0.55 0.2 258);
+  --morado: oklch(0.52 0.24 300);
+  --primary: oklch(0.52 0.22 280);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.6 0.2 285);
+}
+.dark .tema-entrada {
+  --azul: oklch(0.72 0.15 252);
+  --morado: oklch(0.72 0.17 305);
+  --primary: oklch(0.72 0.16 285);
+  --primary-foreground: oklch(0.17 0.04 285);
+  --ring: oklch(0.72 0.16 285);
+}
+
+.fondo-entrada {
+  background:
+    radial-gradient(60rem 36rem at 0% -10%, color-mix(in oklch, var(--azul) 16%, transparent), transparent 65%),
+    radial-gradient(50rem 36rem at 100% 0%, color-mix(in oklch, var(--morado) 14%, transparent), transparent 65%),
+    var(--background);
+}
+
+.texto-degradado {
+  background-image: linear-gradient(100deg, var(--azul), var(--morado));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tema-entrada [data-slot="button"][data-variant="default"] {
+  background-image: linear-gradient(120deg, var(--azul), var(--morado));
+  box-shadow: 0 8px 22px -10px color-mix(in oklch, var(--morado) 75%, transparent);
+}
+.tema-entrada [data-slot="button"][data-variant="default"]:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 28px -8px color-mix(in oklch, var(--morado) 85%, transparent);
+}
+
+/* Tarjetas: el borde se enciende azul/morado donde está el cursor. */
+.brillo {
+  position: relative;
+  isolation: isolate;
+}
+.brillo::before,
+.brillo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.brillo::before {
+  padding: 1.5px;
+  background: radial-gradient(
+    16rem circle at var(--x, 50%) var(--y, 50%),
+    var(--morado),
+    var(--azul) 45%,
+    transparent 75%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  z-index: 1;
+}
+.brillo::after {
+  background: radial-gradient(
+    22rem circle at var(--x, 50%) var(--y, 50%),
+    color-mix(in oklch, var(--azul) 9%, transparent),
+    transparent 65%
+  );
+  z-index: -1;
+}
+.brillo:hover::before,
+.brillo:hover::after,
+.brillo:focus-within::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brillo::before,
+  .brillo::after {
+    transition: none;
   }
 }

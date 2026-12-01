@@ -3,9 +3,25 @@
 Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 `bitacora.md`.
 
-_Última actualización: 2026-11-27_
+_Última actualización: 2026-11-30_
 
 ## Urgente (bloquea lo ya hecho)
+- [ ] **Poner `GEMINI_API_KEY`** en `.env.local` (y en Vercel) para la
+  lectura de catálogos con IA; probar con un PDF, un Word y un Excel reales.
+  Plan gratis: Google puede usar lo enviado para mejorar sus modelos y tiene
+  límite por minuto/día; antes de clientes reales, pasar a plan pago o
+  avisarlo en los términos.
+  Pendiente de la IA: `.xls` viejo y `.doc` no se leen (pedir guardarlos
+  como `.xlsx`/`.docx`); catálogos de más de ~1.500 productos pueden pasar
+  el tope de salida (dividir archivo, o leer por partes).
+- [ ] **Aplicar `20261130100001_alta_suscripcion_importacion.sql`** (después
+  de las dos de abajo: usa `registrar_movimiento_stock`). Sin ella no
+  funcionan /registro, el pago ni la importación (la app no bloquea a nadie
+  mientras tanto). Después probar: registro → pago simulado → bienvenida →
+  importar equipo, productos y clientes → panel; y que DIBSA siga entrando
+  directo.
+- [ ] Revisar y abrir PR de `feat/alta-suscripcion-carga-csv` (sale de
+  `feat/evaluacion-correcciones`: mergear esa primero).
 - [ ] **Aplicar en Supabase `20261127100002_usuarios_acceso.sql` y
   `20261127100003_ciclo_pedido_inventario.sql`** (SQL Editor). Sin ellas
   Admin → Usuarios da error 500 y fallan los cambios de estado en despacho y
@@ -36,6 +52,17 @@ _Última actualización: 2026-11-27_
 7. [ ] Guardar el costo en `pedido_items` al vender (para margen histórico) y
    reporte de margen por producto/cliente/vendedor/ruta.
 8. [ ] Metas y comisiones por vendedor (ya posible con `pedidos.vendedor_id`).
+
+## Alta y suscripción (siguientes pasos)
+- [ ] Pasarela de pago real (hoy el pago es simulado; en producción está
+  apagado salvo `PAGO_SIMULADO_ENABLED=true`). Punto de entrada:
+  `app/suscripcion/actions.ts`.
+- [ ] Aplicar los límites de usuarios por plan (se muestran, no se aplican).
+- [ ] Confirmar el correo en el registro (hoy se crea confirmado) y poner
+  límite de intentos / captcha en /registro.
+- [ ] Bloquear también el portal del cliente (/pedidos/[token]) si la
+  mensualidad de la empresa está vencida.
+- [ ] Aviso antes del vencimiento (correo o banner en el panel).
 
 ## Mejoras chicas detectadas
 - [ ] El pedido del vendedor no guarda `fecha_entrega`: agregar selector de

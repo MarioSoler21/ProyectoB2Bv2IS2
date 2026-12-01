@@ -1,0 +1,47 @@
+Catálogos de prueba · Distribuidora Arcoíris (empresa ficticia, datos inventados)
+
+Subir en Admin → Importar → Productos (o el paso "Catálogo" de la bienvenida).
+
+1-arcoiris-lista-precios.pdf
+   PDF ordenado: códigos, secciones, dos precios (contratista y público) y existencias.
+   Esperado: 29 productos, sin errores. La IA usa el precio de contratista
+   y lo avisa. Categorías = secciones. Stock = existencia.
+
+2-arcoiris-ofertas-sin-codigos.pdf
+   Texto corrido sin códigos, unidades con sinónimos (quintal, fardo, c/u) y dos
+   productos sin precio ("a consultar", "preguntar en sucursal").
+   Esperado: ~13 productos con SKU generado del nombre; 2 filas con error "Precio:
+   requerido" que NO se importan. No debe tomar el despacho gratis ni el crédito
+   como productos.
+
+3-arcoiris-inventario.xlsx
+   Excel de un sistema contable: título arriba, encabezados propios (Cod. Artículo,
+   P. Venta, Exist., Mín.) y una hoja "Notas" que no es catálogo.
+   Esperado: 20 productos con costo, stock y stock mínimo. Ignora la hoja Notas.
+
+4-arcoiris-catalogo.docx
+   Word con carta al cliente y una tabla (Referencia, Producto, Presentación, Precio).
+   Esperado: 17 productos.
+
+5-arcoiris-otro-sistema.csv
+   CSV con punto y coma, coma decimal y encabezados que no son los de la plantilla.
+   Esperado: como no trae las columnas de la plantilla, pasa por la IA: 12 productos.
+
+6-arcoiris-plantilla.csv
+   CSV con las columnas exactas de la plantilla.
+   Esperado: entra directo SIN IA (instantáneo): 29 productos.
+
+Prueba extra: subir el 1 dos veces. La segunda vez debe decir "actualizados", no
+"nuevos" (se reconoce por el código).
+
+7-arcoiris-clientes.pdf  (Admin → Importar → Clientes)
+   Tabla con ruta, giro con sinónimos, dos teléfonos y vendedor por correo.
+   Esperado: 6 clientes; zonas = rutas; tipo contratista/reventa/mayorista/pulperia;
+   el segundo teléfono pasa a notas. Si los vendedores no existen aún, el aviso
+   final dice que esos clientes quedaron sin vendedor.
+
+8-arcoiris-equipo.xlsx  (Admin → Importar → Usuarios, o paso "Equipo")
+   Planilla de RR. HH. con puestos, una columna "Clave sistema viejo" y PIN.
+   Esperado: 5 personas; roles vendedor, vendedor, despacho, operador_bodega
+   (con PIN 4821 y sin correo), admin. Las claves del archivo se IGNORAN:
+   el sistema genera contraseñas nuevas. El salario no se carga.

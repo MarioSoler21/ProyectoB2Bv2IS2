@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 
 import type { Session } from "@/lib/session";
+import { getEstadoCuenta } from "@/lib/cuenta";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -81,6 +82,7 @@ export async function getSesionFake(): Promise<Session | null> {
 
   const email = Object.entries(CUENTAS_FAKE).find(([, r]) => r === rol)?.[0] ?? "";
   return {
+    cuenta: await getEstadoCuenta(TENANT_FAKE.id),
     id: TENANT_FAKE.id,
     slug: TENANT_FAKE.slug,
     nombreEmpresa: TENANT_FAKE.nombreEmpresa,

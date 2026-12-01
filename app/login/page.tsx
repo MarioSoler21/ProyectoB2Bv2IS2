@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CREDENCIALES_FAKE, FAKE_LOGIN_ENABLED } from "@/lib/auth/fake-login";
 import { getSession } from "@/lib/session";
-import { inicioDeRol } from "@/lib/auth/permisos";
+import { destinoDeSesion } from "@/lib/auth/acceso";
 import { LogoPedidly } from "@/components/logo-pedidly";
 import { PRODUCTO } from "@/lib/branding";
 import { LoginForm } from "./login-form";
@@ -11,7 +12,7 @@ import { LoginForm } from "./login-form";
 export default async function LoginPage() {
   const session = await getSession();
   if (session) {
-    redirect(inicioDeRol(session.rol));
+    redirect(destinoDeSesion(session));
   }
 
   return (
@@ -27,6 +28,12 @@ export default async function LoginPage() {
           <p className="text-sm text-muted-foreground">{PRODUCTO.lema}</p>
         </div>
         <LoginForm credencialesDemo={FAKE_LOGIN_ENABLED ? CREDENCIALES_FAKE : undefined} />
+        <p className="text-center text-sm text-muted-foreground">
+          ¿Tu empresa todavía no usa Pedidly?{" "}
+          <Link href="/registro" className="font-medium text-foreground underline underline-offset-4">
+            Crea una cuenta
+          </Link>
+        </p>
       </div>
     </main>
   );

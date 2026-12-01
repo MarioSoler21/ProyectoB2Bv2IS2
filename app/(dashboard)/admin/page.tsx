@@ -6,6 +6,8 @@ import {
   MapPin,
   Tags,
   Settings2,
+  FileUp,
+  CreditCard,
   ArrowRight,
   type LucideIcon,
 } from "lucide-react";
@@ -70,10 +72,22 @@ export default async function AdminPage() {
       count: counts.categorias_producto,
     },
     {
+      href: "/admin/importar",
+      label: "Importar CSV",
+      desc: "Carga equipo, catálogo y clientes desde Excel",
+      icon: FileUp,
+    },
+    {
       href: "/admin/configuracion",
       label: "Configuración",
       desc: "Datos de la empresa, marca y plan",
       icon: Settings2,
+    },
+    {
+      href: "/suscripcion",
+      label: "Suscripción",
+      desc: "Plan, vencimiento y pago de la mensualidad",
+      icon: CreditCard,
     },
   ];
 

@@ -12,6 +12,7 @@ const TABS = [
   { href: "/admin/productos", label: "Productos" },
   { href: "/admin/zonas", label: "Zonas" },
   { href: "/admin/categorias", label: "Categorías" },
+  { href: "/admin/importar", label: "Importar" },
   { href: "/admin/configuracion", label: "Configuración" },
 ];
 

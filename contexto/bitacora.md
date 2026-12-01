@@ -4,6 +4,164 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-01
+
+### Portal: productos sin stock salían bloqueados
+- **Pedido:** en el link personal de pedidos (empresa de prueba) no se podía
+  agregar ningún producto.
+- **Causa:** el catálogo se cargó sin existencias (stock 0) y el buscador
+  (`components/pedido/buscador-productos.tsx`) desactivaba los productos con
+  stock 0 ("Sin stock"). Despacho no valida stock (solo descuenta).
+- **Decisión del usuario:** permitir pedir sin stock. Ahora se agregan con su
+  precio y la etiqueta "Bajo pedido"; aplica al portal y al diálogo de
+  despacho.
+- **Cómo quedó:** tsc y eslint limpios; probado en el portal: se agrega el
+  producto y se habilita "Añadir al carrito" (no se envió ningún pedido).
+
+### Bienvenida: no se guardaba lo subido ni había cómo seguir
+- **Pedido:** al subir el catálogo no aparecía un botón para continuar a
+  clientes y "no guardaba el estado".
+- **Causa (log del servidor):** la IA leía el archivo y mostraba la vista
+  previa, pero nunca se tocaba "Importar N filas"; al cambiar de paso la vista
+  previa (solo en memoria) se perdía. Además la barra quedaba al final de la
+  tabla, fuera de la pantalla.
+- **Hecho:** botón "Guardar N filas" en una barra fija abajo (sticky) con aviso
+  "todavía no está guardado"; en la bienvenida, al guardar aparece
+  "Continuar a …". Lo leído sin guardar se recuerda en `sessionStorage` por
+  tipo y vuelve al regresar al paso o recargar (sin gastar IA); se borra al
+  guardar o elegir otro archivo. `ZonaCursor` pasó de `overflow-hidden` a
+  `overflow-clip` (el hidden rompía el sticky).
+- **Cómo quedó:** probado en el navegador: subir plantilla → ir a Clientes →
+  volver: la vista previa se recupera y la barra "Guardar 29 filas" se ve.
+  No se guardó nada en la empresa de prueba (queda para el usuario).
+
+### Ejemplos de equipo y clientes + ajustes de la IA de clientes
+- **Pedido:** varios archivos de ejemplo para subir equipo y clientes.
+- **Hecho:** `catalogos-prueba/equipo/` (plantilla CSV, memo Word, organigrama
+  PDF, CSV de planilla de otro sistema) y `catalogos-prueba/clientes/`
+  (plantilla CSV, Excel con una hoja por ruta, directorio Word, lista tipo
+  WhatsApp en .txt), con `LEEME-equipo-y-clientes.txt`. Los clientes usan los
+  correos de los vendedores del equipo (subir equipo primero).
+- **Arreglos en `ia.ts` al probarlos:** ferretería/depósito → `reventa`
+  (salían "otro"); zona normalizada en código ("Ruta Centro"/"zona centro" →
+  "Centro", evita zonas duplicadas); si el modelo devuelve texto roto o JSON
+  inválido se reintenta una vez (pasó una vez con el Excel).
+- **Cómo quedó:** probado contra Gemini: equipo 8/8 en plantilla y memo (6/8
+  en organigrama y planilla: no traen PIN, los 2 de bodega salen con error
+  esperado); clientes 10/10 en plantilla, Excel y Word, 5/5 en WhatsApp.
+
+### Logo nuevo de Pedidly sin fondo
+- **Pedido:** cambiar el logo por el nuevo (imagen del usuario), sin fondo y
+  en blanco para que contraste con el sitio.
+- **Hecho:** fondo quitado por transparencia calculada (bordes suaves).
+  `public/brand/pedidly.png` (azul marino, tema claro),
+  `pedidly-oscuro.png` (blanco, tema oscuro), `pedidly-isotipo.png` y nuevo
+  `pedidly-isotipo-oscuro.png` (la "P" sola). `IsotipoPedidly` y
+  `ConTecnologiaPedidly` ahora también cambian a blanco en oscuro.
+  `app/icon.png` (favicon): "P" blanca sobre cuadro azul marino sólido de la
+  marca (el usuario no quiso el degradado azul→morado).
+- **Cómo quedó:** tsc y eslint limpios; revisado en el navegador.
+
+### Diseño azul/morado con efecto de cursor en la entrada
+- **Pedido:** interfaz más sencilla y bonita, azul y morado, con efecto al
+  mover el cursor. Alcance elegido: toda la entrada.
+- **Hecho:** clases `.tema-entrada`, `.fondo-entrada`, `.foco-cursor`,
+  `.brillo`, `.texto-degradado` en `globals.css` (solo dentro de la entrada,
+  no tocan el tema de cada empresa) y `components/zona-cursor.tsx` (luz que
+  sigue al cursor y borde que se enciende en las tarjetas; apagado en
+  táctil y con "reducir movimiento"). Aplicado en `MarcoCuenta` (registro,
+  suscripción, bienvenida) y `/admin/importar`. Botones con degradado, pasos
+  de la bienvenida como barra de progreso, importador con zona grande de
+  arrastrar y soltar y la tabla de columnas plegada.
+- **Cómo quedó:** tsc y eslint limpios; revisado en el navegador en modo
+  claro y oscuro (bienvenida y suscripción).
+- **Cambio:** la luz de fondo se reemplazó por un campo de flechas azules
+  (canvas en `ZonaCursor`) que giran hacia el cursor o el dedo (también
+  mientras se hace scroll en el celular) y se ponen moradas cerca. Solo anima
+  mientras giran; con "reducir movimiento" quedan quietas. Verificado en el
+  navegador con el cursor en dos posiciones.
+
+### IA también para equipo y clientes
+- **Pedido:** que la lectura con IA esté en empleados, catálogo y clientes.
+- **Hecho:** `ia.ts` ahora es `leerArchivoConIA(tipo, archivo)`, con
+  instrucciones por tipo. Clientes: zona = ruta/sector, giro → tipo_cliente,
+  vendedor solo si el correo aparece, teléfonos extra a notas. Equipo: puesto
+  → rol, PIN solo si está marcado como PIN, **contraseñas del archivo siempre
+  se ignoran** (se generan). El importador acepta PDF/Word/Excel/CSV en los
+  tres tipos; un CSV con las columnas de la plantilla sigue sin IA.
+  Archivos de prueba 7 (clientes PDF) y 8 (equipo Excel) en
+  `catalogos-prueba/`.
+- **Cómo quedó:** tsc y eslint limpios. Probado contra Gemini con el código
+  real: 6/6 clientes con tipo y zona correctos; 5/5 personas con rol
+  correcto, PIN del bodeguero y claves del archivo descartadas.
+
+## 2026-11-30
+
+### Catálogo con IA: PDF, Word, Excel o CSV
+- **Pedido:** que al subir el catálogo en cualquier formato (PDF, Word, CSV,
+  Excel) la IA lo procese y lo cargue al sistema.
+- **Hecho:** `lib/importacion/ia.ts` (`leerCatalogoConIA`): PDF va directo a
+  Claude (`claude-opus-5-5`, salida estructurada con zod, fallback del
+  servidor activado); Word se pasa a HTML con `mammoth` (conserva tablas);
+  Excel `.xlsx` a texto con `exceljs`; CSV/TXT como texto. La IA devuelve
+  filas que se convierten al CSV de la plantilla y pasan por la misma vista
+  previa y validación: nada se guarda sin que el admin revise y confirme.
+  Un CSV con las columnas de la plantilla sigue entrando directo, sin IA.
+  Productos sin código reciben un SKU estable sacado del nombre. Sin precio
+  queda como error en la vista previa (la IA no inventa precios). Botón para
+  descargar lo que leyó la IA y corregirlo en Excel. Límite de Server
+  Actions subido a 12 MB (archivo hasta 10 MB). Rama
+  `feat/alta-suscripcion-carga-csv`, sin commit.
+- **Cómo quedó:** tsc y eslint limpios; probado Excel → texto y respuesta
+  simulada → vista previa.
+- **Cambio de proveedor (2026-12-01):** el usuario eligió el plan gratis de
+  Google Gemini. `ia.ts` usa `@google/genai` (modelo `gemini-flash-latest`,
+  se cambia con `GEMINI_MODEL`; JSON con esquema). Se quitó
+  `@anthropic-ai/sdk`. **No probado contra la API**: falta pegar la clave
+  en `GEMINI_API_KEY` de `.env.local` (línea vacía lista).
+- **Debug (2026-12-01):** "No pudimos leer el catálogo" era un 404:
+  `gemini-flash-latest` no existe para esa clave. Además el SDK usa `v1` y el
+  JSON con esquema solo va en `v1beta`, y el plan gratis da 503 ("high
+  demand") seguido. Arreglo: `apiVersion: "v1beta"` y cadena de modelos con
+  reintento (`gemini-2.5-flash` → `gemini-3.5-flash` →
+  `gemini-3.1-flash-lite`). Probado contra la API: PDF 1 → 29 productos con
+  código, precio contratista y stock; PDF 2 → 12 productos, 2 sin precio.
+
+### Entrada a la app: registro, mensualidad y carga inicial por CSV
+- **Pedido:** que una empresa nueva se registre, pague la mensualidad y
+  recién ahí cargue sus datos (catálogo y cartera de clientes) por CSV.
+  Decidido con el usuario: pago simulado por ahora, registro público, y por
+  CSV también el equipo y el stock inicial.
+- **Hecho:**
+  - `/registro`: crea la cuenta de acceso, la empresa, su admin y una
+    suscripción pendiente; entra directo.
+  - `/suscripcion`: tres planes (Básico 60, Profesional 120, Empresa 200
+    USD/mes), pago simulado que activa un mes (o suma un mes al
+    vencimiento). Solo el admin paga.
+  - `/bienvenida`: equipo → catálogo → clientes → resumen; cada paso se
+    puede omitir; "Hacerlo después" cierra la bienvenida.
+  - `/admin/importar`: la misma carga para después (pestaña "Importar").
+  - Guardas: sin mensualidad al día todos van a /suscripcion; el admin de
+    una empresa nueva va a /bienvenida. Las acciones exigen mensualidad.
+  - CSV: separador `,` `;` o tab, tildes de Excel (Windows-1252), números con
+    coma decimal, encabezados en español con alias, plantilla descargable,
+    vista previa con errores por fila. Productos: alta o actualización por
+    SKU, categorías y stock inicial (como ajuste). Clientes: por nombre,
+    zonas nuevas, vendedor por correo. Equipo: contraseña temporal generada
+    y mostrada una vez.
+- **Migración:** `20261130100001_alta_suscripcion_importacion.sql` (falta
+  aplicarla). Las empresas existentes quedan activas y sin bienvenida.
+- **Verificado:** `tsc` y `eslint` limpios; pruebas del lector y la
+  validación del CSV (Excel en español, comillas, repetidos, roles); en el
+  navegador: login demo sin cambios, vista previa de importación, error
+  claro si falta la migración, pantalla de suscripción. El registro, el
+  pago y la importación real quedan por probar al aplicar la migración. El
+  SQL se revisó a mano (no se pudo correr el parser).
+- **Entorno:** Node no confiaba en el certificado de la red corporativa
+  (`fetch failed` hacia Supabase, el login demo volvía al login). Se
+  arregla arrancando con `NODE_USE_SYSTEM_CA=1 npm run dev`.
+- **Rama:** `feat/alta-suscripcion-carga-csv` (sin commit todavía).
+
 ## 2026-11-27
 
 ### Los 8 arreglos de la evaluación

@@ -74,3 +74,42 @@ Pedidly.
 `usuarios.pin` se guarda con `extensions.crypt`; la app solo sabe si hay PIN
 o no. El acceso con correo vive en Supabase Auth y `usuarios.email` es copia
 para listarlo.
+
+### Alta pública, pago antes de usar y carga por CSV — 2026-11-30
+Cualquiera crea su empresa en /registro; nadie usa el panel sin la
+mensualidad al día (/suscripcion), y el admin nuevo pasa por /bienvenida a
+cargar equipo, catálogo y clientes por CSV.
+**Por qué:** el comprador SaaS de la evaluación no podía darse de alta ni
+cargar datos sin que Pedidly metiera SQL.
+
+### Pago simulado hasta tener pasarela — 2026-11-30
+`pagos_suscripcion.proveedor = 'simulado'`. En producción solo se permite
+con `PAGO_SIMULADO_ENABLED=true`. Stripe no acepta comercios de Honduras
+directo; la pasarela real queda pendiente.
+
+### Importar actualiza, no duplica — 2026-11-30
+Productos se identifican por SKU y clientes por nombre del negocio (sin
+mayúsculas ni espacios extremos): reimportar actualiza. Las celdas vacías de
+clientes no borran lo que había. El stock del CSV entra como ajuste por
+conteo, así siempre pasa por `movimientos_inventario`. Productos y clientes
+entran en una transacción (todo o nada); el equipo, fila por fila (Auth no
+es transaccional).
+
+### Si falta la migración, no se bloquea a nadie — 2026-11-30
+`getEstadoCuenta` trata como activa y con bienvenida hecha a una base sin
+las tablas nuevas, para no dejar a DIBSA afuera entre el deploy y la
+migración.
+
+### La IA propone, la persona confirma — 2026-11-30
+El catálogo leído por IA (PDF, Word, Excel, CSV con otras columnas) se
+convierte al CSV de la plantilla y pasa por la misma vista previa y
+validación que una carga manual; nada se guarda sin confirmar. La IA no
+inventa precios ni códigos: sin precio es error visible; sin código, el SKU
+sale del nombre (estable, así reimportar actualiza).
+Proveedor: Google Gemini (plan gratis, elegido por el usuario 2026-12-01).
+
+### Se puede pedir sin stock ("bajo pedido") — 2026-12-01
+En el portal y en despacho, un producto con stock 0 se puede agregar al
+pedido; se muestra "Bajo pedido". El stock se controla al despachar (que
+descuenta y puede quedar negativo). Decidido por el usuario: las empresas
+suelen cargar el catálogo sin existencias.

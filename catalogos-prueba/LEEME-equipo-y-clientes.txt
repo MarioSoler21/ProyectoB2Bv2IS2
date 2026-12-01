@@ -1,0 +1,31 @@
+Ejemplos de EQUIPO y CLIENTES · Distribuidora Arcoíris (datos inventados)
+
+ORDEN RECOMENDADO: primero el equipo, después los clientes. Así cada cliente
+queda asignado a su vendedor (se buscan por correo).
+
+EQUIPO  (Admin → Importar → Equipo, o paso "Tu equipo" de la bienvenida)
+  equipo/1-equipo-plantilla.csv     Columnas exactas de la plantilla → entra SIN IA, al instante.
+  equipo/2-equipo-memo.docx         Memo de Word en texto corrido (sin tabla).
+  equipo/3-equipo-organigrama.pdf   PDF agrupado por departamento.
+  equipo/4-equipo-otro-sistema.csv  Planilla de otro sistema (punto y coma, salario, fecha de ingreso).
+  Esperado: 8 personas.
+    admin: Lucía Herrera · vendedor: Carlos Mejía, Sofía Lara, Andrés Ponce
+    despacho: Pedro Gómez, Karen Ávila · bodega: Marvin Cruz (PIN 4821), José Banegas (PIN 7314)
+  Los de bodega no tienen correo: entran con PIN. Al terminar se muestran las
+  contraseñas generadas UNA sola vez (botón "Descargar accesos").
+  En el organigrama PDF y en el CSV de otro sistema NO vienen los PIN: los dos
+  de bodega salen con error en la vista previa (el operador de bodega necesita
+  correo o PIN) y no se importan; se les pone el PIN después en Admin → Usuarios.
+  Los 4 archivos tienen a las mismas personas: después del primero, los demás
+  dicen "ya está en tu equipo" para los que tienen correo.
+
+CLIENTES  (Admin → Importar → Clientes, o paso "Clientes")
+  clientes/1-clientes-plantilla.csv   Columnas exactas → SIN IA. 10 clientes.
+  clientes/2-clientes-rutas.xlsx      Excel con una hoja por ruta (Centro, Norte, Este, Sur). 10 clientes.
+  clientes/3-clientes-directorio.docx Word con un bloque de texto por cliente. 10 clientes.
+  clientes/4-clientes-whatsapp.txt    Lista suelta tipo WhatsApp, desordenada. 5 clientes nuevos.
+  Esperado: zona = ruta; giro → tipo (Constructora/Maestro de obra → contratista,
+  Ferretería/Depósito → reventa, Distribuidor → mayorista, Mini súper → minimarket).
+  Los 3 primeros tienen los mismos 10 clientes: subir otro después del primero
+  ACTUALIZA, no duplica. En el de WhatsApp, "lo lleva Sofía" no trae correo:
+  ese cliente queda sin vendedor (la IA no inventa correos).
