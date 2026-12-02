@@ -1,0 +1,147 @@
+/**
+ * Caso de uso + dominio con dobles en memoria: sin Gemini, sin red, sin
+ * archivos reales. Correr: npm test (dentro de servicios/importacion-ia).
+ */
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { leerArchivo, MAX_BYTES } from "../src/aplicacion/leer-archivo.ts";
+import type { ConversorArchivos, ModeloIA, RespuestaModelo } from "../src/aplicacion/puertos.ts";
+import { FallaLectura } from "../src/dominio/errores.ts";
+import { normalizarZona, skuDesdeNombre } from "../src/dominio/filas.ts";
+
+const conversorTexto: ConversorArchivos = {
+  convertir: async () => ({ tipo: "texto", texto: "contenido de prueba" }),
+};
+
+/** Modelo falso: devuelve las respuestas en orden y cuenta cuántas veces lo llamaron. */
+function modeloFalso(...respuestas: RespuestaModelo[]): ModeloIA & { llamadas: number } {
+  const falso = {
+    llamadas: 0,
+    async extraer() {
+      const r = respuestas[Math.min(falso.llamadas, respuestas.length - 1)];
+      falso.llamadas++;
+      return r;
+    },
+  };
+  return falso;
+}
+
+const completa = (filas: Record<string, string>[], avisos: string[] = []): RespuestaModelo => ({
+  estado: "completa",
+  json: JSON.stringify({ filas, avisos }),
+});
+
+const producto = (cambios: Record<string, string> = {}) => ({
+  sku: "ARZ-1",
+  nombre: "Arroz 1 lb",
+  categoria: "Granos",
+  unidad_medida: "unidad",
+  precio: "25.50",
+  costo: "",
+  stock: "",
+  stock_minimo: "",
+  ...cambios,
+});
+
+const archivo = { nombre: "lista.csv", bytes: new TextEncoder().encode("x") };
+
+test("arma el CSV con las columnas del contrato", async () => {
+  const r = await leerArchivo(
+    { conversor: conversorTexto, modelo: modeloFalso(completa([producto()], ["Usé el precio mayorista."])) },
+    { tipo: "productos", archivo },
+  );
+
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal(r.total, 1);
+  assert.deepEqual(r.csv.split("\r\n"), [
+    "sku,nombre,categoria,unidad_medida,precio,costo,stock,stock_minimo",
+    "ARZ-1,Arroz 1 lb,Granos,unidad,25.50,,,",
+  ]);
+  assert.deepEqual(r.avisos, ["Usé el precio mayorista."]);
+});
+
+test("producto sin código → SKU generado desde el nombre, con aviso", async () => {
+  const r = await leerArchivo(
+    { conversor: conversorTexto, modelo: modeloFalso(completa([producto({ sku: "", nombre: "Café Molido 500g" })])) },
+    { tipo: "productos", archivo },
+  );
+
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.match(r.csv, /CAFE-MOLIDO-500G/);
+  assert.equal(r.avisos.length, 1);
+});
+
+test("nunca devuelve contraseñas aunque el modelo las traiga", async () => {
+  const persona = { nombre: "Ana", email: "ana@x.com", rol: "vendedor", telefono: "", contrasena: "secreta123", pin: "" };
+  const r = await leerArchivo(
+    { conversor: conversorTexto, modelo: modeloFalso(completa([persona])) },
+    { tipo: "usuarios", archivo },
+  );
+
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.doesNotMatch(r.csv, /secreta123/);
+});
+
+test("si la primera respuesta viene rota, reintenta una vez", async () => {
+  const modelo = modeloFalso(completa([producto({ nombre: "Arroz\n1 lb" })]), completa([producto()]));
+  const r = await leerArchivo({ conversor: conversorTexto, modelo }, { tipo: "productos", archivo });
+
+  assert.equal(modelo.llamadas, 2);
+  assert.equal(r.ok, true);
+});
+
+test("dos respuestas inválidas → falla respuesta_invalida", async () => {
+  const modelo = modeloFalso({ estado: "completa", json: "{no es json" });
+  await assert.rejects(
+    leerArchivo({ conversor: conversorTexto, modelo }, { tipo: "productos", archivo }),
+    (e: unknown) => e instanceof FallaLectura && e.codigo === "respuesta_invalida",
+  );
+  assert.equal(modelo.llamadas, 2);
+});
+
+test("sin espacio de salida → demasiadas_filas, sin reintentar", async () => {
+  const modelo = modeloFalso({ estado: "max_tokens" });
+  await assert.rejects(
+    leerArchivo({ conversor: conversorTexto, modelo }, { tipo: "productos", archivo }),
+    (e: unknown) => e instanceof FallaLectura && e.codigo === "demasiadas_filas",
+  );
+  assert.equal(modelo.llamadas, 1);
+});
+
+test("archivo de más de 10 MB → muy_pesado, sin llamar al modelo", async () => {
+  const modelo = modeloFalso(completa([producto()]));
+  await assert.rejects(
+    leerArchivo(
+      { conversor: conversorTexto, modelo },
+      { tipo: "productos", archivo: { nombre: "grande.pdf", bytes: new Uint8Array(MAX_BYTES + 1) } },
+    ),
+    (e: unknown) => e instanceof FallaLectura && e.codigo === "muy_pesado",
+  );
+  assert.equal(modelo.llamadas, 0);
+});
+
+test("ninguna fila → error con el nombre de la carga", async () => {
+  const r = await leerArchivo(
+    { conversor: conversorTexto, modelo: modeloFalso(completa([])) },
+    { tipo: "clientes", archivo },
+  );
+  assert.deepEqual(r, { ok: false, error: "No encontramos clientes en el archivo." });
+});
+
+test("normalizarZona unifica rutas y zonas", () => {
+  assert.equal(normalizarZona("Ruta Centro"), "Centro");
+  assert.equal(normalizarZona("zona   sur"), "Sur");
+  assert.equal(normalizarZona("Ruta 1"), "Ruta 1");
+  assert.equal(normalizarZona(""), "");
+});
+
+test("skuDesdeNombre es estable y sin tildes", () => {
+  assert.equal(skuDesdeNombre("Azúcar Morena 2 lb"), "AZUCAR-MORENA-2-LB");
+  assert.equal(skuDesdeNombre("Azúcar Morena 2 lb"), skuDesdeNombre("Azúcar Morena 2 lb"));
+  assert.equal(skuDesdeNombre("¡!"), "PRODUCTO");
+});

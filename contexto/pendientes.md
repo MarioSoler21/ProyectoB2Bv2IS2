@@ -3,17 +3,21 @@
 Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 `bitacora.md`.
 
-_Última actualización: 2026-11-30_
+_Última actualización: 2026-12-01_
 
 ## Urgente (bloquea lo ya hecho)
-- [ ] **Poner `GEMINI_API_KEY`** en `.env.local` (y en Vercel) para la
-  lectura de catálogos con IA; probar con un PDF, un Word y un Excel reales.
-  Plan gratis: Google puede usar lo enviado para mejorar sus modelos y tiene
-  límite por minuto/día; antes de clientes reales, pasar a plan pago o
-  avisarlo en los términos.
-  Pendiente de la IA: `.xls` viejo y `.doc` no se leen (pedir guardarlos
-  como `.xlsx`/`.docx`); catálogos de más de ~1.500 productos pueden pasar
-  el tope de salida (dividir archivo, o leer por partes).
+- [ ] **Configurar el microservicio de IA** (`servicios/importacion-ia`):
+  `npm install` ahí, copiar `.env.example` a `.env` con `GEMINI_API_KEY` y un
+  `IMPORTACION_IA_TOKEN`; en el `.env.local` de la app poner
+  `IMPORTACION_IA_URL=http://localhost:4010` y el mismo token. Levantar con
+  `npm run servicio:ia` y probar con un PDF, un Word y un Excel reales.
+  En producción: desplegar el servicio aparte (Dockerfile) y poner las
+  variables en Vercel. Plan gratis de Gemini: Google puede usar lo enviado y
+  tiene límite por minuto/día; antes de clientes reales, plan pago o avisarlo.
+  Pendiente de la IA: `.xls` viejo y `.doc` no se leen; catálogos de más de
+  ~1.500 productos pueden pasar el tope de salida.
+- [ ] Instalar `tsx` (`npm i -D tsx`) para correr `npm test` en la app.
+- [ ] Abrir el PR de `feat/clean-code-microservicio`.
 - [ ] **Aplicar `20261130100001_alta_suscripcion_importacion.sql`** (después
   de las dos de abajo: usa `registrar_movimiento_stock`). Sin ella no
   funcionan /registro, el pago ni la importación (la app no bloquea a nadie
@@ -74,4 +78,3 @@ _Última actualización: 2026-11-30_
   del catálogo no dejan registro (las ediciones de pedidos ya sí).
 - [ ] Login por PIN para bodega (ya existe `verificar_pin_usuario`).
 - [ ] Reemplazar el login fake por Supabase Auth real en producción.
-- [ ] El proyecto no tiene tests ni script `test` en `package.json`.

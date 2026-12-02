@@ -113,3 +113,22 @@ En el portal y en despacho, un producto con stock 0 se puede agregar al
 pedido; se muestra "Bajo pedido". El stock se controla al despachar (que
 descuenta y puede quedar negativo). Decidido por el usuario: las empresas
 suelen cargar el catálogo sin existencias.
+
+### Capas limpias (hexagonal) en el núcleo del pedido — 2026-12-01
+Crear pedido se separa en dominio puro (`lib/domain`), puerto
+`PedidoRepository`, caso de uso (`lib/aplicacion`) y adaptadores
+(`lib/infra`: Supabase y memoria para tests). La server action solo lee el
+formulario. Motivo: requisito de clean code de la materia y poder probar las
+reglas sin Supabase. El portal ya tenía su propio repositorio
+(`lib/data/portal`) y se dejó como estaba.
+
+### La lectura con IA es un microservicio aparte — 2026-12-01
+`servicios/importacion-ia` (Node puro, su propio package.json, Dockerfile y
+.env) es lo único que habla con Gemini y lo único que tiene
+`GEMINI_API_KEY`. La app lo llama por HTTP (`IMPORTACION_IA_URL`) con un token
+compartido (`IMPORTACION_IA_TOKEN`) detrás del puerto `LectorArchivosIA`.
+Motivo: requisito de microservicios de la materia; además aísla el secreto y
+las dependencias pesadas (exceljs, mammoth, SDK de Google) fuera de la app.
+El contrato de columnas está duplicado a propósito (cada servicio es dueño
+del suyo; la app revalida el CSV igual).
+

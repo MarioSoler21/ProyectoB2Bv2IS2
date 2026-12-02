@@ -6,6 +6,25 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-01
 
+### Clean code (capas) + microservicio de lectura con IA
+- **Pedido:** la materia pide clean code y microservicios.
+- **Hecho (rama `feat/clean-code-microservicio`):**
+  - Se mezcló `feature/refactor-capas` (hexagonal + Repository) sobre `main`.
+    El caso de uso `crearPedido` se amplió con lo que `main` ya hacía: zona,
+    vendedor de la venta, tope `CANTIDAD_MAXIMA` (ahora vive en el dominio),
+    historial y anulación si fallan las líneas. 9 tests en
+    `tests/crear-pedido.test.ts` (script `npm test`, usa `tsx`).
+  - Microservicio `servicios/importacion-ia`: dominio / aplicación (puertos
+    `ModeloIA`, `ConversorArchivos`) / infra (Gemini, exceljs+mammoth) / HTTP
+    (`GET /salud`, `POST /v1/lecturas` con Bearer). La app quedó con el puerto
+    `LectorArchivosIA` y el adaptador HTTP; se sacaron `@google/genai`,
+    `exceljs` y `mammoth` de la app. README del servicio explica la
+    arquitectura.
+- **Cómo quedó:** tsc y eslint limpios en app y servicio; 17 tests del
+  servicio pasan; prueba de humo con el servicio levantado (salud 200, sin
+  token 401, sin clave de Gemini 503). Sin probar: los tests de la app (falta
+  instalar `tsx`) y una lectura real con Gemini (falta la clave).
+
 ### Portal: productos sin stock salían bloqueados
 - **Pedido:** en el link personal de pedidos (empresa de prueba) no se podía
   agregar ningún producto.
