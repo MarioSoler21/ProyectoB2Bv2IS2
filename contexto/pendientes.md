@@ -6,6 +6,8 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 _Última actualización: 2026-11-30_
 
 ## Urgente (bloquea lo ya hecho)
+- [ ] Mergear el **PR #5** (código de verificación en el README) y volver
+  a correr la comprobación de la plataforma del curso.
 - [ ] **Poner `GEMINI_API_KEY`** en `.env.local` (y en Vercel) para la
   lectura de catálogos con IA; probar con un PDF, un Word y un Excel reales.
   Plan gratis: Google puede usar lo enviado para mejorar sus modelos y tiene
