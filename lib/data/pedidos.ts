@@ -1,9 +1,3 @@
-export const FLUJO_ESTADOS = [
-  "pendiente",
-  "confirmado",
-  "en_preparacion",
-  "despachado",
-  "entregado",
-] as const;
-
-export type EstadoPedido = (typeof FLUJO_ESTADOS)[number] | "anulado";
+// Movidos al dominio (lib/domain/pedido.ts); se re-exportan para no romper a
+// quienes ya importan de acá.
+export { FLUJO_ESTADOS, siguienteEstado, type EstadoPedido } from "@/lib/domain/pedido";
