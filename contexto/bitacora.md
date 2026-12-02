@@ -6,6 +6,14 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-01
 
+### Clave de Gemini configurada
+- **Pedido:** dejar lista la API key de Gemini usando la extensión de Chrome.
+- **Hecho:** se tomó la clave existente de Google AI Studio y se guardó en
+  `servicios/importacion-ia/.env` (ignorado por git). Se reinició el servicio
+  (había quedado un proceso viejo ocupando el puerto 4010).
+- **Cómo quedó:** `/salud` dice `modeloConfigurado: true`. Prueba real con una
+  lista de 3 productos en texto: devolvió el CSV con SKU generados y avisos.
+
 ### Microservicio prendido en local
 - **Pedido:** levantar el microservicio de forma local.
 - **Hecho:** se creó `servicios/importacion-ia/.env` con un token aleatorio y

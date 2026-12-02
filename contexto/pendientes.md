@@ -6,11 +6,11 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 _Última actualización: 2026-12-01_
 
 ## Urgente (bloquea lo ya hecho)
-- [ ] **Poner la clave de Gemini** en `servicios/importacion-ia/.env`
-  (`GEMINI_API_KEY=`, sacarla de Google AI Studio) y reiniciar el servicio.
-  Lo demás ya está: `.env` del servicio con token y `.env.local` de la app
-  con `IMPORTACION_IA_URL` y el mismo token (solo en la máquina de Mario).
-  Después probar con un PDF, un Word y un Excel reales.
+- [ ] **Probar la lectura con IA desde la app** con un PDF, un Word y un Excel
+  reales. El microservicio ya está configurado y probado en local con
+  Gemini (clave y token en `.env`, solo en la máquina de Mario).
+  Ojo: Gemini devolvió precios con punto de miles ("4.500"); revisar que la
+  vista previa los entienda como 4500 o normalizarlos en `filas.ts`.
   En producción: desplegar el servicio aparte (Dockerfile) y poner las
   variables en Vercel. Plan gratis de Gemini: Google puede usar lo enviado y
   tiene límite por minuto/día; antes de clientes reales, plan pago o avisarlo.
