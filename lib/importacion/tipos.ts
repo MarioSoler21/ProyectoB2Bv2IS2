@@ -315,6 +315,67 @@ export type Preparacion<F> = {
   errorGeneral: string | null;
 };
 
+/**
+ * Para pasar del índice de una fila de datos (desde 0) al número de fila que
+ * ve el usuario en Excel: +1 por el encabezado y +1 porque Excel cuenta desde 1.
+ */
+const FILAS_ANTES_DE_LOS_DATOS = 2;
+
+type MapaDeEncabezados = {
+  /** Clave de columna → posición de la celda en cada fila. */
+  indice: Map<string, number>;
+  /** Encabezados que no corresponden a ninguna columna (o repetidos). */
+  ignoradas: string[];
+};
+
+/** Empareja cada encabezado del archivo con su columna, por clave o alias. */
+function mapearEncabezados(encabezados: string[], columnas: Columna[]): MapaDeEncabezados {
+  const indice = new Map<string, number>();
+  const ignoradas: string[] = [];
+  encabezados.forEach((encabezado, i) => {
+    const norm = normalizarEncabezado(encabezado);
+    const col = columnas.find((c) => c.clave === norm || c.alias.includes(norm));
+    if (col && !indice.has(col.clave)) indice.set(col.clave, i);
+    else if (encabezado.trim() !== "") ignoradas.push(encabezado.trim());
+  });
+  return { indice, ignoradas };
+}
+
+/**
+ * Convierte cada fila de datos con la definición del tipo. Las que fallan o
+ * repiten la clave de una fila anterior pasan a errores, con su número de fila.
+ */
+function convertirFilasDeDatos<F>(
+  datos: string[][],
+  indice: Map<string, number>,
+  def: Definicion<F>,
+): { filas: F[]; errores: ErrorDeFila[] } {
+  const filas: F[] = [];
+  const errores: ErrorDeFila[] = [];
+  const vistas = new Map<string, number>();
+
+  datos.forEach((celdas, i) => {
+    const linea = i + FILAS_ANTES_DE_LOS_DATOS;
+    const valores: Valores = {};
+    for (const [clave, col] of indice) valores[clave] = celdas[col] ?? "";
+    const { fila, errores: mensajes } = def.convertir(valores);
+    if (!fila) {
+      errores.push({ linea, mensajes });
+      return;
+    }
+    const clave = def.clave(fila);
+    const anterior = vistas.get(clave);
+    if (anterior !== undefined) {
+      errores.push({ linea, mensajes: [`Repite el ${def.nombreClave} de la fila ${anterior}`] });
+      return;
+    }
+    vistas.set(clave, linea);
+    filas.push(fila);
+  });
+
+  return { filas, errores };
+}
+
 export function prepararImportacion<T extends TipoImportacion>(
   tipo: T,
   textoArchivo: string,
@@ -334,15 +395,7 @@ export function prepararImportacion<T extends TipoImportacion>(
     return { ...vacia, errorGeneral: "El archivo no tiene filas de datos debajo de los encabezados." };
   }
 
-  // Encabezado → clave de columna.
-  const indice = new Map<string, number>();
-  const ignoradas: string[] = [];
-  matriz[0].forEach((encabezado, i) => {
-    const norm = normalizarEncabezado(encabezado);
-    const col = def.columnas.find((c) => c.clave === norm || c.alias.includes(norm));
-    if (col && !indice.has(col.clave)) indice.set(col.clave, i);
-    else if (encabezado.trim() !== "") ignoradas.push(encabezado.trim());
-  });
+  const { indice, ignoradas } = mapearEncabezados(matriz[0], def.columnas);
 
   const faltantes = def.columnas.filter((c) => c.requerida && !indice.has(c.clave)).map((c) => c.etiqueta);
   if (faltantes.length > 0) {
@@ -358,28 +411,7 @@ export function prepararImportacion<T extends TipoImportacion>(
     };
   }
 
-  const filas: FilaDe<T>[] = [];
-  const errores: ErrorDeFila[] = [];
-  const vistas = new Map<string, number>();
-
-  datos.forEach((celdas, i) => {
-    const linea = i + 2; // +1 por el encabezado, +1 porque Excel cuenta desde 1.
-    const valores: Valores = {};
-    for (const [clave, col] of indice) valores[clave] = celdas[col] ?? "";
-    const { fila, errores: mensajes } = def.convertir(valores);
-    if (!fila) {
-      errores.push({ linea, mensajes });
-      return;
-    }
-    const clave = def.clave(fila);
-    const anterior = vistas.get(clave);
-    if (anterior !== undefined) {
-      errores.push({ linea, mensajes: [`Repite el ${def.nombreClave} de la fila ${anterior}`] });
-      return;
-    }
-    vistas.set(clave, linea);
-    filas.push(fila);
-  });
+  const { filas, errores } = convertirFilasDeDatos(datos, indice, def);
 
   return {
     filas,
@@ -403,7 +435,7 @@ export function validarFilas<T extends TipoImportacion>(
   const r = z.array(def.schema).min(1, "No hay filas para importar.").max(def.maxFilas).safeParse(filas);
   if (!r.success) {
     const issue = r.error.issues[0];
-    const fila = typeof issue.path[0] === "number" ? ` (fila ${issue.path[0] + 2})` : "";
+    const fila = typeof issue.path[0] === "number" ? ` (fila ${issue.path[0] + FILAS_ANTES_DE_LOS_DATOS})` : "";
     return { ok: false, error: `Datos inválidos${fila}: ${issue.message}` };
   }
   const claves = new Set<string>();
