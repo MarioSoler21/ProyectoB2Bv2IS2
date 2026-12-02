@@ -6,6 +6,19 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-01
 
+### PDF de documentación técnica
+- **Pedido:** un PDF que explique toda la parte técnica con diagramas fáciles:
+  servicios, esquema de base de datos y roles.
+- **Hecho:** `diagramas-presentacion/05-documentacion-tecnica.pdf` (17 págs.,
+  12 diagramas dibujados): arquitectura general, capas hexagonales, secuencia
+  de crear pedido, microservicio de IA (estructura, API y secuencia),
+  multiempresa con RLS, dos diagramas entidad-relación, diccionario de tablas,
+  funciones SQL, ciclo de estados del pedido, matriz de roles y permisos,
+  guardas de acceso, alta de empresa, portal del cliente, seguridad,
+  estructura de carpetas, variables de entorno y glosario.
+- **Cómo quedó:** revisado página por página en el navegador. Se generó con
+  reportlab desde un script local (no está en el repo).
+
 ### Clean code (capas) + microservicio de lectura con IA
 - **Pedido:** la materia pide clean code y microservicios.
 - **Hecho (rama `feat/clean-code-microservicio`):**
