@@ -6,6 +6,15 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-01
 
+### Microservicio prendido en local
+- **Pedido:** levantar el microservicio de forma local.
+- **Hecho:** se creó `servicios/importacion-ia/.env` con un token aleatorio y
+  se agregó `IMPORTACION_IA_URL` + el mismo token al `.env.local` de la app
+  (ambos ignorados por git). Se levantaron `npm run servicio:ia` (puerto 4010)
+  y `npm run dev` (puerto 3000).
+- **Cómo quedó:** `/salud` responde 200, sin token responde 401, la app 200.
+  Falta la clave de Gemini: sin ella la lectura con IA responde 503.
+
 ### PDF único de documentación técnica
 - **Pedido:** un solo PDF con toda la parte técnica (servicios, microservicio,
   base de datos, roles) con diagramas fáciles; no varios archivos.

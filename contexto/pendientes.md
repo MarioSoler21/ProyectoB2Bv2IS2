@@ -6,16 +6,10 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 _Última actualización: 2026-12-01_
 
 ## Urgente (bloquea lo ya hecho)
-- [ ] **Configurar el microservicio de IA** (`servicios/importacion-ia`):
-  `npm install` ahí, copiar `.env.example` a `.env` con `GEMINI_API_KEY` y un
-  `IMPORTACION_IA_TOKEN`; en el `.env.local` de la app poner
-  `IMPORTACION_IA_URL=http://localhost:4010` y el mismo token. Levantar con
-  `npm run servicio:ia` y probar con un PDF, un Word y un Excel reales.
-  En producción: desplegar el servicio aparte (Dockerfile) y poner las
-  variables en Vercel. Plan gratis de Gemini: Google puede usar lo enviado y
-  tiene límite por minuto/día; antes de clientes reales, plan pago o avisarlo.
-  Pendiente de la IA: `.xls` viejo y `.doc` no se leen; catálogos de más de
-  ~1.500 productos pueden pasar el tope de salida.
+- [ ] **Poner la clave de Gemini** en `servicios/importacion-ia/.env`
+  (`GEMINI_API_KEY=`, sacarla de Google AI Studio) y reiniciar el servicio.
+  Lo demás ya está: `.env` del servicio con token y `.env.local` de la app
+  con `IMPORTACION_IA_URL` y el mismo token (solo en la máquina de Mario).
 - [ ] Instalar `tsx` (`npm i -D tsx`) para correr `npm test` en la app.
 - [ ] Abrir el PR de `feat/clean-code-microservicio`.
 - [ ] **Aplicar `20261130100001_alta_suscripcion_importacion.sql`** (después
