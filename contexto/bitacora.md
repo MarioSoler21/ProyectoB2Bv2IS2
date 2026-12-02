@@ -4,6 +4,17 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-02
+
+### Código de verificación de la plataforma del curso
+- **Pedido:** la plataforma de evaluación pide el código `LEARN-CAP-8FCEDD08`
+  en el README como prueba de que el repo es propio.
+- **Hecho:** sección "Verificación" al final de `README.md`, rama
+  `docs/codigo-verificacion`, PR #5.
+- **Cómo quedó:** falta mergear el PR #5 para que la plataforma lo vea en
+  `main`. Sigue fallando "historia real" (13 commits en 4 días; pide ≥25 en
+  ≥5 días): se resuelve con trabajo real en más días, no con commits vacíos.
+
 ## 2026-12-01
 
 ### Portal: productos sin stock salían bloqueados
