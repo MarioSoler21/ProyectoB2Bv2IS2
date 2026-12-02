@@ -6,17 +6,19 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-01
 
-### PDF de documentación técnica
-- **Pedido:** un PDF que explique toda la parte técnica con diagramas fáciles:
-  servicios, esquema de base de datos y roles.
-- **Hecho:** `diagramas-presentacion/05-documentacion-tecnica.pdf` (17 págs.,
-  12 diagramas dibujados): arquitectura general, capas hexagonales, secuencia
-  de crear pedido, microservicio de IA (estructura, API y secuencia),
-  multiempresa con RLS, dos diagramas entidad-relación, diccionario de tablas,
-  funciones SQL, ciclo de estados del pedido, matriz de roles y permisos,
-  guardas de acceso, alta de empresa, portal del cliente, seguridad,
-  estructura de carpetas, variables de entorno y glosario.
-- **Cómo quedó:** revisado página por página en el navegador. Se generó con
+### PDF único de documentación técnica
+- **Pedido:** un solo PDF con toda la parte técnica (servicios, microservicio,
+  base de datos, roles) con diagramas fáciles; no varios archivos.
+- **Hecho:** `diagramas-presentacion/Pedidly-documentacion-tecnica.pdf`
+  (19 págs., 15 diagramas). Reemplaza a los 4 PDFs viejos de septiembre
+  (flujograma, entidad-relación, arquitectura, casos de uso), que estaban
+  desactualizados y sin el microservicio: se redibujaron dentro del PDF único.
+  Incluye mapa de los 4 servicios, por qué la app es monolito modular y la
+  IA un microservicio, capas hexagonales, ER, roles, casos de uso y
+  flujograma del pedido.
+- **Corrección:** el diagrama de estados decía que se podía anular un pedido
+  despachado; en el código solo se anula antes de despachar.
+- **Cómo quedó:** revisado página por página en el navegador. Generado con
   reportlab desde un script local (no está en el repo).
 
 ### Clean code (capas) + microservicio de lectura con IA
