@@ -221,7 +221,7 @@ function skuDesdeNombre(nombre: string): string {
     .replace(/[̀-ͯ]/g, "")
     .toUpperCase()
     .replace(/[^A-Z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-|-$/g, "");
   return base.slice(0, 64) || "PRODUCTO";
 }
 

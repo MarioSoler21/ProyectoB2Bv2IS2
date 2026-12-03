@@ -61,7 +61,9 @@ if (loop) {
 
 // 3. Armar el export
 const tablas = [];
-for (const [nombre, def] of Object.entries(spec.definitions ?? {}).sort()) {
+for (const [nombre, def] of Object.entries(spec.definitions ?? {}).sort(([a], [b]) =>
+  a.localeCompare(b),
+)) {
   const requeridas = new Set(def.required ?? []);
   const columnas = [];
   const relaciones = [];

@@ -67,9 +67,9 @@ export function readableOn(hex: string): "#0a0a0a" | "#ffffff" {
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   };
   const L =
-    0.2126 * lin(parseInt(m[1], 16)) +
-    0.7152 * lin(parseInt(m[2], 16)) +
-    0.0722 * lin(parseInt(m[3], 16));
+    0.2126 * lin(Number.parseInt(m[1], 16)) +
+    0.7152 * lin(Number.parseInt(m[2], 16)) +
+    0.0722 * lin(Number.parseInt(m[3], 16));
   return L > 0.4 ? "#0a0a0a" : "#ffffff";
 }
 
