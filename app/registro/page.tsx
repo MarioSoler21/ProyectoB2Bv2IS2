@@ -5,7 +5,7 @@ import { destinoDeSesion } from "@/lib/auth/acceso";
 import { getSession } from "@/lib/session";
 import { RegistroForm } from "./registro-form";
 
-export const metadata = { title: "Crear cuenta" };
+export const metadata = { title: "Crear cuenta", alternates: { canonical: "/registro" } };
 
 export default async function RegistroPage() {
   const sesion = await getSession();

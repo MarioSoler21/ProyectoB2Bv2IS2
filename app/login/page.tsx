@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -8,6 +9,11 @@ import { destinoDeSesion } from "@/lib/auth/acceso";
 import { LogoPedidly } from "@/components/logo-pedidly";
 import { PRODUCTO } from "@/lib/branding";
 import { LoginForm } from "./login-form";
+
+export const metadata: Metadata = {
+  title: "Entrar",
+  alternates: { canonical: "/login" },
+};
 
 export default async function LoginPage() {
   const session = await getSession();
