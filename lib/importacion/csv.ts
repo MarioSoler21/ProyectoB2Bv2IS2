@@ -83,7 +83,7 @@ export function normalizarEncabezado(texto: string): string {
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
+    .replace(/^_|_$/g, "");
 }
 
 /** Arma una línea de CSV (separador ","), con comillas donde hace falta. */
