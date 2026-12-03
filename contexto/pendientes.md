@@ -3,11 +3,9 @@
 Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 `bitacora.md`.
 
-_Última actualización: 2026-11-30_
+_Última actualización: 2026-12-03_
 
 ## Urgente (bloquea lo ya hecho)
-- [ ] Mergear el **PR #5** (código de verificación en el README) y volver
-  a correr la comprobación de la plataforma del curso.
 - [ ] **Poner `GEMINI_API_KEY`** en `.env.local` (y en Vercel) para la
   lectura de catálogos con IA; probar con un PDF, un Word y un Excel reales.
   Plan gratis: Google puede usar lo enviado para mejorar sus modelos y tiene
@@ -76,4 +74,7 @@ _Última actualización: 2026-11-30_
   del catálogo no dejan registro (las ediciones de pedidos ya sí).
 - [ ] Login por PIN para bodega (ya existe `verificar_pin_usuario`).
 - [ ] Reemplazar el login fake por Supabase Auth real en producción.
-- [ ] El proyecto no tiene tests ni script `test` en `package.json`.
+- [ ] Ampliar los tests (hoy `tests/preparar-importacion.test.ts` y
+  `tests/lector-csv.test.ts`, `npm test`).
+- [ ] CSP: hoy usa `'unsafe-inline'` en scripts; pasar a nonces en `proxy.ts`
+  si se quiere una CSP estricta (ver guía de CSP de Next).
