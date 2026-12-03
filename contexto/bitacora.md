@@ -6,6 +6,16 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-03
 
+### Export de la base, cobertura y SonarCloud (entregables IS2)
+- **Hecho:** `docs/db-export.json` generado con `scripts/exportar-esquema.mjs`
+  (PR #11; 17 tablas, 38 FK, 48 índices, 12 con datos, 16 con RLS).
+  `npm run test:coverage` → `coverage/lcov.info` commiteado (96.7% líneas de
+  los archivos cargados por los tests; PR #12). SonarCloud público
+  `MarioSoler21_ProyectoB2Bv2IS2` con análisis automático
+  (`.sonarcloud.properties`); PR #13 corrigió 1 bug y 6 smells.
+- **Cómo quedó:** quality gate OK, 0 bugs, 0 vulnerabilidades, 2 smells
+  (a11y aceptados), 0.4% duplicación, 12.705 líneas.
+
 ### Checks de producción del curso (PWA, SEO, seguridad, health)
 - **Pedido:** auditar https://proyecto-b2-bv2-is-2.vercel.app contra los
   checks automáticos del curso y completar lo que falte.
