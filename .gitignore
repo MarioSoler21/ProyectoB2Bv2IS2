@@ -11,7 +11,9 @@
 !.yarn/versions
 
 # testing
-/coverage
+/coverage/*
+# El reporte de cobertura se commitea para la verificación del curso
+!/coverage/lcov.info
 
 # next.js
 /.next/
