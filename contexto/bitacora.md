@@ -4,14 +4,44 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-03
+
+### Checks de producción del curso (PWA, SEO, seguridad, health)
+- **Pedido:** auditar https://proyecto-b2-bv2-is-2.vercel.app contra los
+  checks automáticos del curso y completar lo que falte.
+- **Hecho:** PR #8 (`feat/pwa-seo`): `app/manifest.ts` con iconos 192/512/
+  maskable en `public/icons/`, `public/sw.js` (solo cachea estáticos) +
+  `components/registrar-service-worker.tsx`, `metadataBase`/canonical/OG/
+  Twitter en `app/layout.tsx` (URL en `lib/sitio.ts`), `app/robots.ts`,
+  `app/sitemap.ts`, `app/not-found.tsx`. PR #9 (`feat/seguridad-health`):
+  headers de seguridad en `next.config.ts`, `app/api/health/route.ts`,
+  código del curso en meta `learn-verification` y `/verificacion.txt`.
+  Merges con `--subject "chore(merge): …"` para que también sean
+  convencionales. Antes: PR #6 (tests del lector CSV) y PR #7 (docs C4 + ADRs).
+- **Cómo quedó:** Vercel redespliega solo al mergear a `main`. Verificado
+  con curl en producción: 6 headers, `/api/health` 200 JSON, 404 propia con
+  status 404, robots/sitemap/manifest/sw 200, `/home` 307 → `/login`.
+
 ## 2026-12-02
+
+### Refactor Clean Code: prepararImportacion (entregable IS2)
+- **Pedido:** refactor real con Clean Code para el curso, con tests antes y
+  después, commit aparte y push a `main`.
+- **Hecho:** en `lib/importacion/tipos.ts` se extrajeron `mapearEncabezados` y
+  `convertirFilasDeDatos` de `prepararImportacion` (Long Method) y el `2` de
+  los números de fila pasó a `FILAS_ANTES_DE_LOS_DATOS` (también en
+  `validarFilas`). Primeros tests del proyecto:
+  `tests/preparar-importacion.test.ts` (15 characterization tests), script
+  `npm test` = `node --import tsx --test`, `tsx` como devDependency.
+- **Cómo quedó:** 15/15 antes y después, eslint y tsc limpios. Commit
+  `1a8d20d` en `main`.
 
 ### Código de verificación de la plataforma del curso
 - **Pedido:** la plataforma de evaluación pide el código `LEARN-CAP-8FCEDD08`
   en el README como prueba de que el repo es propio.
 - **Hecho:** sección "Verificación" al final de `README.md`, rama
   `docs/codigo-verificacion`, PR #5.
-- **Cómo quedó:** falta mergear el PR #5 para que la plataforma lo vea en
+- **Cómo quedó:** PR #5 mergeado (luego verificado en la plataforma). Antes faltaba que la plataforma lo viera en
   `main`. Sigue fallando "historia real" (13 commits en 4 días; pide ≥25 en
   ≥5 días): se resuelve con trabajo real en más días, no con commits vacíos.
 
