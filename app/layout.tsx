@@ -40,6 +40,7 @@ export const metadata: Metadata = {
     description: DESCRIPCION,
   },
   appleWebApp: { capable: true, title: PRODUCTO.nombre, statusBarStyle: "default" },
+  other: { "learn-verification": "LEARN-CAP-8FCEDD08" },
 };
 
 export const viewport: Viewport = {
