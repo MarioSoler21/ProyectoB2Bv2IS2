@@ -1,0 +1,1252 @@
+{
+  "generado_at": "2026-12-03T14:16:00.211Z",
+  "motor": "postgres",
+  "tablas": [
+    {
+      "nombre": "categorias_producto",
+      "filas": 11,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "categorias_producto_pkey",
+        "idx_categorias_producto_tenant_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "clientes",
+      "filas": 26,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "nombre_negocio",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "nombre_contacto",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "telefono",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "direccion",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "zona_id",
+          "tipo": "int64",
+          "nulo": true
+        },
+        {
+          "nombre": "tipo_cliente",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "token_unico",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "notas",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "vendedor_id",
+          "tipo": "int64",
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "clientes_pkey",
+        "idx_clientes_tenant_id",
+        "idx_clientes_tenant_zona",
+        "idx_clientes_tenant_activo",
+        "idx_clientes_tenant_vendedor",
+        "idx_clientes_tenant_nombre"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        },
+        {
+          "columna": "zona_id",
+          "referencia": "zonas.id"
+        },
+        {
+          "columna": "vendedor_id",
+          "referencia": "usuarios.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "detalle_factura",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "factura_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "producto_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "cantidad",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "precio_unitario",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "importe",
+          "tipo": "numeric",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "detalle_factura_pkey",
+        "idx_detalle_factura_tenant_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        },
+        {
+          "columna": "factura_id",
+          "referencia": "facturas.id"
+        },
+        {
+          "columna": "producto_id",
+          "referencia": "productos.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "facturas",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "pedido_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "correlativo",
+          "tipo": "int32",
+          "nulo": false
+        },
+        {
+          "nombre": "subtotal",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "isv",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "total",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "facturas_pkey",
+        "idx_facturas_tenant_id",
+        "idx_facturas_tenant_estado",
+        "idx_facturas_tenant_pedido"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        },
+        {
+          "columna": "pedido_id",
+          "referencia": "pedidos.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "movimientos_inventario",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "producto_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "cantidad",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "empleado_id",
+          "tipo": "int64",
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "pedido_id",
+          "tipo": "int64",
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "movimientos_inventario_pkey",
+        "idx_movimientos_inventario_tenant_id",
+        "idx_movimientos_tenant_producto"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        },
+        {
+          "columna": "producto_id",
+          "referencia": "productos.id"
+        },
+        {
+          "columna": "empleado_id",
+          "referencia": "usuarios.id"
+        },
+        {
+          "columna": "pedido_id",
+          "referencia": "pedidos.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "pagos",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "factura_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "monto",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "metodo",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "pagos_pkey",
+        "idx_pagos_tenant_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        },
+        {
+          "columna": "factura_id",
+          "referencia": "facturas.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "pagos_suscripcion",
+      "filas": 3,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "plan",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "monto",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "proveedor",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "periodo_desde",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "periodo_hasta",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "usuario_id",
+          "tipo": "int64",
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "pagos_suscripcion_pkey",
+        "idx_pagos_suscripcion_tenant"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        },
+        {
+          "columna": "usuario_id",
+          "referencia": "usuarios.id"
+        }
+      ],
+      "politicas_rls": [
+        "pagos_suscripcion_tenant_select"
+      ]
+    },
+    {
+      "nombre": "pedido_historial",
+      "filas": 6,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "pedido_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "estado_anterior",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "estado_nuevo",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "empleado_id",
+          "tipo": "int64",
+          "nulo": true
+        },
+        {
+          "nombre": "comentario",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "pedido_historial_pkey",
+        "idx_pedido_historial_tenant_id",
+        "idx_pedido_historial_pedido"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        },
+        {
+          "columna": "pedido_id",
+          "referencia": "pedidos.id"
+        },
+        {
+          "columna": "empleado_id",
+          "referencia": "usuarios.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "pedido_items",
+      "filas": 155,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "pedido_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "producto_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "cantidad",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "precio_unitario",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "subtotal",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "pedido_items_pkey",
+        "idx_pedido_items_tenant_id",
+        "idx_pedido_items_tenant_pedido"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        },
+        {
+          "columna": "pedido_id",
+          "referencia": "pedidos.id"
+        },
+        {
+          "columna": "producto_id",
+          "referencia": "productos.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "pedidos",
+      "filas": 40,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "numero_pedido",
+          "tipo": "int32",
+          "nulo": false
+        },
+        {
+          "nombre": "cliente_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "zona_id",
+          "tipo": "int64",
+          "nulo": true
+        },
+        {
+          "nombre": "vendedor_id",
+          "tipo": "int64",
+          "nulo": true
+        },
+        {
+          "nombre": "repartidor_id",
+          "tipo": "int64",
+          "nulo": true
+        },
+        {
+          "nombre": "origen",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha_pedido",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha_entrega",
+          "tipo": "date",
+          "nulo": true
+        },
+        {
+          "nombre": "estado",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "despachado_at",
+          "tipo": "timestamp with time zone",
+          "nulo": true
+        },
+        {
+          "nombre": "despachado_por",
+          "tipo": "int64",
+          "nulo": true
+        },
+        {
+          "nombre": "entregado_at",
+          "tipo": "timestamp with time zone",
+          "nulo": true
+        },
+        {
+          "nombre": "subtotal",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "descuento",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "total",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "notas",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "pedidos_pkey",
+        "idx_pedidos_tenant_id",
+        "idx_pedidos_tenant_estado",
+        "idx_pedidos_tenant_cliente",
+        "idx_pedidos_tenant_zona",
+        "idx_pedidos_tenant_fecha_pedido",
+        "idx_pedidos_tenant_vendedor"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        },
+        {
+          "columna": "cliente_id",
+          "referencia": "clientes.id"
+        },
+        {
+          "columna": "zona_id",
+          "referencia": "zonas.id"
+        },
+        {
+          "columna": "vendedor_id",
+          "referencia": "usuarios.id"
+        },
+        {
+          "columna": "repartidor_id",
+          "referencia": "usuarios.id"
+        },
+        {
+          "columna": "despachado_por",
+          "referencia": "usuarios.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "plantillas_pedido",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "cliente_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "producto_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "dia_semana",
+          "tipo": "int32",
+          "nulo": false
+        },
+        {
+          "nombre": "cantidad_sugerida",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "plantillas_pedido_pkey",
+        "idx_plantillas_pedido_tenant_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        },
+        {
+          "columna": "cliente_id",
+          "referencia": "clientes.id"
+        },
+        {
+          "columna": "producto_id",
+          "referencia": "productos.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "productos",
+      "filas": 37,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "sku",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "categoria_id",
+          "tipo": "int64",
+          "nulo": true
+        },
+        {
+          "nombre": "unidad_medida",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "precio",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "costo",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "stock_actual",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "stock_minimo",
+          "tipo": "numeric",
+          "nulo": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "productos_pkey",
+        "idx_productos_tenant_id",
+        "idx_productos_tenant_categoria",
+        "idx_productos_tenant_activo"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        },
+        {
+          "columna": "categoria_id",
+          "referencia": "categorias_producto.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "suscripciones",
+      "filas": 5,
+      "columnas": [
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "plan",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "vence_el",
+          "tipo": "timestamp with time zone",
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "suscripciones_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        }
+      ],
+      "politicas_rls": [
+        "suscripciones_tenant_select"
+      ]
+    },
+    {
+      "nombre": "tenant_contadores",
+      "filas": 1,
+      "columnas": [
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "text",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "ultimo_numero",
+          "tipo": "int32",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "tenant_contadores_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "tenants",
+      "filas": 5,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "nombre_empresa",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "slug",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "plan",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "nombre_app",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "subtitulo_app",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "mensaje_portal",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "logo_url",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "color_primario",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "color_secundario",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "color_sidebar",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "onboarding_completado_at",
+          "tipo": "timestamp with time zone",
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "tenants_pkey"
+      ],
+      "relaciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "usuarios",
+      "filas": 7,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "auth_user_id",
+          "tipo": "uuid",
+          "nulo": true
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "rol",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "telefono",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "pin",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "email",
+          "tipo": "text",
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "usuarios_pkey",
+        "idx_usuarios_tenant_auth_user",
+        "idx_usuarios_tenant_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    },
+    {
+      "nombre": "zonas",
+      "filas": 13,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int64",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tenant_id",
+          "tipo": "int64",
+          "nulo": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "orden",
+          "tipo": "int32",
+          "nulo": false
+        },
+        {
+          "nombre": "activa",
+          "tipo": "boolean",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp with time zone",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "zonas_pkey",
+        "idx_zonas_tenant_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "tenant_id",
+          "referencia": "tenants.id"
+        }
+      ],
+      "politicas_rls": [
+        "tenant_isolation"
+      ]
+    }
+  ]
+}
