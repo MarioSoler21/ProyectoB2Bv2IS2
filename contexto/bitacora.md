@@ -4,6 +4,17 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-03
+
+### Resumen en PDF de los cambios de main
+- **Pedido:** jalar el repo y hacer un PDF rápido con los cambios del día,
+  resaltando que la distribuidora pidió ver los productos en lista.
+- **Hecho:** `main` actualizado (PRs #8 al #14: PWA/SEO, headers de seguridad,
+  `/api/health`, export de la base, cobertura, SonarCloud). PDF generado en
+  `Resumen-cambios-2026-12-03.pdf` (raíz, sin commitear). El pedido de la
+  distribuidora quedó en `pendientes.md`.
+- **Cómo quedó:** `feat/clean-code-microservicio` sigue sin traer lo nuevo de `main`.
+
 ## 2026-12-01
 
 ### Clave de Gemini configurada

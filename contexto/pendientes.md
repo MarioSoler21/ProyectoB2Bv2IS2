@@ -5,6 +5,12 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-01_
 
+## Pedido de la distribuidora
+- [ ] **Ver los productos en lista al armar un pedido.** Hoy
+  `components/pedido/buscador-productos.tsx` solo funciona escribiendo nombre
+  o código. Agregar la opción "Buscar / Ver lista" con todo el catálogo
+  (idealmente por categoría) y botón de agregar, sin quitar el buscador.
+
 ## Urgente (bloquea lo ya hecho)
 - [ ] **Probar la lectura con IA desde la app** con un PDF, un Word y un Excel
   reales. El microservicio ya está configurado y probado en local con
