@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
-    "test:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-include=\"lib/**\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"tests/**/*.test.ts\" && node -e \"const f='coverage/lcov.info',fs=require('fs');fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/^SF:.*$/gm,l=>l.replace(/\\\\/g,'/')))\""
+    "test:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-include=\"lib/**\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"tests/**/*.test.ts\" && node scripts/normalizar-lcov.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
