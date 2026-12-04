@@ -37,7 +37,10 @@ jobs:
         run: npm run lint
 
       - name: Tipos
-        run: npx tsc --noEmit
+        # next-env.d.ts y los tipos de rutas los genera Next; no están en el repo.
+        run: |
+          npx next typegen
+          npx tsc --noEmit
 
       - name: Tests con cobertura
         run: npm run test:coverage
