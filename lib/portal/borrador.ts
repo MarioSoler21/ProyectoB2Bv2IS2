@@ -1,3 +1,5 @@
+import { cantidadSiguiente } from "@/lib/pedido/forma-pedido";
+
 import type { LineaPedido, PedidoNuevo, ProductoPortal } from "./types";
 
 /**
@@ -44,9 +46,19 @@ export function fijarCantidad(
     : [...lineas, { productoId, cantidad: nueva }];
 }
 
-/** Suma una unidad del producto (lo agrega si no estaba). */
-export function agregarUno(lineas: LineaPedido[], productoId: number): LineaPedido[] {
-  return fijarCantidad(lineas, productoId, cantidadDe(lineas, productoId) + 1);
+/**
+ * Suma un paso de la forma de pedir del producto (1, 0.5 m, una caja de 12…).
+ * Si no estaba en el pedido, lo agrega con la primera cantidad válida.
+ */
+export function agregarUno(
+  lineas: LineaPedido[],
+  producto: Pick<ProductoPortal, "id" | "forma">,
+): LineaPedido[] {
+  return fijarCantidad(
+    lineas,
+    producto.id,
+    cantidadSiguiente(producto.forma, cantidadDe(lineas, producto.id)),
+  );
 }
 
 export function quitarLinea(lineas: LineaPedido[], productoId: number): LineaPedido[] {

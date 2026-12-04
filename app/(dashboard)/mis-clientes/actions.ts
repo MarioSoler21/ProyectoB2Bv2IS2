@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 
 import { sesionConPermiso } from "@/lib/auth/acceso";
 import { getClienteDeCartera } from "@/lib/data/catalogo";
+import { getCatalogoPedido } from "@/lib/data/catalogo-pedido";
+import { errorEnLineas } from "@/lib/pedido/forma-pedido";
 import { CANTIDAD_MAXIMA } from "@/lib/portal/borrador";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -23,12 +25,7 @@ export async function crearPedido(formData: FormData) {
   if (!cliente) throw new Error("Ese cliente no está en tu cartera o ya no está activo.");
 
   const supabase = createAdminClient();
-  const { data: productos, error: productosError } = await supabase
-    .from("productos")
-    .select("id, precio")
-    .eq("tenant_id", sesion.id)
-    .eq("activo", true);
-  if (productosError) throw productosError;
+  const productos = await getCatalogoPedido(sesion.id);
 
   const items = productos
     .map((producto) => ({
@@ -43,8 +40,14 @@ export async function crearPedido(formData: FormData) {
   if (items.some((item) => item.cantidad > CANTIDAD_MAXIMA)) {
     throw new Error(`La cantidad máxima por producto es ${CANTIDAD_MAXIMA}.`);
   }
+  // Las mismas reglas de forma de pedir que el portal del cliente.
+  const errorForma = errorEnLineas(
+    items.map((item) => ({ productoId: item.producto.id, cantidad: item.cantidad })),
+    (id) => productos.find((p) => p.id === id),
+  );
+  if (errorForma) throw new Error(errorForma);
 
-  const subtotal = items.reduce((acc, item) => acc + item.cantidad * Number(item.producto.precio), 0);
+  const subtotal = items.reduce((acc, item) => acc + item.cantidad * item.producto.precio, 0);
   const esVendedor = sesion.rol === "vendedor";
 
   const { data: pedido, error: pedidoError } = await supabase
@@ -71,7 +74,7 @@ export async function crearPedido(formData: FormData) {
       producto_id: item.producto.id,
       cantidad: item.cantidad,
       precio_unitario: item.producto.precio,
-      subtotal: item.cantidad * Number(item.producto.precio),
+      subtotal: item.cantidad * item.producto.precio,
     })),
   );
   if (itemsError) {

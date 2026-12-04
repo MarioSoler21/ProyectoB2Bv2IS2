@@ -1,6 +1,7 @@
 import "server-only";
 
 import { toBranding } from "@/lib/branding";
+import { plantillaDe, type FormaPedido } from "@/lib/pedido/forma-pedido";
 import { hoyISO, sumarDias } from "@/lib/portal/fechas";
 import type {
   ClientePortal,
@@ -31,6 +32,13 @@ const CLIENTE_DEMO: ClientePortal = {
     subtitulo_app: "Portal de clientes",
   }),
 };
+
+/** Una muestra de cada forma de pedir: por peso, por unidad y por caja. */
+function formaDemo(sku: string, unidad: string): FormaPedido {
+  if (sku === "1041") return { ...plantillaDe("multiplo").valores, paso: 12, minimo: 12 };
+  if (unidad === "libra") return plantillaDe("peso").valores;
+  return plantillaDe("unidad").valores;
+}
 
 const CATALOGO_DEMO: ProductoPortal[] = [
   ["1001", "Chuleta de cerdo", "libra", "Cerdo", 62],
@@ -67,6 +75,7 @@ const CATALOGO_DEMO: ProductoPortal[] = [
   categoria: String(categoria),
   precio: Number(precio),
   stock: i % 9 === 8 ? 0 : 100,
+  forma: formaDemo(String(sku), String(unidad)),
 }));
 
 const productoPorSku = (sku: string) => CATALOGO_DEMO.find((p) => p.sku === sku)!;

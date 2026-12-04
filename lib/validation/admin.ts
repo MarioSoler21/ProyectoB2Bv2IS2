@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { ROLES } from "@/lib/auth/permisos";
+import { formaPedidoSchema } from "@/lib/pedido/forma-pedido";
 
 /**
  * Esquemas de validación para las server actions de /admin. Reciben el objeto
@@ -96,6 +97,30 @@ export const clienteSchema = z.object({
   activo: booleano,
 });
 
+/**
+ * Forma de pedir que manda el formulario como JSON en un campo oculto.
+ * Vacío = sin forma propia (la categoría usa la de siempre; el producto, la
+ * de su categoría).
+ */
+const formaPedidoOpcional = z.string().optional().transform((valor, ctx) => {
+  // Sin el campo (otro formulario) no se toca; supabase-js descarta los undefined.
+  if (valor === undefined) return undefined;
+  if (valor.trim() === "") return null;
+  let json: unknown;
+  try {
+    json = JSON.parse(valor);
+  } catch {
+    ctx.addIssue({ code: "custom", message: "Forma de pedir inválida" });
+    return z.NEVER;
+  }
+  const forma = formaPedidoSchema.safeParse(json);
+  if (!forma.success) {
+    ctx.addIssue({ code: "custom", message: forma.error.issues[0]?.message ?? "Forma de pedir inválida" });
+    return z.NEVER;
+  }
+  return forma.data;
+});
+
 export const productoSchema = z.object({
   sku: requerido,
   nombre: requerido,
@@ -105,6 +130,7 @@ export const productoSchema = z.object({
   costo: montoNoNegativo,
   stock_minimo: montoNoNegativo,
   activo: booleano,
+  forma_pedido: formaPedidoOpcional,
 });
 
 export const zonaSchema = z.object({
@@ -116,6 +142,7 @@ export const zonaSchema = z.object({
 
 export const categoriaSchema = z.object({
   nombre: requerido,
+  forma_pedido: formaPedidoOpcional,
 });
 
 /**

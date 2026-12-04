@@ -3,9 +3,15 @@
 Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 `bitacora.md`.
 
-_Última actualización: 2026-12-03_
+_Última actualización: 2026-12-04_
 
 ## Urgente (bloquea lo ya hecho)
+- [ ] **Forma de pedir, fase 1** (rama `feat/forma-pedido-fase1`): aplicar
+  `20261204100001_forma_pedido.sql` en Supabase, abrir el PR y probar en
+  admin: elegir una plantilla en una categoría y en un producto, mirar la
+  vista previa, guardar y comprobar que el portal y "Mis clientes → Nuevo
+  pedido" la respeten. Sin la migración no se rompe nada, pero la forma no
+  se guarda.
 - [ ] **Poner `GEMINI_API_KEY`** en `.env.local` (y en Vercel) para la
   lectura de catálogos con IA; probar con un PDF, un Word y un Excel reales.
   Plan gratis: Google puede usar lo enviado para mejorar sus modelos y tiene
@@ -52,6 +58,19 @@ _Última actualización: 2026-12-03_
 7. [ ] Guardar el costo en `pedido_items` al vender (para margen histórico) y
    reporte de margen por producto/cliente/vendedor/ruta.
 8. [ ] Metas y comisiones por vendedor (ya posible con `pedidos.vendedor_id`).
+
+## Forma de pedir (nuevo rumbo multi-rubro, ver decisiones 2026-12-04)
+- [x] ~~Fase 1: reglas de cantidad por categoría y producto~~ (rama
+  `feat/forma-pedido-fase1`).
+- [ ] Fase 2: opciones por línea (lista del admin y nota libre) guardadas en
+  `pedido_items`. El mismo producto con otra opción es otra línea (hoy
+  `lineasSchema` rechaza productos repetidos). Agrupar en pantalla las
+  presentaciones de líquidos. Actualizar despacho, edición de pedidos y la
+  sugerencia del último pedido.
+- [ ] Fase 3: peso real en despacho y recálculo del total y del stock.
+- [ ] Fase 4: plantillas por rubro al registrarse.
+- [ ] Pendientes chicos: mostrar en Admin → Productos qué productos tienen
+  forma propia; que la importación CSV/IA acepte la forma de pedir.
 
 ## Alta y suscripción (siguientes pasos)
 - [ ] Pasarela de pago real (hoy el pago es simulado; en producción está

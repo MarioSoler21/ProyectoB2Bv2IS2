@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { pistaForma } from "@/lib/pedido/forma-pedido";
 import { agruparPorCategoria } from "@/lib/portal/borrador";
 import type { LineaPedido, ProductoPortal } from "@/lib/portal/types";
 
@@ -31,7 +32,9 @@ export function LineasPedido({ lineas, productosPorId, onCambiarCantidad, onQuit
         <section key={categoria} aria-label={categoria}>
           <EncabezadoCategoria categoria={categoria} fijo />
           <ul className="divide-y">
-            {items.map(({ linea, producto }) => (
+            {items.map(({ linea, producto }) => {
+              const pista = pistaForma(producto.forma, producto.unidad);
+              return (
               <li key={producto.id} className="flex items-center gap-2 px-3 py-2">
                 <Button
                   type="button"
@@ -46,11 +49,15 @@ export function LineasPedido({ lineas, productosPorId, onCambiarCantidad, onQuit
 
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{producto.nombre}</p>
-                  <p className="font-mono text-xs text-muted-foreground">{producto.sku}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    <span className="font-mono">{producto.sku}</span>
+                    {pista && ` · ${pista}`}
+                  </p>
                 </div>
 
                 <SelectorCantidad
                   cantidad={linea.cantidad}
+                  forma={producto.forma}
                   producto={producto.nombre}
                   onCambiar={(cantidad) => onCambiarCantidad(producto.id, cantidad)}
                 />
@@ -58,7 +65,8 @@ export function LineasPedido({ lineas, productosPorId, onCambiarCantidad, onQuit
                   {producto.unidad}
                 </span>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
       ))}

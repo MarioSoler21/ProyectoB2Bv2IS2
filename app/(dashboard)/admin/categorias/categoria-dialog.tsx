@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CategoriaRow } from "@/lib/data/admin";
 import { EntityDialog, Field } from "../_components/entity-dialog";
+import { FormaPedidoField } from "../_components/forma-pedido-field";
 import { crearCategoria, actualizarCategoria } from "./actions";
 
 export function CategoriaDialog({ categoria }: { categoria?: CategoriaRow }) {
@@ -38,6 +39,12 @@ export function CategoriaDialog({ categoria }: { categoria?: CategoriaRow }) {
               required
             />
           </Field>
+          <FormaPedidoField
+            defaultValue={categoria?.forma_pedido ?? null}
+            sinFormaLabel="Como siempre (de a 1)"
+            sinFormaDescripcion="Se pide de a uno y se pueden escribir decimales. Cada producto puede tener su propia forma."
+            errors={errors}
+          />
         </>
       )}
     </EntityDialog>

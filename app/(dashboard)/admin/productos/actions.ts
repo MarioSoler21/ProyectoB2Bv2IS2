@@ -3,7 +3,12 @@
 import { revalidatePath } from "next/cache";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requireAdmin, parseId, pgErrorState } from "@/lib/admin-action-utils";
+import {
+  guardarConFormaPedido,
+  parseId,
+  pgErrorState,
+  requireAdmin,
+} from "@/lib/admin-action-utils";
 import {
   movimientoStockSchema,
   parseForm,
@@ -26,13 +31,11 @@ export async function crearProducto(
   if (!parsed.ok) return parsed.state;
 
   const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("productos")
-    .insert({ ...parsed.data, tenant_id: tenant.id });
-  if (error) return pgErrorState(error);
-
+  const fallo = await guardarConFormaPedido({ ...parsed.data, tenant_id: tenant.id }, (fila) =>
+    supabase.from("productos").insert(fila),
+  );
   revalidate();
-  return { ok: true };
+  return fallo ?? { ok: true };
 }
 
 export async function actualizarProducto(
@@ -46,15 +49,11 @@ export async function actualizarProducto(
   if (!parsed.ok) return parsed.state;
 
   const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("productos")
-    .update(parsed.data)
-    .eq("id", id)
-    .eq("tenant_id", tenant.id);
-  if (error) return pgErrorState(error);
-
+  const fallo = await guardarConFormaPedido(parsed.data, (fila) =>
+    supabase.from("productos").update(fila).eq("id", id).eq("tenant_id", tenant.id),
+  );
   revalidate();
-  return { ok: true };
+  return fallo ?? { ok: true };
 }
 
 export async function setActivoProducto(
