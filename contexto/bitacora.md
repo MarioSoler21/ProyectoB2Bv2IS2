@@ -6,6 +6,12 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-03
 
+### App y microservicio prendidos en local
+- **Pedido:** prender el proyecto de forma local.
+- **Hecho:** `npm run servicio:ia` (puerto 4010) y `npm run dev` (puerto 3000)
+  en la rama `feat/clean-code-microservicio`.
+- **Cómo quedó:** `/salud` 200 con `modeloConfigurado: true`; la app responde 200.
+
 ### Resumen en PDF de los cambios de main
 - **Pedido:** jalar el repo y hacer un PDF rápido con los cambios del día,
   resaltando que la distribuidora pidió ver los productos en lista.
