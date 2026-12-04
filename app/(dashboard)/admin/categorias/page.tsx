@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { plantillaDe } from "@/lib/pedido/forma-pedido";
 import { AdminTabs } from "../_components/admin-tabs";
 import { ConfirmDelete } from "../_components/confirm-delete";
 import { CategoriaDialog } from "./categoria-dialog";
@@ -37,6 +38,7 @@ export default async function CategoriasAdminPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Nombre</TableHead>
+              <TableHead>Forma de pedir</TableHead>
               <TableHead className="w-24 text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
@@ -44,7 +46,7 @@ export default async function CategoriasAdminPage() {
             {categorias.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={2}
+                  colSpan={3}
                   className="py-8 text-center text-sm text-muted-foreground"
                 >
                   Sin categorías todavía.
@@ -55,6 +57,9 @@ export default async function CategoriasAdminPage() {
               <TableRow key={c.id}>
                 <TableCell className="font-medium text-foreground">
                   {c.nombre}
+                </TableCell>
+                <TableCell className="text-sm text-muted-foreground">
+                  {c.forma_pedido ? plantillaDe(c.forma_pedido.tipo).nombre : "Como siempre"}
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-1">

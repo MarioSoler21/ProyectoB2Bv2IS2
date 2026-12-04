@@ -1,5 +1,6 @@
 import "server-only";
 
+import { faltaEnLaBase } from "@/lib/data/sin-migrar";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -30,11 +31,6 @@ const SIN_MIGRAR: EstadoCuenta = {
   onboardingCompleto: true,
 };
 
-function faltaLaTabla(error: { code?: string }) {
-  // 42P01: tabla inexistente; 42703: columna inexistente; PGRST20x: PostgREST no la ve.
-  return ["42P01", "42703", "PGRST200", "PGRST204", "PGRST205"].includes(error.code ?? "");
-}
-
 export async function getEstadoCuenta(tenantId: string): Promise<EstadoCuenta> {
   const admin = createAdminClient();
   const [tenant, suscripcion] = await Promise.all([
@@ -44,7 +40,7 @@ export async function getEstadoCuenta(tenantId: string): Promise<EstadoCuenta> {
 
   for (const r of [tenant, suscripcion]) {
     if (r.error) {
-      if (faltaLaTabla(r.error)) {
+      if (faltaEnLaBase(r.error)) {
         console.warn("[cuenta] Falta aplicar la migración de suscripciones; no se bloquea el acceso.");
         return SIN_MIGRAR;
       }

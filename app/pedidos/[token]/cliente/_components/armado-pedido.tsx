@@ -68,7 +68,7 @@ export function ArmadoPedido({
       <BuscadorProductos
         productos={productos}
         lineas={lineas}
-        onAgregar={(id) => cambiarLineas((ls) => agregarUno(ls, id))}
+        onAgregar={(producto) => cambiarLineas((ls) => agregarUno(ls, producto))}
       />
 
       <section aria-labelledby="titulo-tu-pedido" className="space-y-2">

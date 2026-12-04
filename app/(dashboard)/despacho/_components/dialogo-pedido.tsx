@@ -133,7 +133,7 @@ function EdicionPedido({
           <BuscadorProductos
             productos={catalogo}
             lineas={lineas}
-            onAgregar={(id) => setLineas((actual) => agregarUno(actual, id))}
+            onAgregar={(producto) => setLineas((actual) => agregarUno(actual, producto))}
           />
         )}
 

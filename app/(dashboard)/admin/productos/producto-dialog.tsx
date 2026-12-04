@@ -13,6 +13,7 @@ import {
   SelectField,
   SwitchField,
 } from "../_components/entity-dialog";
+import { FormaPedidoField } from "../_components/forma-pedido-field";
 import { crearProducto, actualizarProducto } from "./actions";
 
 type CatOpt = { id: number; nombre: string };
@@ -122,6 +123,13 @@ export function ProductoDialog({
               />
             </Field>
           </div>
+          <FormaPedidoField
+            defaultValue={producto?.forma_pedido ?? null}
+            sinFormaLabel="La de su categoría"
+            sinFormaDescripcion="Se pide como diga su categoría (o de a 1 si la categoría no tiene forma)."
+            unidad={producto?.unidad_medida ?? ""}
+            errors={errors}
+          />
           <SwitchField
             name="activo"
             label="Activo"

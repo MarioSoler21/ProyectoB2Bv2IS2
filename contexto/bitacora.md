@@ -4,6 +4,33 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-04
+
+### Forma de pedir configurable, fase 1
+- **Pedido:** que el admin pueda cambiar cómo se piden los productos según
+  el rubro (líquidos, telas, peso, cajas). Primero se decidió con preguntas
+  (ver `decisiones.md`) y después se arrancó la fase 1.
+- **Hecho:** rama `feat/forma-pedido-fase1`.
+  - `lib/pedido/forma-pedido.ts`: tipos, 4 plantillas y reglas puras
+    (validar, ajustar, + / −, pistas). Tests en `tests/forma-pedido.test.ts`.
+  - Migración `20261204100001_forma_pedido.sql`: `forma_pedido` jsonb en
+    categorías y productos.
+  - El catálogo resuelve la forma (la del producto gana a la de la
+    categoría). Si falta la migración, la consulta se repite sin la columna
+    (helper `lib/data/sin-migrar.ts`, que ahora usa también `lib/cuenta.ts`).
+  - Selector de cantidad, buscador y líneas respetan la forma y muestran
+    pistas ("De a 12", "Mínimo 0.5 libra · peso aproximado").
+  - El servidor valida en el portal (`enviarPedidos`) y en el pedido del
+    vendedor. Las sugerencias se ajustan a la forma actual.
+  - Admin: campo "Forma de pedir" con plantilla y vista previa en vivo en
+    categorías y productos, y columna nueva en la tabla de categorías.
+  - Se sacó `getProductos` de `lib/data/catalogo.ts`, que había quedado sin
+    uso.
+- **Cómo quedó:** tsc y eslint limpios, 45/45 tests y build bien. Probado en
+  el navegador con el portal de demo (la mantequilla va de a 12): "+" sube
+  a 24 y un 13 escrito se corrige a 12. **No probado:** el diálogo de admin
+  (hace falta iniciar sesión) ni la migración en Supabase.
+
 ## 2026-12-03
 
 ### Export de la base, cobertura y SonarCloud (entregables IS2)

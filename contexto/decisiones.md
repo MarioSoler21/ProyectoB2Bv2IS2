@@ -113,3 +113,36 @@ En el portal y en despacho, un producto con stock 0 se puede agregar al
 pedido; se muestra "Bajo pedido". El stock se controla al despachar (que
 descuenta y puede quedar negativo). Decidido por el usuario: las empresas
 suelen cargar el catálogo sin existencias.
+
+### Forma de pedir configurable por producto (nuevo rumbo multi-rubro) — 2026-12-04
+La forma de pedir (por unidad, por medida, por peso, por caja o paquete)
+depende del **producto**: se configura en la categoría y un producto puntual
+la puede cambiar. No depende del cliente. Se diseña genérica, para cualquier
+rubro (líquidos, telas, carnes y granos, bebidas, etc.).
+**Por qué:** abre Pedidly a distribuidoras de otros rubros sin hacer una
+pantalla distinta para cada una.
+
+### Cómo se configura y cómo se valida la forma de pedir — 2026-12-04
+- El admin elige una **plantilla con vista previa en vivo**, no arma la
+  pantalla con un editor libre (sería caro y difícil de validar).
+- Se guarda en `forma_pedido` (jsonb) de `categorias_producto` y `productos`:
+  `{tipo, paso, minimo, decimales}`. Si está vacía, se pide como siempre
+  (de a 1, hasta 2 decimales). Reglas en `lib/pedido/forma-pedido.ts`.
+- En "por caja" la cantidad tiene que ser múltiplo del paquete. En las demás
+  formas, el paso solo marca cuánto mueve el + / −.
+- El servidor vuelve a validar en el portal del cliente y en el pedido del
+  vendedor. **Despacho no se valida** a propósito: lo edita personal interno
+  y en la fase 3 va a anotar el peso real.
+- Si la migración no está aplicada, la app sigue andando como antes.
+
+### Decisiones de producto para las fases siguientes — 2026-12-04
+- **Stock:** uno solo por producto. Las variantes (color, estampado) solo se
+  anotan en el pedido.
+- **Líquidos:** cada presentación (galón, litro, tambo) es otro producto con
+  su SKU y su precio. En pantalla se muestran agrupados.
+- **Peso:** el cliente ve un total aproximado y el precio se ajusta al
+  despachar con el peso real.
+- **Opciones por línea:** lista de opciones definida por el admin y nota
+  libre. **No cambian el precio.**
+- **Vendedor:** ve la misma forma de pedir que el cliente.
+- **Plantillas por rubro al registrarse:** más adelante.

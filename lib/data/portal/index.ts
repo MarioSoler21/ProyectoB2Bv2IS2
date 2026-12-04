@@ -17,6 +17,7 @@ import type {
   ProductoPortal,
   ResultadoEnvio,
 } from "@/lib/portal/types";
+import { ajustarCantidad, errorEnLineas } from "@/lib/pedido/forma-pedido";
 import { envioCarritoSchema } from "@/lib/portal/validacion";
 
 import { DEMO_TOKEN, demoPortalRepositorio } from "./demo-repositorio";
@@ -52,7 +53,11 @@ function indexarPorId(productos: ProductoPortal[]): Map<number, ProductoPortal> 
   return new Map(productos.map((p) => [p.id, p]));
 }
 
-/** Plantilla del día de la semana o, si no hay, el último pedido. Solo productos aún activos. */
+/**
+ * Plantilla del día de la semana o, si no hay, el último pedido. Solo
+ * productos aún activos, con la cantidad llevada a lo que hoy acepta su forma
+ * de pedir (si el producto pasó a pedirse de a 12, un 10 de antes sugiere 12).
+ */
 function sugerenciaPara(
   fecha: FechaISO,
   plantillas: Map<number, LineaPedido[]>,
@@ -60,7 +65,10 @@ function sugerenciaPara(
   catalogoPorId: ReadonlyMap<number, ProductoPortal>,
 ): LineaPedido[] {
   const base = plantillas.get(diaSemana(fecha)) ?? ultimoPedido;
-  return base.filter((l) => catalogoPorId.has(l.productoId));
+  return base.flatMap((l) => {
+    const producto = catalogoPorId.get(l.productoId);
+    return producto ? [{ ...l, cantidad: ajustarCantidad(producto.forma, l.cantidad) }] : [];
+  });
 }
 
 export async function getPortalData(token: string): Promise<PortalData | null> {
@@ -136,6 +144,11 @@ export async function enviarPedidos(
   );
   if (productoInexistente) {
     return { ok: false, error: "Algún producto ya no está disponible. Revisa el carrito." };
+  }
+
+  for (const pedido of envio.data) {
+    const error = errorEnLineas(pedido.lineas, (id) => catalogoPorId.get(id));
+    if (error) return { ok: false, error: `${error} Revisa el carrito.` };
   }
 
   const numeros = await repo.crearPedidos(cliente, envio.data, catalogoPorId);

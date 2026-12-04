@@ -3,8 +3,21 @@
 import { revalidatePath } from "next/cache";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requireAdmin, parseId, pgErrorState } from "@/lib/admin-action-utils";
+import {
+  guardarConFormaPedido,
+  parseId,
+  pgErrorState,
+  requireAdmin,
+} from "@/lib/admin-action-utils";
 import { parseForm, categoriaSchema, type FormState } from "@/lib/validation/admin";
+
+/** La forma de pedir de una categoría cambia cómo se piden sus productos en todos lados. */
+function revalidar() {
+  revalidatePath("/admin/categorias");
+  revalidatePath("/admin/productos");
+  revalidatePath("/mis-clientes");
+  revalidatePath("/despacho");
+}
 
 export async function crearCategoria(
   _prev: FormState,
@@ -15,13 +28,11 @@ export async function crearCategoria(
   if (!parsed.ok) return parsed.state;
 
   const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("categorias_producto")
-    .insert({ ...parsed.data, tenant_id: tenant.id });
-  if (error) return pgErrorState(error);
-
-  revalidatePath("/admin/categorias");
-  return { ok: true };
+  const fallo = await guardarConFormaPedido({ ...parsed.data, tenant_id: tenant.id }, (fila) =>
+    supabase.from("categorias_producto").insert(fila),
+  );
+  revalidar();
+  return fallo ?? { ok: true };
 }
 
 export async function actualizarCategoria(
@@ -35,15 +46,11 @@ export async function actualizarCategoria(
   if (!parsed.ok) return parsed.state;
 
   const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("categorias_producto")
-    .update(parsed.data)
-    .eq("id", id)
-    .eq("tenant_id", tenant.id);
-  if (error) return pgErrorState(error);
-
-  revalidatePath("/admin/categorias");
-  return { ok: true };
+  const fallo = await guardarConFormaPedido(parsed.data, (fila) =>
+    supabase.from("categorias_producto").update(fila).eq("id", id).eq("tenant_id", tenant.id),
+  );
+  revalidar();
+  return fallo ?? { ok: true };
 }
 
 export async function eliminarCategoria(

@@ -59,24 +59,3 @@ export async function getClienteDeCartera(sesion: Session, clienteId: number): P
   if (error) throw error;
   return data;
 }
-
-export type Producto = {
-  id: number;
-  sku: string;
-  nombre: string;
-  precio: number;
-  stock_actual: number;
-};
-
-export async function getProductos(tenantId: string): Promise<Producto[]> {
-  const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("productos")
-    .select("id, sku, nombre, precio, stock_actual")
-    .eq("tenant_id", tenantId)
-    .eq("activo", true)
-    .order("nombre");
-
-  if (error) throw error;
-  return data;
-}

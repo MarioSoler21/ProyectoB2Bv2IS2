@@ -1,5 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { toBranding, type TenantBranding } from "@/lib/branding";
+import { faltaEnLaBase } from "@/lib/data/sin-migrar";
+import { leerFormaPedido, type FormaPedido } from "@/lib/pedido/forma-pedido";
 
 /**
  * Lecturas para el panel /admin. Server-only, scoped explícitamente por
@@ -46,6 +48,8 @@ export type ProductoRow = {
   stock_actual: number;
   stock_minimo: number;
   activo: boolean;
+  /** Forma de pedir propia; null = usa la de su categoría. */
+  forma_pedido: FormaPedido | null;
 };
 
 export type ZonaRow = {
@@ -56,7 +60,12 @@ export type ZonaRow = {
   activa: boolean;
 };
 
-export type CategoriaRow = { id: number; nombre: string };
+export type CategoriaRow = {
+  id: number;
+  nombre: string;
+  /** Forma de pedir de sus productos; null = de a 1, como siempre. */
+  forma_pedido: FormaPedido | null;
+};
 
 export type TenantRow = {
   id: number;
@@ -117,18 +126,25 @@ export async function listClientes(tenantId: string): Promise<ClienteRow[]> {
   return data as ClienteRow[];
 }
 
+const COLUMNAS_PRODUCTO_ADMIN =
+  "id, sku, nombre, categoria_id, unidad_medida, precio, costo, stock_actual, stock_minimo, activo";
+
 export async function listProductos(tenantId: string): Promise<ProductoRow[]> {
-  const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("productos")
-    .select(
-      "id, sku, nombre, categoria_id, unidad_medida, precio, costo, stock_actual, stock_minimo, activo",
-    )
-    .eq("tenant_id", tenantId)
-    .order("activo", { ascending: false })
-    .order("nombre");
+  const consultar = (columnas: string) =>
+    createAdminClient()
+      .from("productos")
+      .select(columnas)
+      .eq("tenant_id", tenantId)
+      .order("activo", { ascending: false })
+      .order("nombre");
+
+  let { data, error } = await consultar(`${COLUMNAS_PRODUCTO_ADMIN}, forma_pedido`);
+  // Sin la migración 20261204100001 no hay forma de pedir: se listan igual.
+  if (faltaEnLaBase(error)) ({ data, error } = await consultar(COLUMNAS_PRODUCTO_ADMIN));
   if (error) throw error;
-  return data as ProductoRow[];
+  return (data as unknown as (Omit<ProductoRow, "forma_pedido"> & { forma_pedido?: unknown })[]).map(
+    (p) => ({ ...p, forma_pedido: leerFormaPedido(p.forma_pedido) }),
+  );
 }
 
 export async function listZonas(tenantId: string): Promise<ZonaRow[]> {
@@ -144,14 +160,20 @@ export async function listZonas(tenantId: string): Promise<ZonaRow[]> {
 }
 
 export async function listCategorias(tenantId: string): Promise<CategoriaRow[]> {
-  const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("categorias_producto")
-    .select("id, nombre")
-    .eq("tenant_id", tenantId)
-    .order("nombre");
+  const consultar = (columnas: string) =>
+    createAdminClient()
+      .from("categorias_producto")
+      .select(columnas)
+      .eq("tenant_id", tenantId)
+      .order("nombre");
+
+  let { data, error } = await consultar("id, nombre, forma_pedido");
+  if (faltaEnLaBase(error)) ({ data, error } = await consultar("id, nombre"));
   if (error) throw error;
-  return data as CategoriaRow[];
+  return (data as unknown as { id: number; nombre: string; forma_pedido?: unknown }[]).map((c) => ({
+    ...c,
+    forma_pedido: leerFormaPedido(c.forma_pedido),
+  }));
 }
 
 export async function getTenant(tenantId: string): Promise<TenantRow | null> {

@@ -1,5 +1,6 @@
 import type { TenantBranding } from "@/lib/branding";
 import type { EstadoPedido } from "@/lib/data/pedidos";
+import type { FormaPedido } from "@/lib/pedido/forma-pedido";
 
 /**
  * Tipos de dominio del portal de cliente (/pedidos/[token]/cliente).
@@ -18,6 +19,8 @@ export type ProductoPortal = {
   categoria: string;
   precio: number;
   stock: number;
+  /** Cómo se pide (paso, mínimo, decimales), ya resuelta entre producto y categoría. */
+  forma: FormaPedido;
 };
 
 /** Lo único que el cliente decide de una línea: qué producto y cuánto. */

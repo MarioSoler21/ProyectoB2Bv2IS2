@@ -12,13 +12,21 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { exigirPermiso } from "@/lib/auth/acceso";
-import { getClienteDeCartera, getProductos } from "@/lib/data/catalogo";
+import { getClienteDeCartera } from "@/lib/data/catalogo";
+import { getCatalogoPedido } from "@/lib/data/catalogo-pedido";
+import { pistaForma, type FormaPedido } from "@/lib/pedido/forma-pedido";
 import { crearPedido } from "../../actions";
 
 const formatoMoneda = new Intl.NumberFormat("es-HN", {
   style: "currency",
   currency: "HNL",
 });
+
+/** Paso del campo numérico: 0 queda permitido (= no pedir) y el resto respeta la forma. */
+function pasoDelCampo(forma: FormaPedido): number | "any" {
+  if (forma.tipo === "multiplo") return forma.paso;
+  return forma.decimales === 0 ? 1 : "any";
+}
 
 export default async function NuevoPedidoPage({
   params,
@@ -29,7 +37,7 @@ export default async function NuevoPedidoPage({
   const tenant = await exigirPermiso("tomar_pedidos");
   const [cliente, productos] = await Promise.all([
     getClienteDeCartera(tenant, Number(clienteId)),
-    getProductos(tenant.id),
+    getCatalogoPedido(tenant.id),
   ]);
   if (!cliente) return notFound();
 
@@ -71,20 +79,23 @@ export default async function NuevoPedidoPage({
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {producto.sku}
+                        {pistaForma(producto.forma, producto.unidad) &&
+                          ` · ${pistaForma(producto.forma, producto.unidad)}`}
                       </p>
                     </TableCell>
                     <TableCell className="text-muted-foreground tabular-nums">
                       {formatoMoneda.format(producto.precio)}
                     </TableCell>
                     <TableCell className="text-muted-foreground tabular-nums">
-                      {producto.stock_actual}
+                      {producto.stock}
                     </TableCell>
                     <TableCell className="text-right">
                       <Input
                         type="number"
                         name={`cantidad_${producto.id}`}
                         min={0}
-                        max={producto.stock_actual}
+                        step={pasoDelCampo(producto.forma)}
+                        max={producto.stock}
                         defaultValue={0}
                         className="ml-auto w-20 text-right"
                       />

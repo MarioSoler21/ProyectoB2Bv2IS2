@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { buscarProductos, RESULTADOS_INICIALES } from "@/lib/portal/busqueda";
 import { cantidadDe } from "@/lib/portal/borrador";
+import { pistaForma } from "@/lib/pedido/forma-pedido";
 import { formatearCantidad, formatearMoneda } from "@/lib/portal/formato";
 import type { LineaPedido, ProductoPortal } from "@/lib/portal/types";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils";
 type Props = {
   productos: ProductoPortal[];
   lineas: LineaPedido[];
-  onAgregar: (productoId: number) => void;
+  onAgregar: (producto: ProductoPortal) => void;
   /** Ejemplo de búsqueda; cada pantalla usa uno que tenga sentido para su usuario. */
   placeholder?: string;
 };
@@ -94,7 +95,7 @@ export function BuscadorProductos({
                   key={producto.id}
                   producto={producto}
                   enPedido={cantidadDe(lineas, producto.id)}
-                  onAgregar={() => onAgregar(producto.id)}
+                  onAgregar={() => onAgregar(producto)}
                 />
               ))}
             </ul>
@@ -128,6 +129,7 @@ function ResultadoProducto({
   // al preparar (el stock se descuenta al despachar). Decisión 2026-12-01.
   const sinStock = producto.stock <= 0;
   const yaAgregado = enPedido > 0;
+  const pista = pistaForma(producto.forma, producto.unidad);
 
   return (
     <li>
@@ -148,6 +150,7 @@ function ResultadoProducto({
             <span className="uppercase">{producto.unidad}</span>
             {" · "}
             {formatearMoneda(producto.precio)}
+            {pista && ` · ${pista}`}
             {sinStock && (
               <span className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700 dark:text-amber-400">
                 Bajo pedido
