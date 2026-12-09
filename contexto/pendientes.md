@@ -5,6 +5,34 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-09_
 
+## Portada (`feat/portada-informativa`)
+- [ ] Decidir si registro/login/importar pasan también al azul marino
+  (hoy azul/morado de `.tema-entrada`).
+- [ ] Revisar en celular, commit, PR y merge. Opcional: capturas reales
+  del panel en vez del dibujo, testimonios cuando haya clientes.
+
+## Importación múltiple (rama `feat/importacion-multiple`)
+- [ ] Commit + PR; desplegar primero el microservicio en Render y luego Vercel.
+- [ ] Usuarios sin correo (bodega con PIN) se vuelven a crear en cada
+  importación: deduplicar por nombre (ya pasaba antes).
+- [ ] Clientes: la IA puede variar el nombre ("Juan Pérez" vs "Maestro de obra
+  Juan Pérez") y se crea otro cliente; pedirle nombres literales o comparar
+  por teléfono.
+
+## Rendimiento (diagnóstico 2026-12-09)
+- [ ] Índices: `pedido_items(pedido_id)`, `pedido_items(producto_id)`,
+  `pedidos(tenant_id, fecha_entrega)`, `pedidos(tenant_id, cliente_id,
+  created_at desc)` (confirmar con EXPLAIN).
+- [ ] `/descargas`: filtrar por rango en el servidor (tope 90 días) y jsPDF
+  con `import()` dinámico.
+- [ ] Despacho: acotar pendientes viejos, arreglar tope 600 ascendente, no
+  revalidar todo el tablero por clic, no embeber el producto por ítem.
+- [ ] Dashboard: agregados en SQL/RPC. Paginación en admin (corte silencioso
+  de 1000 filas).
+- [ ] Limpieza: quitar react-query, `react-hook-form`, `@hookform/resolvers`,
+  `lib/supabase/client.ts`, `coverage/` del índice, `image*.png`; declarar
+  `server-only`; unificar formateador de moneda.
+
 ## Pedido de la distribuidora
 - [ ] **Ver los productos en lista al armar un pedido.** Hoy
   `components/pedido/buscador-productos.tsx` solo funciona escribiendo nombre
@@ -12,11 +40,10 @@ _Última actualización: 2026-12-09_
   (idealmente por categoría) y botón de agregar, sin quitar el buscador.
 
 ## Para presentar (login con Google / Microsoft)
-- [ ] Activar Google en Supabase → Sign In / Providers con el Client ID
-  `869997241073-jgh5nhvd0qdsntlrchaj2t3tbqiqe0q3.apps.googleusercontent.com`
-  y el secreto que guardó Mario (cliente "Pedidly web", proyecto "Pedidly" de
-  Google Cloud, en modo prueba: agregar como usuarios de prueba los correos
-  de la demo).
+- [~] Google encendido en Supabase con el Client ID (2026-12-09). Falta
+  **guardar el Client Secret** (hoy da "missing OAuth secret"). El cliente de
+  Google Cloud está en modo prueba, agregar como usuarios de prueba los
+  correos de la demo.
 - [ ] Microsoft: registrar la app en Entra (cuentas personales y de trabajo),
   callback `https://kgnhbsojlszuwmgxpwmd.supabase.co/auth/v1/callback`, y
   activar Azure en Supabase. Mientras tanto se puede ocultar el botón con

@@ -243,3 +243,70 @@
     transition: none;
   }
 }
+/* -------------------------------------------------------------------------
+ * Portada (/): barra de avance de los rubros, tarjetas que flotan en el
+ * dibujo del panel y scroll suave a las secciones.
+ * ------------------------------------------------------------------------- */
+@keyframes barra-rubro {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.barra-rubro {
+  animation: barra-rubro linear forwards;
+}
+
+@keyframes flotar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.flotar {
+  animation: flotar 5s ease-in-out infinite;
+}
+.flotar-tarde {
+  animation-delay: -2.5s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.tema-entrada #contenido) {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flotar,
+  .barra-rubro {
+    animation: none;
+  }
+}
+
+/* Portada: azul marino de la marca (#001c6b, el del isotipo), sin morado
+ * ni celeste. Reusa las variables de .tema-entrada (--azul/--morado) para
+ * que las flechas, los bordes .brillo y los botones tomen el marino. */
+.tema-portada {
+  --azul: #001c6b;
+  --morado: #0a2f8f;
+  --primary: #001c6b;
+  --primary-foreground: #ffffff;
+  --ring: #0a2f8f;
+}
+.dark .tema-portada {
+  /* En fondo oscuro el marino no se lee: se aclara lo justo para contrastar. */
+  --azul: #7f97e6;
+  --morado: #a9b9f0;
+  --primary: #1a3a9c;
+  --primary-foreground: #ffffff;
+  --ring: #7f97e6;
+}
+.tema-portada [data-slot="button"][data-variant="default"] {
+  background-image: linear-gradient(120deg, #001c6b, #0a2f8f);
+  box-shadow: 0 8px 22px -10px rgb(0 28 107 / 0.7);
+}
+.dark .tema-portada [data-slot="button"][data-variant="default"] {
+  background-image: linear-gradient(120deg, #1a3a9c, #234bb8);
+}
+/* Bloques de color sólido (antes/después, llamado final): siempre marino. */
+.fondo-marino {
+  background:
+    radial-gradient(40rem 24rem at 100% 0%, rgb(255 255 255 / 0.08), transparent 60%),
+    linear-gradient(135deg, #001c6b, #002a94);
+  color: #fff;
+}

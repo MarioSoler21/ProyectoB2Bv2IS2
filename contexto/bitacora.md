@@ -6,6 +6,75 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-09
 
+### Portada informativa (`/`)
+- **Pedido:** página antes del login que explique Pedidly, con rubros
+  dinámicos y los colores de la marca.
+- **Hecho (rama `feat/portada-informativa`, sin commit):** `app/page.tsx`
+  rehecha: encabezado fijo con anclas, hero con flechas (`ZonaCursor`) y
+  dibujo del panel, cómo funciona (3 pasos), rubros en pestañas que rotan
+  solas cada 6 s (8 rubros; teclado y "reducir movimiento"), funciones,
+  antes/después, planes desde `lib/planes.ts`, preguntas y llamado final.
+  Textos en `components/portada/contenido.ts`. Tailwind + azul/morado de
+  `.tema-entrada` (no Bootstrap: chocaría con Tailwind/shadcn). Se agregó
+  `allowedDevOrigins: ["127.0.0.1"]` para probar sin la sesión de localhost.
+- **Probado** en Chrome (claro/oscuro, pestañas y rotación). Falta vista
+  móvil real. Cifras del dibujo del panel son ilustrativas.
+- **Ajuste:** color de la portada pasado al azul marino de la marca
+  (`#001c6b`, clase `.tema-portada` y `.fondo-marino`), sin morado ni
+  celeste. Agregado marketing por público ("Para tu equipo": vendedores,
+  clientes, bodega, dueños, con celular ilustrativo) y franja de datos
+  clave (24/7, 0 apps, 1 enlace, 3 roles). Registro/login siguen con el
+  azul/morado de `.tema-entrada`.
+
+### Importación: todos los archivos juntos y vista previa visual
+- **Pedido:** que la persona suba todos sus Excel/PDF/Word a la vez, que el
+  sistema y la IA decidan qué es cada cosa, ver cómo va a quedar la tabla en
+  la app y menos texto.
+- **Hecho (rama `feat/importacion-multiple`, worktree en
+  `C:/Users/MarioSoler/pedidly-wt/importacion`, sin commit):**
+  microservicio con `tipo=auto` (el modelo reparte el archivo entre equipo,
+  catálogo y clientes; un Excel puede traer los tres). App: un solo
+  importador (`components/importacion/importador-multiple.tsx` +
+  `tabla-previa.tsx`, lógica pura en `lib/importacion/lote.ts`): soltar
+  varios archivos, tarjeta por archivo con su estado, CSV conocidos al
+  instante (`detectarTipoCsv`), lo demás a la IA de a 2; pestañas Equipo /
+  Catálogo / Clientes con la tabla como en Admin, filas con problema en rojo
+  con lo que traían, quitar filas, repetidos entre archivos se unen;
+  "Guardar todo" en orden equipo → catálogo → clientes. Bienvenida queda en
+  2 pasos (archivos → listo). Se borró `importador-csv.tsx`.
+- **Probado:** 4 archivos juntos en la empresa de prueba (equipo.xlsx,
+  lista-precios.pdf, clientes.pdf, plantilla.csv) → 5 / 29 / 6, guardado OK.
+  Tests 52/52 app y 21/21 microservicio, tsc, eslint y build OK.
+- **Ojo al desplegar:** primero el microservicio (Render) y después la app;
+  el servicio viejo responde "Tipo de carga inválido" a `auto`.
+
+### Diagnóstico de lentitud progresiva (enjambre de 4 agentes, solo lectura)
+- **Pedido:** la app va bien al principio y luego se pone lenta; diagnóstico
+  completo, código muerto y duplicado.
+- **Hallado:** no hay fugas de memoria (cliente ni servidor; SW, listeners y
+  localStorage limpios; `next start` estable en 30 peticiones). Lo que
+  degrada es lo que crece con los datos: `/descargas` trae todo el histórico
+  de pedidos con ítems y lo filtra en el navegador; despacho trae todos los
+  pendientes históricos (tope 600 ascendente: los de hoy pueden quedar
+  fuera) y revalida el tablero entero en cada clic; dashboard agrega en JS;
+  faltan índices `pedido_items(pedido_id)`, `pedido_items(producto_id)`,
+  `pedidos(tenant_id, fecha_entrega)`, `pedidos(tenant_id, cliente_id,
+  created_at desc)`. Bundle: jsPDF estático en `descargas-client.tsx` y
+  react-query montado sin uso. En local, `next dev` + repo en OneDrive
+  también degrada con el tiempo.
+- **Cómo quedó:** sin cambios de código; plan en `pendientes.md`.
+
+### Microservicio de IA en Render y login con Google activado
+- **Pedido:** confirmar el despliegue en Render y activar Google/Microsoft.
+- **Render:** el servicio responde (en `/` da "Ruta no encontrada", es lo
+  esperado; probar con `/salud`). En Vercel van `IMPORTACION_IA_URL` (solo
+  la base) e `IMPORTACION_IA_TOKEN` + redeploy.
+- **Google:** encendido en Supabase con el Client ID; `/auth/v1/settings`
+  confirma `google: true` y el botón aparece en /login. Pero al tocarlo
+  Supabase responde "missing OAuth secret": falta guardar el Client Secret.
+  Redirect URLs de localhost y Vercel ya estaban.
+- **Microsoft:** sigue apagado (`azure: false`).
+
 ### Merge del rendimiento y prueba completa con los catálogos de muestra
 - **Pedido:** mergear a `main`, probar la app e integrar la carga con IA con
   los catálogos de muestra hasta que funcione todo; luego mergear.

@@ -40,6 +40,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Probar en dev desde 127.0.0.1 (sin las cookies de sesión de localhost).
+  allowedDevOrigins: ["127.0.0.1"],
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
