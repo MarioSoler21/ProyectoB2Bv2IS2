@@ -4,7 +4,55 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-08
+
+### Configuración de Google OAuth (con Chrome)
+- **Pedido:** configurar Google y Microsoft en Supabase con la extensión de Chrome.
+- **Hecho:** Supabase (proyecto `kgnhbsojlszuwmgxpwmd`, el que usa la app;
+  el ref del comentario de `.env.local` era de un proyecto viejo): Redirect
+  URLs `http://localhost:3000/auth/callback` y la de Vercel. Google Cloud:
+  proyecto nuevo "Pedidly" (aparte de gastos-mdss), consentimiento externo en
+  modo prueba, cliente web "Pedidly web" con orígenes localhost/Vercel y
+  callback de Supabase, Mario como usuario de prueba. El secreto lo guardó
+  Mario (no se escribió en ningún lado).
+- **Cómo quedó:** falta activar Google en Supabase (la página de providers no
+  cargaba en Chrome) y todo Microsoft (Entra pide iniciar sesión).
+
+### Login con Google y Microsoft + rama lista para presentar
+- **Pedido:** dejar el proyecto listo para presentar, con login real con
+  Google o Microsoft (Supabase Auth); el pago puede seguir de mentira.
+- **Hecho (rama `feat/login-google-microsoft`, desde `origin/main` + merge de
+  `feat/clean-code-microservicio`):** botones "Continuar con Google /
+  Microsoft" en /login y /registro (`components/auth/botones-oauth.tsx`),
+  rutas `app/auth/oauth` (arranca OAuth con PKCE) y `app/auth/callback`
+  (canjea el código y manda al panel, a pagar o a /registro). Quien entra
+  nuevo completa solo el nombre de la empresa
+  (`app/registro/completar-form.tsx`, acción `completarRegistro`). Guía en
+  `docs/login-google-microsoft.md`; variables nuevas en `.env.example`.
+  Revisión de accesibilidad aplicada.
+- **Merge:** conflictos en package.json (scripts de ambos), ia.ts (queda la
+  versión del microservicio; el arreglo de regex de SonarCloud se pasó a
+  `servicios/importacion-ia/src/dominio/filas.ts`) y notas de contexto.
+- **Cómo quedó:** tsc y eslint limpios, 44/44 tests. Migraciones ya aplicadas
+  en Supabase. No se probó en el navegador (el servidor de desarrollo se
+  cortó por falta de memoria). Mergeado a `main` por PR a pedido de Mario.
+
 ## 2026-12-03
+
+### App y microservicio prendidos en local
+- **Pedido:** prender el proyecto de forma local.
+- **Hecho:** `npm run servicio:ia` (puerto 4010) y `npm run dev` (puerto 3000)
+  en la rama `feat/clean-code-microservicio`.
+- **Cómo quedó:** `/salud` 200 con `modeloConfigurado: true`; la app responde 200.
+
+### Resumen en PDF de los cambios de main
+- **Pedido:** jalar el repo y hacer un PDF rápido con los cambios del día,
+  resaltando que la distribuidora pidió ver los productos en lista.
+- **Hecho:** `main` actualizado (PRs #8 al #14: PWA/SEO, headers de seguridad,
+  `/api/health`, export de la base, cobertura, SonarCloud). PDF generado en
+  `Resumen-cambios-2026-12-03.pdf` (raíz, sin commitear). El pedido de la
+  distribuidora quedó en `pendientes.md`.
+- **Cómo quedó:** `feat/clean-code-microservicio` sigue sin traer lo nuevo de `main`.
 
 ### Export de la base, cobertura y SonarCloud (entregables IS2)
 - **Hecho:** `docs/db-export.json` generado con `scripts/exportar-esquema.mjs`
@@ -56,6 +104,57 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
   ≥5 días): se resuelve con trabajo real en más días, no con commits vacíos.
 
 ## 2026-12-01
+
+### Clave de Gemini configurada
+- **Pedido:** dejar lista la API key de Gemini usando la extensión de Chrome.
+- **Hecho:** se tomó la clave existente de Google AI Studio y se guardó en
+  `servicios/importacion-ia/.env` (ignorado por git). Se reinició el servicio
+  (había quedado un proceso viejo ocupando el puerto 4010).
+- **Cómo quedó:** `/salud` dice `modeloConfigurado: true`. Prueba real con una
+  lista de 3 productos en texto: devolvió el CSV con SKU generados y avisos.
+
+### Microservicio prendido en local
+- **Pedido:** levantar el microservicio de forma local.
+- **Hecho:** se creó `servicios/importacion-ia/.env` con un token aleatorio y
+  se agregó `IMPORTACION_IA_URL` + el mismo token al `.env.local` de la app
+  (ambos ignorados por git). Se levantaron `npm run servicio:ia` (puerto 4010)
+  y `npm run dev` (puerto 3000).
+- **Cómo quedó:** `/salud` responde 200, sin token responde 401, la app 200.
+  Falta la clave de Gemini: sin ella la lectura con IA responde 503.
+
+### PDF único de documentación técnica
+- **Pedido:** un solo PDF con toda la parte técnica (servicios, microservicio,
+  base de datos, roles) con diagramas fáciles; no varios archivos.
+- **Hecho:** `diagramas-presentacion/Pedidly-documentacion-tecnica.pdf`
+  (19 págs., 15 diagramas). Reemplaza a los 4 PDFs viejos de septiembre
+  (flujograma, entidad-relación, arquitectura, casos de uso), que estaban
+  desactualizados y sin el microservicio: se redibujaron dentro del PDF único.
+  Incluye mapa de los 4 servicios, por qué la app es monolito modular y la
+  IA un microservicio, capas hexagonales, ER, roles, casos de uso y
+  flujograma del pedido.
+- **Corrección:** el diagrama de estados decía que se podía anular un pedido
+  despachado; en el código solo se anula antes de despachar.
+- **Cómo quedó:** revisado página por página en el navegador. Generado con
+  reportlab desde un script local (no está en el repo).
+
+### Clean code (capas) + microservicio de lectura con IA
+- **Pedido:** la materia pide clean code y microservicios.
+- **Hecho (rama `feat/clean-code-microservicio`):**
+  - Se mezcló `feature/refactor-capas` (hexagonal + Repository) sobre `main`.
+    El caso de uso `crearPedido` se amplió con lo que `main` ya hacía: zona,
+    vendedor de la venta, tope `CANTIDAD_MAXIMA` (ahora vive en el dominio),
+    historial y anulación si fallan las líneas. 9 tests en
+    `tests/crear-pedido.test.ts` (script `npm test`, usa `tsx`).
+  - Microservicio `servicios/importacion-ia`: dominio / aplicación (puertos
+    `ModeloIA`, `ConversorArchivos`) / infra (Gemini, exceljs+mammoth) / HTTP
+    (`GET /salud`, `POST /v1/lecturas` con Bearer). La app quedó con el puerto
+    `LectorArchivosIA` y el adaptador HTTP; se sacaron `@google/genai`,
+    `exceljs` y `mammoth` de la app. README del servicio explica la
+    arquitectura.
+- **Cómo quedó:** tsc y eslint limpios en app y servicio; 17 tests del
+  servicio pasan; prueba de humo con el servicio levantado (salud 200, sin
+  token 401, sin clave de Gemini 503). Sin probar: los tests de la app (falta
+  instalar `tsx`) y una lectura real con Gemini (falta la clave).
 
 ### Portal: productos sin stock salían bloqueados
 - **Pedido:** en el link personal de pedidos (empresa de prueba) no se podía

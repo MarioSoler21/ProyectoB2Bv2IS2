@@ -1,0 +1,26 @@
+{
+  "name": "pedidly-importacion-ia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Microservicio de Pedidly: lee catálogos, clientes y equipo (PDF, Word, Excel, CSV) con IA y devuelve un CSV con las columnas de la plantilla.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/main.ts",
+    "dev": "node --watch --experimental-strip-types --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/main.ts",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "exceljs": "^4.4.0",
+    "mammoth": "^1.13.0",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5"
+  }
+}

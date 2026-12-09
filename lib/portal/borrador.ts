@@ -1,3 +1,4 @@
+import { CANTIDAD_MAXIMA } from "@/lib/domain/pedido";
 import type { LineaPedido, PedidoNuevo, ProductoPortal } from "./types";
 
 /**
@@ -5,7 +6,8 @@ import type { LineaPedido, PedidoNuevo, ProductoPortal } from "./types";
  * pasa al sumar, cambiar o quitar líneas y cómo se arranca un borrador.
  */
 
-export const CANTIDAD_MAXIMA = 9999;
+// Una sola fuente para el tope: la regla vive en el dominio del pedido.
+export { CANTIDAD_MAXIMA };
 export const NOTAS_MAX_CARACTERES = 500;
 
 /** De dónde salieron las líneas con las que arrancó el borrador. */

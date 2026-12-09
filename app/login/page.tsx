@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CREDENCIALES_FAKE, FAKE_LOGIN_ENABLED } from "@/lib/auth/fake-login";
+import { proveedoresActivos } from "@/lib/auth/oauth";
 import { getSession } from "@/lib/session";
 import { destinoDeSesion } from "@/lib/auth/acceso";
 import { LogoPedidly } from "@/components/logo-pedidly";
@@ -15,7 +16,18 @@ export const metadata: Metadata = {
   alternates: { canonical: "/login" },
 };
 
-export default async function LoginPage() {
+const ERRORES_OAUTH: Record<string, string> = {
+  cancelado: "Cancelaste el inicio de sesión. Puedes intentarlo de nuevo.",
+  oauth: "No pudimos iniciar sesión con esa cuenta. Intenta de nuevo.",
+  proveedor: "Ese método de inicio de sesión no está disponible.",
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
   const session = await getSession();
   if (session) {
     redirect(destinoDeSesion(session));
@@ -33,7 +45,11 @@ export default async function LoginPage() {
           </h1>
           <p className="text-sm text-muted-foreground">{PRODUCTO.lema}</p>
         </div>
-        <LoginForm credencialesDemo={FAKE_LOGIN_ENABLED ? CREDENCIALES_FAKE : undefined} />
+        <LoginForm
+          credencialesDemo={FAKE_LOGIN_ENABLED ? CREDENCIALES_FAKE : undefined}
+          proveedores={proveedoresActivos()}
+          errorOAuth={error ? (ERRORES_OAUTH[error] ?? ERRORES_OAUTH.oauth) : undefined}
+        />
         <p className="text-center text-sm text-muted-foreground">
           ¿Tu empresa todavía no usa Pedidly?{" "}
           <Link href="/registro" className="font-medium text-foreground underline underline-offset-4">
