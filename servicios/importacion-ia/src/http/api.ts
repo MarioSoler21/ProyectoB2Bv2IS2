@@ -6,13 +6,15 @@
  *
  *   GET  /salud         → estado del servicio (sin autenticación)
  *   POST /v1/lecturas   → multipart/form-data con `tipo` y `archivo`;
- *                          requiere `Authorization: Bearer <token>`
+ *                          requiere `Authorization: Bearer <token>`.
+ *                          Con tipo "auto" responde { ok, cargas, avisos }:
+ *                          el modelo decide qué es cada parte del archivo.
  */
 
 import { timingSafeEqual } from "node:crypto";
 
-import { leerArchivo, MAX_BYTES, type Dependencias } from "../aplicacion/leer-archivo.ts";
-import { esTipoImportacion, type ResultadoLectura } from "../dominio/contrato.ts";
+import { leerArchivo, leerArchivoAuto, MAX_BYTES, type Dependencias } from "../aplicacion/leer-archivo.ts";
+import { esTipoLectura } from "../dominio/contrato.ts";
 import { FALLAS, FallaLectura } from "../dominio/errores.ts";
 
 export type ConfigApi = {
@@ -64,15 +66,16 @@ export function crearApi(dependencias: Dependencias, config: ConfigApi) {
     }
 
     const tipo = datos.get("tipo");
-    if (!esTipoImportacion(tipo)) return fallo("tipo_invalido");
+    if (!esTipoLectura(tipo)) return fallo("tipo_invalido");
     const archivo = datos.get("archivo");
     if (!(archivo instanceof File) || archivo.size === 0) return fallo("sin_archivo");
 
     try {
-      const resultado: ResultadoLectura = await leerArchivo(dependencias, {
-        tipo,
-        archivo: { nombre: archivo.name, bytes: new Uint8Array(await archivo.arrayBuffer()) },
-      });
+      const subido = { nombre: archivo.name, bytes: new Uint8Array(await archivo.arrayBuffer()) };
+      const resultado =
+        tipo === "auto"
+          ? await leerArchivoAuto(dependencias, subido)
+          : await leerArchivo(dependencias, { tipo, archivo: subido });
       return json(resultado.ok ? 200 : 422, resultado);
     } catch (e) {
       if (e instanceof FallaLectura) return json(e.status, { ok: false, error: e.message });

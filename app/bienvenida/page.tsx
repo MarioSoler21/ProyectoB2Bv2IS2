@@ -2,12 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 
-import { ImportadorCsv } from "@/components/importacion/importador-csv";
+import { ImportadorMultiple } from "@/components/importacion/importador-multiple";
 import { MarcoCuenta } from "@/components/marco-cuenta";
 import { Button } from "@/components/ui/button";
 import { puede } from "@/lib/auth/permisos";
 import { getAdminCounts } from "@/lib/data/admin";
-import { DEFINICIONES, type TipoImportacion } from "@/lib/importacion/tipos";
 import { getSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { terminarBienvenida } from "./actions";
@@ -15,19 +14,14 @@ import { terminarBienvenida } from "./actions";
 export const metadata = { title: "Bienvenida" };
 
 /**
- * Carga inicial de una empresa nueva, después de pagar: equipo, catálogo y
- * clientes por CSV. El equipo va primero porque los clientes se asignan a su
- * vendedor por correo. Cada paso se puede omitir y hacer después desde
- * Admin → Importar.
+ * Carga inicial de una empresa nueva, después de pagar: la persona sube todos
+ * sus archivos juntos (equipo, catálogo, clientes) y la IA los ordena. Se
+ * puede omitir y hacer después desde Admin → Importar.
  */
 const PASOS = [
-  { id: "equipo", tipo: "usuarios", titulo: "Tu equipo" },
-  { id: "productos", tipo: "productos", titulo: "Catálogo" },
-  { id: "clientes", tipo: "clientes", titulo: "Clientes" },
-  { id: "listo", tipo: null, titulo: "Listo" },
-] as const satisfies readonly { id: string; tipo: TipoImportacion | null; titulo: string }[];
-
-type PasoId = (typeof PASOS)[number]["id"];
+  { id: "archivos", titulo: "Tus archivos" },
+  { id: "listo", titulo: "Listo" },
+] as const;
 
 export default async function BienvenidaPage({
   searchParams,
@@ -47,12 +41,7 @@ export default async function BienvenidaPage({
   const siguiente = PASOS[indice + 1];
 
   const conteos = await getAdminCounts(sesion.id);
-  const cuantos: Record<PasoId, number | null> = {
-    equipo: conteos.usuarios,
-    productos: conteos.productos,
-    clientes: conteos.clientes,
-    listo: null,
-  };
+  const cargados = conteos.usuarios + conteos.productos + conteos.clientes;
 
   const salir = (
     <form action={terminarBienvenida}>
@@ -75,11 +64,10 @@ export default async function BienvenidaPage({
         </div>
 
         <nav aria-label="Pasos de la carga inicial">
-          <ol className="grid grid-cols-4 gap-2">
+          <ol className="grid grid-cols-2 gap-2">
             {PASOS.map((p, i) => {
               const actual = i === indice;
               const hecho = i < indice;
-              const n = cuantos[p.id];
               return (
                 <li key={p.id}>
                   <Link
@@ -105,12 +93,6 @@ export default async function BienvenidaPage({
                     >
                       {hecho && <Check className="size-3.5 text-primary" aria-hidden />}
                       {p.titulo}
-                      {n !== null && n > 0 && (
-                        <span className="tabular-nums font-normal opacity-70">
-                          {n}
-                          <span className="sr-only"> cargados</span>
-                        </span>
-                      )}
                     </span>
                   </Link>
                 </li>
@@ -120,30 +102,8 @@ export default async function BienvenidaPage({
         </nav>
 
         <section className="brillo space-y-5 rounded-2xl bg-card/80 p-5 shadow-xl shadow-primary/5 ring-1 ring-foreground/10 backdrop-blur sm:p-8">
-          {paso.tipo ? (
-            <>
-              <div>
-                <h2 className="font-heading text-lg font-semibold">{DEFINICIONES[paso.tipo].titulo}</h2>
-                <p className="text-sm text-muted-foreground">{DEFINICIONES[paso.tipo].descripcion}</p>
-                {paso.id === "equipo" && (
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Tu usuario ya es administrador. Si nadie más va a usar Pedidly, sigue al próximo paso.
-                  </p>
-                )}
-              </div>
-              <ImportadorCsv
-                key={paso.tipo}
-                tipo={paso.tipo}
-                siguiente={
-                  siguiente
-                    ? {
-                        href: `/bienvenida?paso=${siguiente.id}`,
-                        titulo: siguiente.id === "listo" ? "el resumen" : siguiente.titulo.toLowerCase(),
-                      }
-                    : undefined
-                }
-              />
-            </>
+          {paso.id === "archivos" ? (
+            <ImportadorMultiple siguiente={{ href: "/bienvenida?paso=listo", texto: "Ver resumen" }} />
           ) : (
             <Resumen conteos={conteos} />
           )}
@@ -163,7 +123,7 @@ export default async function BienvenidaPage({
           {siguiente ? (
             <Button asChild>
               <Link href={`/bienvenida?paso=${siguiente.id}`}>
-                {cuantos[paso.id] ? "Siguiente" : "Omitir este paso"}
+                {cargados > 0 ? "Siguiente" : "Omitir este paso"}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             </Button>

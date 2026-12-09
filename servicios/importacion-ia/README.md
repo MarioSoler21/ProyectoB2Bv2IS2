@@ -33,12 +33,16 @@ proceso, su propio despliegue (Dockerfile) y su propia configuración. La app
 
 | Campo | Valor |
 |---|---|
-| `tipo` | `productos`, `clientes` o `usuarios` |
+| `tipo` | `auto` (lo usa la app), `productos`, `clientes` o `usuarios` |
 | `archivo` | `.pdf`, `.docx`, `.xlsx`, `.csv`, `.txt` (máx. 10 MB) |
 
 Respuestas:
 
-- `200 {"ok":true,"csv":"...","avisos":["..."],"total":29}`
+- `200 {"ok":true,"csv":"...","avisos":["..."],"total":29}` con un tipo fijo.
+- `200 {"ok":true,"cargas":[{"tipo":"productos","csv":"...","total":29}],"avisos":[]}`
+  con `tipo=auto`: el modelo decide si cada parte del archivo es catálogo,
+  clientes o equipo (un Excel puede traer los tres en hojas distintas) y
+  devuelve un CSV por tipo, en orden equipo → catálogo → clientes.
 - `4xx/5xx {"ok":false,"error":"mensaje para la persona"}` — 401 sin token,
   400 tipo inválido, 413 muy pesado, 415 formato no soportado, 422 no se pudo
   leer, 429 límite de la IA, 503 IA ocupada o sin configurar.
