@@ -5,14 +5,15 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-09_
 
-## Fotos y catálogo del portal (`feat/imagenes-catalogo`)
-- [ ] Aplicar `supabase/migrations/20261209100001_imagenes_productos.sql`
-  **antes** de desplegar (sin la columna, el portal y Productos fallan).
-- [ ] Probar en el navegador: foto a mano, importación con fotos, portal en
-  celular y computadora.
-- [ ] Redesplegar el microservicio en Render (deps nuevas: sharp, unpdf,
-  @napi-rs/canvas, jszip; ojo memoria del plan gratis con PDF grandes) y
-  después la app en Vercel. Commit + PR.
+## Fotos y catálogo del portal (en producción desde PR #19 y #20)
+- [x] Migración `20261209100001_imagenes_productos.sql` aplicada.
+- [x] Microservicio redesplegado en Render y app en Vercel; probado en
+  producción (portal, búsqueda con errores de tipeo, importación PDF con fotos).
+- [ ] Probar el portal en ancho de celular (el redimensionado del navegador no
+  se aplicó en la prueba) y quitar la foto de prueba "ARROZ" de ALM-016 en la
+  ferretería de prueba.
+- [ ] El servidor `next dev` local fallaba en rutas dinámicas con "Jest worker
+  encountered 2 child process exceptions" (poca memoria libre): reiniciarlo.
 - [ ] Fotos de importaciones canceladas quedan en Storage sin uso: limpiar
   cada tanto (archivos de `productos/tenant-*` sin producto que los use).
 - [ ] Opcional: subir varias fotos sueltas y que la IA las asigne por
