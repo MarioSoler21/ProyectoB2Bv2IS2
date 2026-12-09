@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin-action-utils";
 import { SinPermiso } from "@/lib/auth/acceso";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { validarFilas, type FilaUsuario } from "./tipos";
+import { completarConExistentes, validarFilas, type FilaProducto, type FilaUsuario } from "./tipos";
 
 /**
  * Carga masiva por CSV. El navegador ya leyó y convirtió el archivo (vista
@@ -39,6 +39,29 @@ function fallo(e: unknown): ResultadoImportacion {
   return { ok: false, error: "No pudimos importar el archivo. No se guardó nada; intenta de nuevo." };
 }
 
+/**
+ * Costo y stock mínimo actuales de los productos del archivo que traen esas
+ * celdas vacías (para no pisarlos con 0). Solo consulta si hace falta.
+ */
+async function costosActuales(tenantId: string, filas: FilaProducto[]) {
+  const existentes = new Map<string, { costo: number; stock_minimo: number }>();
+  const skus = filas.filter((f) => f.costo === null || f.stock_minimo === null).map((f) => f.sku);
+  const supabase = createAdminClient();
+  // De a 200 SKU por consulta para no pasar el largo máximo de la URL.
+  for (let i = 0; i < skus.length; i += 200) {
+    const { data, error } = await supabase
+      .from("productos")
+      .select("sku, costo, stock_minimo")
+      .eq("tenant_id", tenantId)
+      .in("sku", skus.slice(i, i + 200));
+    if (error) throw error;
+    for (const p of data ?? []) {
+      existentes.set(p.sku, { costo: Number(p.costo), stock_minimo: Number(p.stock_minimo) });
+    }
+  }
+  return existentes;
+}
+
 function revalidarPanel() {
   for (const ruta of ["/admin", "/admin/importar", "/bienvenida", "/mis-clientes", "/despacho"]) {
     revalidatePath(ruta);
@@ -51,9 +74,11 @@ export async function importarProductos(filas: unknown): Promise<ResultadoImport
     const v = validarFilas("productos", filas);
     if (!v.ok) return v;
 
+    const filasCompletas = completarConExistentes(v.filas, await costosActuales(sesion.id, v.filas));
+
     const { data, error } = await createAdminClient().rpc("importar_productos", {
       p_tenant_id: Number(sesion.id),
-      p_filas: v.filas,
+      p_filas: filasCompletas,
       p_usuario_id: sesion.usuarioId,
     });
     if (error) return fallo(error);
