@@ -20,7 +20,10 @@ export function TokenCell({ id, token }: { id: number; token: string }) {
   }, [state]);
 
   const copiar = async () => {
-    const url = `${window.location.origin}/pedidos/${token}/cliente`;
+    // Siempre en el dominio oficial (NEXT_PUBLIC_SITE_URL), aunque el admin
+    // esté entrando por otra dirección; en local, la de la página.
+    const base = process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin;
+    const url = new URL(`/pedidos/${token}/cliente`, base).toString();
     try {
       await navigator.clipboard.writeText(url);
       toast.success("Link del portal copiado.");
