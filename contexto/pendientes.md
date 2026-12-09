@@ -19,14 +19,19 @@ _Última actualización: 2026-12-09_
 - [ ] Opcional: subir varias fotos sueltas y que la IA las asigne por
   producto; foto en las líneas del pedido y en el diálogo de despacho.
 
-## Portada (`feat/portada-informativa`)
+## Portada (en `main`)
 - [ ] Decidir si registro/login/importar pasan también al azul marino
   (hoy azul/morado de `.tema-entrada`).
-- [ ] Revisar en celular, commit, PR y merge. Opcional: capturas reales
-  del panel en vez del dibujo, testimonios cuando haya clientes.
+- [ ] Revisar en celular. Opcional: capturas reales del panel en vez del
+  dibujo, testimonios cuando haya clientes.
 
-## Importación múltiple (rama `feat/importacion-multiple`)
-- [ ] Commit + PR; desplegar primero el microservicio en Render y luego Vercel.
+## Dominio www.pedidly.app (configurado 2026-12-09)
+- [ ] Probar login con Google en www.pedidly.app y agregar `pedidly.app`
+  como dominio autorizado en la pantalla de consentimiento de Google.
+- [ ] Si Vercel sigue mostrando "Proxy Status Unknown" en `www`, darle ↻
+  (el sitio responde bien).
+
+## Importación múltiple (en `main`)
 - [ ] Usuarios sin correo (bodega con PIN) se vuelven a crear en cada
   importación: deduplicar por nombre (ya pasaba antes).
 - [ ] Clientes: la IA puede variar el nombre ("Juan Pérez" vs "Maestro de obra
@@ -65,12 +70,8 @@ _Última actualización: 2026-12-09_
   usuario existente con Google → su panel; cancelar → aviso en login.
 
 ## Urgente (bloquea lo ya hecho)
-- [ ] **Desplegar el microservicio de IA en producción.** Hoy la app de
-  Vercel no tiene `IMPORTACION_IA_URL`/`IMPORTACION_IA_TOKEN`, así que en
-  producción la lectura con IA responde "no configurada" (la plantilla CSV
-  sí funciona). Opciones: otro proyecto de Vercel con
-  `servicios/importacion-ia` (Root Directory) o un host de Docker (Render,
-  Railway, Fly) con su `Dockerfile`; después poner URL y token en Vercel.
+- [x] ~~Desplegar el microservicio de IA en producción~~ (Render, probado
+  2026-12-09; al cambiar el microservicio, redeploy manual en Render).
   Plan gratis de Gemini: Google puede usar lo enviado y tiene límite por
   minuto/día; antes de clientes reales, plan pago o avisarlo.
   Pendiente de la IA: `.xls` viejo y `.doc` no se leen; catálogos de más de

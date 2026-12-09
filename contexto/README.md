@@ -6,6 +6,7 @@ nueva) retome el trabajo sin tener que reconstruir la historia.
 
 | Archivo | Qué tiene |
 |---|---|
+| [`resumen.md`](resumen.md) | **Empezar acá.** Foto de todo lo hecho, dónde vive cada cosa, lo más importante que falta y cómo trabajar en el repo. |
 | [`bitacora.md`](bitacora.md) | Registro por fecha: lo que se pidió y lo que se hizo, con ramas y commits. Lo más nuevo arriba. |
 | [`decisiones.md`](decisiones.md) | Decisiones de diseño y de negocio, con el motivo. Para no volver a discutir lo ya resuelto. |
 | [`pendientes.md`](pendientes.md) | Lo que falta hacer, ordenado por prioridad. Se tacha o se borra al terminar. |
