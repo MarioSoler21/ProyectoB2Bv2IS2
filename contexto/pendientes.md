@@ -5,6 +5,19 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-09_
 
+## Fotos y catálogo del portal (`feat/imagenes-catalogo`)
+- [ ] Aplicar `supabase/migrations/20261209100001_imagenes_productos.sql`
+  **antes** de desplegar (sin la columna, el portal y Productos fallan).
+- [ ] Probar en el navegador: foto a mano, importación con fotos, portal en
+  celular y computadora.
+- [ ] Redesplegar el microservicio en Render (deps nuevas: sharp, unpdf,
+  @napi-rs/canvas, jszip; ojo memoria del plan gratis con PDF grandes) y
+  después la app en Vercel. Commit + PR.
+- [ ] Fotos de importaciones canceladas quedan en Storage sin uso: limpiar
+  cada tanto (archivos de `productos/tenant-*` sin producto que los use).
+- [ ] Opcional: subir varias fotos sueltas y que la IA las asigne por
+  producto; foto en las líneas del pedido y en el diálogo de despacho.
+
 ## Portada (`feat/portada-informativa`)
 - [ ] Decidir si registro/login/importar pasan también al azul marino
   (hoy azul/morado de `.tema-entrada`).
@@ -34,10 +47,9 @@ _Última actualización: 2026-12-09_
   `server-only`; unificar formateador de moneda.
 
 ## Pedido de la distribuidora
-- [ ] **Ver los productos en lista al armar un pedido.** Hoy
-  `components/pedido/buscador-productos.tsx` solo funciona escribiendo nombre
-  o código. Agregar la opción "Buscar / Ver lista" con todo el catálogo
-  (idealmente por categoría) y botón de agregar, sin quitar el buscador.
+- [~] **Ver los productos en lista al armar un pedido.** Hecho en el portal
+  del cliente (catálogo con fotos, rama `feat/imagenes-catalogo`). Falta en
+  "Mis clientes" y el diálogo de despacho, que siguen con el buscador.
 
 ## Para presentar (login con Google / Microsoft)
 - [~] Google encendido en Supabase con el Client ID (2026-12-09). Falta

@@ -18,6 +18,8 @@ export type ProductoPortal = {
   categoria: string;
   precio: number;
   stock: number;
+  /** Foto del producto (URL pública); null = sin foto. */
+  imagenUrl: string | null;
 };
 
 /** Lo único que el cliente decide de una línea: qué producto y cuánto. */

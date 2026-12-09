@@ -43,6 +43,7 @@ test("reconoce alias de encabezados, con tildes y mayúsculas", () => {
       costo: null,
       stock_minimo: null,
       stock: 10,
+      imagen_url: null,
     },
   ]);
 });
@@ -166,7 +167,8 @@ test("usuarios: rol por alias y reglas de acceso", () => {
 
 test("validarFilas: acepta filas válidas", () => {
   const filas = [{ sku: "A1", nombre: "Arroz", categoria: null, unidad_medida: "unidad", precio: 1, costo: 0, stock_minimo: 0, stock: null }];
-  assert.deepEqual(validarFilas("productos", filas), { ok: true, filas });
+  // Una fila sin foto (por ejemplo, de una versión anterior) queda con imagen_url null.
+  assert.deepEqual(validarFilas("productos", filas), { ok: true, filas: filas.map((f) => ({ ...f, imagen_url: null })) });
 });
 
 test("validarFilas: error con número de fila como en Excel", () => {
@@ -187,7 +189,7 @@ test("validarFilas: lista vacía y repetidas", () => {
 });
 
 test("completarConExistentes: costo y stock mínimo vacíos no pisan lo que ya había", () => {
-  const base = { nombre: "Cemento", categoria: null, unidad_medida: "saco" as const, precio: 245, stock: null };
+  const base = { nombre: "Cemento", categoria: null, unidad_medida: "saco" as const, precio: 245, stock: null, imagen_url: null };
   const filas = [
     { ...base, sku: "CEM-001", costo: null, stock_minimo: null },
     { ...base, sku: "CEM-002", costo: 300, stock_minimo: null },

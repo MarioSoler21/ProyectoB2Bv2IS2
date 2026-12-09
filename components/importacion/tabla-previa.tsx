@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { MapPin, TriangleAlert, Undo2, X } from "lucide-react";
 
+import { FotoProducto } from "@/components/producto/foto-producto";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { money, ROL_LABEL, TIPO_CLIENTE_LABEL, UNIDAD_LABEL } from "@/lib/admin-labels";
@@ -45,6 +46,11 @@ function iniciales(nombre: string) {
 
 const COLUMNAS: { [T in TipoImportacion]: Columna<FilaDe<T>>[] } = {
   productos: [
+    {
+      clave: "imagen_url",
+      titulo: "Foto",
+      celda: (f) => <FotoProducto url={f.imagen_url} nombre={f.nombre} className="size-10" />,
+    },
     { clave: "sku", titulo: "SKU", celda: (f) => <span className="font-mono text-xs text-muted-foreground">{f.sku}</span> },
     { clave: "nombre", titulo: "Nombre", celda: (f) => <span className="font-medium">{f.nombre}</span> },
     { clave: "categoria", titulo: "Categoría", celda: (f) => (f.categoria ? <Chip>{f.categoria}</Chip> : vacio) },
@@ -250,8 +256,14 @@ function ProblemaFila({ problema, columnas }: { problema: ProblemaDelLote; colum
         <TableRow className="border-b-0 hover:bg-transparent">
           {columnas.map((c) => (
             <TableCell key={c.clave} className="pb-0 text-muted-foreground">
-              {/* El PIN no se muestra ni cuando la fila tiene problemas. */}
-              {problema.valores[c.clave] ? (c.clave === "pin" ? "••••" : problema.valores[c.clave]) : vacio}
+              {/* El PIN no se muestra ni cuando la fila tiene problemas; la foto, solo si había. */}
+              {problema.valores[c.clave]
+                ? c.clave === "pin"
+                  ? "••••"
+                  : c.clave === "imagen_url"
+                    ? "Sí"
+                    : problema.valores[c.clave]
+                : vacio}
             </TableCell>
           ))}
         </TableRow>

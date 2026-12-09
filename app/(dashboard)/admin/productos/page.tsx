@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { FotoProducto } from "@/components/producto/foto-producto";
 import { AdminTabs } from "../_components/admin-tabs";
 import { ActivoToggle } from "../_components/activo-toggle";
 import { ProductoDialog } from "./producto-dialog";
@@ -43,6 +44,9 @@ export default async function ProductosAdminPage() {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead className="w-14">
+                <span className="sr-only">Foto</span>
+              </TableHead>
               <TableHead>SKU</TableHead>
               <TableHead>Nombre</TableHead>
               <TableHead>Categoría</TableHead>
@@ -56,7 +60,7 @@ export default async function ProductosAdminPage() {
             {productos.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={7}
+                  colSpan={8}
                   className="py-8 text-center text-sm text-muted-foreground"
                 >
                   Sin productos todavía.
@@ -65,6 +69,9 @@ export default async function ProductosAdminPage() {
             )}
             {productos.map((p) => (
               <TableRow key={p.id} className={p.activo ? "" : "opacity-55"}>
+                <TableCell className="py-1.5">
+                  <FotoProducto url={p.imagen_url} nombre={p.nombre} className="size-10" />
+                </TableCell>
                 <TableCell className="font-mono text-xs text-muted-foreground">
                   {p.sku}
                 </TableCell>

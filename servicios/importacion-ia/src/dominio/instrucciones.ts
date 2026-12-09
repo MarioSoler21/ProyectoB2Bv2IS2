@@ -23,6 +23,12 @@ const POR_TIPO: Record<TipoImportacion, { que: string; campos: string }> = {
 - costo: purchase cost only if stated explicitly; otherwise "".
 - stock: quantity on hand only if stated explicitly (existencia, inventario); otherwise "".
 - stock_minimo: only if stated explicitly; otherwise "".
+- imagen_url: where this product's own photo is, so the app can show it to customers. Only a picture of THIS product (its package, bottle, bag, the item itself). Never a logo, banner, background, icon, decoration or a picture of a different product; when unsure, "".
+  - Text documents (spreadsheets, Word): pictures appear as markers like [IMG:3] or <img src="IMG:3" />, placed where the picture was (same row of the table, or right next to the product). Copy the marker of the product's picture as "IMG:3".
+  - PDF documents: give the photo's location as "p<page>:<ymin>,<xmin>,<ymax>,<xmax>": page number starting at 1, and a tight box around the photo only (no text, no price), with coordinates normalized from 0 to 1000 of the page height (y) and width (x). Example: "p2:120,40,380,300".
+  - If the document gives an https link to the product's image, copy the link.
+  - Several presentations of the same product may share one picture. No picture for the product → "".
+  - Never mention markers, boxes or coordinates in avisos: the person reviewing does not see them.
 - If the same product comes in several presentations with different prices, make one row per presentation.`,
   },
   clientes: {

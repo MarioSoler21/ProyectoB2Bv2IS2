@@ -48,6 +48,7 @@ export type ProductoRow = {
   stock_actual: number;
   stock_minimo: number;
   activo: boolean;
+  imagen_url: string | null;
 };
 
 export type ZonaRow = {
@@ -124,7 +125,7 @@ export async function listProductos(tenantId: string): Promise<ProductoRow[]> {
   const { data, error } = await supabase
     .from("productos")
     .select(
-      "id, sku, nombre, categoria_id, unidad_medida, precio, costo, stock_actual, stock_minimo, activo",
+      "id, sku, nombre, categoria_id, unidad_medida, precio, costo, stock_actual, stock_minimo, activo, imagen_url",
     )
     .eq("tenant_id", tenantId)
     .order("activo", { ascending: false })

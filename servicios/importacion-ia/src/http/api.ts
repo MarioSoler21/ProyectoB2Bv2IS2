@@ -9,6 +9,8 @@
  *                          requiere `Authorization: Bearer <token>`.
  *                          Con tipo "auto" responde { ok, cargas, avisos }:
  *                          el modelo decide qué es cada parte del archivo.
+ *                          `imagenes` trae las fotos de productos (id →
+ *                          WEBP en base64) que el CSV nombra en imagen_url.
  */
 
 import { timingSafeEqual } from "node:crypto";

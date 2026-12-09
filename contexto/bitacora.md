@@ -6,6 +6,38 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-09
 
+### Fotos de productos, importación con fotos y catálogo visible en el portal
+- **Pedido:** campo de foto en productos; que al subir el catálogo con IA se
+  cargue el inventario con sus fotos; que `/cliente` se vea igual pero con el
+  catálogo a la vista en tarjetas que se adaptan, y búsqueda "fuzzy".
+- **Hecho (rama `feat/imagenes-catalogo`, sin commit):**
+  - Migración `20261209100001_imagenes_productos.sql`: columna
+    `productos.imagen_url`, bucket público `productos` (2 MB, PNG/JPG/WEBP) y
+    `importar_productos` guarda la foto (si la fila no trae, conserva la que
+    había).
+  - Admin → Productos: miniatura en la tabla y campo "Foto" (subir, cambiar,
+    quitar) en el diálogo. Subida en `lib/infra/imagenes-productos.ts`.
+  - Microservicio: la IA no devuelve fotos, las señala. Excel/Word: las fotos
+    se sacan del archivo y quedan como marca `[IMG:n]` en su fila
+    (`src/infra/fotos-excel.ts` lee el ZIP directo: exceljs se caía con los
+    .xlsx de openpyxl). PDF: la IA da página + recuadro y se recorta
+    (unpdf + @napi-rs/canvas + sharp, con 8 % de margen). Todo sale en WEBP
+    de hasta 800 px; tope 300 fotos por archivo. Respuesta con `imagenes`.
+  - App: `leerArchivoConIA` sube las fotos a Storage y cambia cada id por su
+    URL (`lib/importacion/fotos.ts`); vista previa con columna Foto; la
+    plantilla CSV acepta columna `imagen_url` (solo https).
+  - Portal: `components/pedido/catalogo-productos.tsx` con tarjetas con
+    foto (columnas según el ancho), chips de categoría, "Ver más" de 24 en
+    24, +/− en cada tarjeta y barra "Tu pedido" fija. Búsqueda nueva en
+    `lib/portal/busqueda.ts`: por palabras en cualquier orden, nombre, código
+    o categoría, con errores de tipeo (Damerau-Levenshtein). Despacho sigue
+    con el buscador, ahora con miniatura.
+- **Probado:** con Gemini real y catálogos de prueba con 6 fotos (xlsx,
+  docx, pdf): 18/18 fotos al producto correcto. Tests: app 61/61,
+  microservicio 27/27; tsc y eslint limpios. **Sin probar en el navegador**
+  (el servidor de desarrollo se cortó por memoria) **y sin aplicar la
+  migración**.
+
 ### Portada informativa (`/`)
 - **Pedido:** página antes del login que explique Pedidly, con rubros
   dinámicos y los colores de la marca.

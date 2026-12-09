@@ -67,6 +67,7 @@ const CATALOGO_DEMO: ProductoPortal[] = [
   categoria: String(categoria),
   precio: Number(precio),
   stock: i % 9 === 8 ? 0 : 100,
+  imagenUrl: null,
 }));
 
 const productoPorSku = (sku: string) => CATALOGO_DEMO.find((p) => p.sku === sku)!;

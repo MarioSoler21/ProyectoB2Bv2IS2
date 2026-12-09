@@ -42,6 +42,7 @@ const producto = (cambios: Record<string, string> = {}) => ({
   costo: "",
   stock: "",
   stock_minimo: "",
+  imagen_url: "",
   ...cambios,
 });
 
@@ -57,8 +58,8 @@ test("arma el CSV con las columnas del contrato", async () => {
   if (!r.ok) return;
   assert.equal(r.total, 1);
   assert.deepEqual(r.csv.split("\r\n"), [
-    "sku,nombre,categoria,unidad_medida,precio,costo,stock,stock_minimo",
-    "ARZ-1,Arroz 1 lb,Granos,unidad,25.50,,,",
+    "sku,nombre,categoria,unidad_medida,precio,costo,stock,stock_minimo,imagen_url",
+    "ARZ-1,Arroz 1 lb,Granos,unidad,25.50,,,,",
   ]);
   assert.deepEqual(r.avisos, ["Usé el precio mayorista."]);
 });
