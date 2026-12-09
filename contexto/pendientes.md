@@ -3,9 +3,13 @@
 Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 `bitacora.md`.
 
-_Última actualización: 2026-12-03_
+_Última actualización: 2026-12-09_
 
 ## Urgente (bloquea lo ya hecho)
+- [ ] Revisar y mergear el PR de `fix/rendimiento-y-ux`. Después, en
+  producción: confirmar que `X-Vercel-Id` de `/api/health` dice `pdx1`, entrar
+  con un usuario real (login, cambiar de sección, cerrar sesión) y que `/` con
+  sesión abre el panel.
 - [ ] **Poner `GEMINI_API_KEY`** en `.env.local` (y en Vercel) para la
   lectura de catálogos con IA; probar con un PDF, un Word y un Excel reales.
   Plan gratis: Google puede usar lo enviado para mejorar sus modelos y tiene

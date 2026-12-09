@@ -108,6 +108,23 @@ inventa precios ni códigos: sin precio es error visible; sin código, el SKU
 sale del nombre (estable, así reimportar actualiza).
 Proveedor: Google Gemini (plan gratis, elegido por el usuario 2026-12-01).
 
+### Sesión validada con getClaims, no getUser — 2026-12-09
+El proxy y `getSession` verifican el JWT con `getClaims()` (llaves ES256 del
+proyecto, en local). Sin cookie `sb-<ref>-auth-token` el proxy no toca
+Supabase. **Por qué:** `getUser` iba a Supabase Auth en cada request (dos
+veces por página) y era la mayor parte de la espera. Para cortar el acceso de
+un usuario se desactiva su fila en `usuarios` (getSession la lee siempre).
+
+### Funciones de Vercel en pdx1, junto a la base — 2026-12-09
+`vercel.json` fija `regions: ["pdx1"]` porque Supabase está en us-west-2.
+**Por qué:** desde `iad1` cada consulta cruzaba el país. Si la base se muda,
+mover también la región.
+
+### Con sesión, el dominio abre el panel — 2026-12-09
+`/` con cookie de sesión redirige a `/home` (que valida y, si no sirve, manda
+al login). **Por qué:** escribir el dominio llevaba a la portada y obligaba a
+pasar por Entrar → login → panel.
+
 ### Se puede pedir sin stock ("bajo pedido") — 2026-12-01
 En el portal y en despacho, un producto con stock 0 se puede agregar al
 pedido; se muestra "Bajo pedido". El stock se controla al despachar (que
