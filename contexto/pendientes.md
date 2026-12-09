@@ -25,35 +25,25 @@ _Última actualización: 2026-12-09_
   usuario existente con Google → su panel; cancelar → aviso en login.
 
 ## Urgente (bloquea lo ya hecho)
-- [ ] Tras el deploy de `fix/rendimiento-y-ux`: confirmar que `X-Vercel-Id`
-  de `/api/health` dice `pdx1` y entrar con un usuario real (login, cambiar de
-  sección, cerrar sesión; `/` con sesión abre el panel).
-- [ ] **Probar la lectura con IA desde la app** con un PDF, un Word y un Excel
-  reales. El microservicio ya está configurado y probado en local con
-  Gemini (clave y token en `.env`, solo en la máquina de Mario).
-  Ojo: Gemini devolvió precios con punto de miles ("4.500"); revisar que la
-  vista previa los entienda como 4500 o normalizarlos en `filas.ts`.
-  En producción: desplegar el servicio aparte (Dockerfile) y poner las
-  variables en Vercel. Plan gratis de Gemini: Google puede usar lo enviado y
-  tiene límite por minuto/día; antes de clientes reales, plan pago o avisarlo.
+- [ ] **Desplegar el microservicio de IA en producción.** Hoy la app de
+  Vercel no tiene `IMPORTACION_IA_URL`/`IMPORTACION_IA_TOKEN`, así que en
+  producción la lectura con IA responde "no configurada" (la plantilla CSV
+  sí funciona). Opciones: otro proyecto de Vercel con
+  `servicios/importacion-ia` (Root Directory) o un host de Docker (Render,
+  Railway, Fly) con su `Dockerfile`; después poner URL y token en Vercel.
+  Plan gratis de Gemini: Google puede usar lo enviado y tiene límite por
+  minuto/día; antes de clientes reales, plan pago o avisarlo.
   Pendiente de la IA: `.xls` viejo y `.doc` no se leen; catálogos de más de
   ~1.500 productos pueden pasar el tope de salida.
-- [ ] **Aplicar `20261130100001_alta_suscripcion_importacion.sql`** (después
-  de las dos de abajo: usa `registrar_movimiento_stock`). Sin ella no
-  funcionan /registro, el pago ni la importación (la app no bloquea a nadie
-  mientras tanto). Después probar: registro → pago simulado → bienvenida →
-  importar equipo, productos y clientes → panel; y que DIBSA siga entrando
-  directo.
-- [ ] Revisar y mergear el **PR #4** (`feat/alta-suscripcion-carga-csv` →
-  `main`). Incluye también el commit de `feat/evaluacion-correcciones`, así
-  que mergeando #4 entran las dos cosas.
-- [ ] **Aplicar en Supabase `20261127100002_usuarios_acceso.sql` y
-  `20261127100003_ciclo_pedido_inventario.sql`** (SQL Editor). Sin ellas
-  Admin → Usuarios da error 500 y fallan los cambios de estado en despacho y
-  los movimientos de stock.
-- [ ] Después de migrar, probar en el navegador: ciclo de despacho completo,
-  deshacer, que baje y vuelva el stock, editar pedido (precio + historial),
-  crear usuario con correo y PIN, movimientos de stock, dashboard.
+- [ ] Entrar en producción con un usuario real (login, cambiar de sección,
+  cerrar sesión; `/` con sesión abre el panel). `pdx1` ya confirmado.
+- [ ] Probar lo que falta del ciclo: deshacer un despacho (vuelve el stock),
+  editar pedido (precio + historial), crear usuario con PIN. Registro → pago →
+  bienvenida → importar con IA → pedido → despacho ya se probó (2026-12-09).
+- [ ] Vista móvil del formulario de pedido del vendedor (no se pudo achicar
+  la ventana de Chrome en la prueba).
+- [ ] Borrar, si ya no sirve, la empresa de prueba "Ferretería Arcoíris
+  (prueba)" (tenant 8) y sus 9 usuarios `@arcoiris.example`/`@pedidly.test`.
 - [ ] Descartar la rama `feat/vendedor-en-pedido` (quedó dentro de
   `feat/evaluacion-correcciones`).
 - [ ] **Asignar vendedor a cada cliente** en Admin → Clientes.
