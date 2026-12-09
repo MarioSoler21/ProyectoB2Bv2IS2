@@ -62,3 +62,15 @@ test("no inventa coincidencias", () => {
   assert.deepEqual(nombres("aceite de coco"), []);
   assert.deepEqual(nombres("   "), []);
 });
+
+test("lo que coincide en el nombre va antes que lo que coincide solo por la categoría", () => {
+  const catalogo = [
+    producto(1, "AGR-010", "Arena de río (m³)", "Cemento y agregados"),
+    producto(2, "CAL-005", "Cal hidratada 20 kg", "Cemento y agregados"),
+    producto(3, "CEM-002", "Cemento blanco 25 kg", "Cemento y agregados"),
+    producto(4, "CEM-001", "Cemento gris Argos 42.5 kg", "Cemento y agregados"),
+  ];
+  const r = buscarProductos(catalogo, "cemnto").map((p) => p.sku);
+  assert.deepEqual(r.slice(0, 2).sort(), ["CEM-001", "CEM-002"]);
+  assert.equal(r.length, 4);
+});
