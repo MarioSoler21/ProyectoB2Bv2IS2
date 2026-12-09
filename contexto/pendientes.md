@@ -3,17 +3,26 @@
 Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 `bitacora.md`.
 
-_Última actualización: 2026-12-03_
+_Última actualización: 2026-12-08_
+
+## Pedido de la distribuidora
+- [ ] **Ver los productos en lista al armar un pedido.** Hoy
+  `components/pedido/buscador-productos.tsx` solo funciona escribiendo nombre
+  o código. Agregar la opción "Buscar / Ver lista" con todo el catálogo
+  (idealmente por categoría) y botón de agregar, sin quitar el buscador.
 
 ## Urgente (bloquea lo ya hecho)
-- [ ] **Poner `GEMINI_API_KEY`** en `.env.local` (y en Vercel) para la
-  lectura de catálogos con IA; probar con un PDF, un Word y un Excel reales.
-  Plan gratis: Google puede usar lo enviado para mejorar sus modelos y tiene
-  límite por minuto/día; antes de clientes reales, pasar a plan pago o
-  avisarlo en los términos.
-  Pendiente de la IA: `.xls` viejo y `.doc` no se leen (pedir guardarlos
-  como `.xlsx`/`.docx`); catálogos de más de ~1.500 productos pueden pasar
-  el tope de salida (dividir archivo, o leer por partes).
+- [ ] **Probar la lectura con IA desde la app** con un PDF, un Word y un Excel
+  reales. El microservicio ya está configurado y probado en local con
+  Gemini (clave y token en `.env`, solo en la máquina de Mario).
+  Ojo: Gemini devolvió precios con punto de miles ("4.500"); revisar que la
+  vista previa los entienda como 4500 o normalizarlos en `filas.ts`.
+  En producción: desplegar el servicio aparte (Dockerfile) y poner las
+  variables en Vercel. Plan gratis de Gemini: Google puede usar lo enviado y
+  tiene límite por minuto/día; antes de clientes reales, plan pago o avisarlo.
+  Pendiente de la IA: `.xls` viejo y `.doc` no se leen; catálogos de más de
+  ~1.500 productos pueden pasar el tope de salida.
+- [ ] Abrir el PR de `feat/clean-code-microservicio`.
 - [ ] **Aplicar `20261130100001_alta_suscripcion_importacion.sql`** (después
   de las dos de abajo: usa `registrar_movimiento_stock`). Sin ella no
   funcionan /registro, el pago ni la importación (la app no bloquea a nadie
