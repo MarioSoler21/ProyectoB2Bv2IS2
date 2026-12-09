@@ -17,10 +17,10 @@ export type EstadoCuenta = {
 
 /**
  * El pago de la mensualidad es simulado (no se cobra) mientras no haya
- * pasarela real. En producción solo se permite si se enciende a propósito.
+ * pasarela real. Está encendido por defecto (también en producción) para que
+ * se pueda entrar; se apaga con PAGO_SIMULADO_ENABLED=false.
  */
-export const PAGO_SIMULADO_ENABLED =
-  process.env.PAGO_SIMULADO_ENABLED === "true" || process.env.NODE_ENV !== "production";
+export const PAGO_SIMULADO_ENABLED = process.env.PAGO_SIMULADO_ENABLED !== "false";
 
 /** Sin la migración 20261130100001 no hay tabla de suscripciones: no bloquear. */
 const SIN_MIGRAR: EstadoCuenta = {

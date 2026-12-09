@@ -21,7 +21,6 @@ _Última actualización: 2026-12-08_
   callback `https://kgnhbsojlszuwmgxpwmd.supabase.co/auth/v1/callback`, y
   activar Azure en Supabase. Mientras tanto se puede ocultar el botón con
   `NEXT_PUBLIC_OAUTH_PROVEEDORES=google`.
-- [ ] En Vercel: `PAGO_SIMULADO_ENABLED=true`.
 - [ ] Probar en el navegador: Google nuevo → registro → pago → bienvenida;
   usuario existente con Google → su panel; cancelar → aviso en login.
 
@@ -76,8 +75,8 @@ _Última actualización: 2026-12-08_
 8. [ ] Metas y comisiones por vendedor (ya posible con `pedidos.vendedor_id`).
 
 ## Alta y suscripción (siguientes pasos)
-- [ ] Pasarela de pago real (hoy el pago es simulado; en producción está
-  apagado salvo `PAGO_SIMULADO_ENABLED=true`). Punto de entrada:
+- [ ] Pasarela de pago real (hoy el pago es simulado y está encendido
+  por defecto; al tener pasarela, apagarlo con `PAGO_SIMULADO_ENABLED=false`). Punto de entrada:
   `app/suscripcion/actions.ts`.
 - [ ] Aplicar los límites de usuarios por plan (se muestran, no se aplican).
 - [ ] Confirmar el correo en el registro (hoy se crea confirmado) y poner

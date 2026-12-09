@@ -6,6 +6,14 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-08
 
+### Quitar el bloqueo del pago para poder entrar
+- **Pedido:** al pagar salía "El pago en línea todavía no está disponible";
+  Mario quiere entrar.
+- **Hecho:** `lib/cuenta.ts`: `PAGO_SIMULADO_ENABLED` ahora está encendido por
+  defecto también en producción; solo se apaga con
+  `PAGO_SIMULADO_ENABLED=false`. Ya no hace falta la variable en Vercel.
+- **Cómo quedó:** en local funciona ya; en producción entra al desplegar.
+
 ### Configuración de Google OAuth (con Chrome)
 - **Pedido:** configurar Google y Microsoft en Supabase con la extensión de Chrome.
 - **Hecho:** Supabase (proyecto `kgnhbsojlszuwmgxpwmd`, el que usa la app;

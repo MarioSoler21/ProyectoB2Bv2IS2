@@ -83,8 +83,9 @@ cargar equipo, catálogo y clientes por CSV.
 cargar datos sin que Pedidly metiera SQL.
 
 ### Pago simulado hasta tener pasarela — 2026-11-30
-`pagos_suscripcion.proveedor = 'simulado'`. En producción solo se permite
-con `PAGO_SIMULADO_ENABLED=true`. Stripe no acepta comercios de Honduras
+`pagos_suscripcion.proveedor = 'simulado'`. Desde 2026-12-08 está encendido
+por defecto también en producción (se apaga con `PAGO_SIMULADO_ENABLED=false`)
+para que se pueda entrar sin pasarela. Stripe no acepta comercios de Honduras
 directo; la pasarela real queda pendiente.
 
 ### Importar actualiza, no duplica — 2026-11-30
