@@ -5,19 +5,39 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-09_
 
+## Pedido de la distribuidora
+- [ ] **Ver los productos en lista al armar un pedido.** Hoy
+  `components/pedido/buscador-productos.tsx` solo funciona escribiendo nombre
+  o código. Agregar la opción "Buscar / Ver lista" con todo el catálogo
+  (idealmente por categoría) y botón de agregar, sin quitar el buscador.
+
+## Para presentar (login con Google / Microsoft)
+- [ ] Activar Google en Supabase → Sign In / Providers con el Client ID
+  `869997241073-jgh5nhvd0qdsntlrchaj2t3tbqiqe0q3.apps.googleusercontent.com`
+  y el secreto que guardó Mario (cliente "Pedidly web", proyecto "Pedidly" de
+  Google Cloud, en modo prueba: agregar como usuarios de prueba los correos
+  de la demo).
+- [ ] Microsoft: registrar la app en Entra (cuentas personales y de trabajo),
+  callback `https://kgnhbsojlszuwmgxpwmd.supabase.co/auth/v1/callback`, y
+  activar Azure en Supabase. Mientras tanto se puede ocultar el botón con
+  `NEXT_PUBLIC_OAUTH_PROVEEDORES=google`.
+- [ ] Probar en el navegador: Google nuevo → registro → pago → bienvenida;
+  usuario existente con Google → su panel; cancelar → aviso en login.
+
 ## Urgente (bloquea lo ya hecho)
-- [ ] Revisar y mergear el PR de `fix/rendimiento-y-ux`. Después, en
-  producción: confirmar que `X-Vercel-Id` de `/api/health` dice `pdx1`, entrar
-  con un usuario real (login, cambiar de sección, cerrar sesión) y que `/` con
-  sesión abre el panel.
-- [ ] **Poner `GEMINI_API_KEY`** en `.env.local` (y en Vercel) para la
-  lectura de catálogos con IA; probar con un PDF, un Word y un Excel reales.
-  Plan gratis: Google puede usar lo enviado para mejorar sus modelos y tiene
-  límite por minuto/día; antes de clientes reales, pasar a plan pago o
-  avisarlo en los términos.
-  Pendiente de la IA: `.xls` viejo y `.doc` no se leen (pedir guardarlos
-  como `.xlsx`/`.docx`); catálogos de más de ~1.500 productos pueden pasar
-  el tope de salida (dividir archivo, o leer por partes).
+- [ ] Tras el deploy de `fix/rendimiento-y-ux`: confirmar que `X-Vercel-Id`
+  de `/api/health` dice `pdx1` y entrar con un usuario real (login, cambiar de
+  sección, cerrar sesión; `/` con sesión abre el panel).
+- [ ] **Probar la lectura con IA desde la app** con un PDF, un Word y un Excel
+  reales. El microservicio ya está configurado y probado en local con
+  Gemini (clave y token en `.env`, solo en la máquina de Mario).
+  Ojo: Gemini devolvió precios con punto de miles ("4.500"); revisar que la
+  vista previa los entienda como 4500 o normalizarlos en `filas.ts`.
+  En producción: desplegar el servicio aparte (Dockerfile) y poner las
+  variables en Vercel. Plan gratis de Gemini: Google puede usar lo enviado y
+  tiene límite por minuto/día; antes de clientes reales, plan pago o avisarlo.
+  Pendiente de la IA: `.xls` viejo y `.doc` no se leen; catálogos de más de
+  ~1.500 productos pueden pasar el tope de salida.
 - [ ] **Aplicar `20261130100001_alta_suscripcion_importacion.sql`** (después
   de las dos de abajo: usa `registrar_movimiento_stock`). Sin ella no
   funcionan /registro, el pago ni la importación (la app no bloquea a nadie
@@ -58,8 +78,8 @@ _Última actualización: 2026-12-09_
 8. [ ] Metas y comisiones por vendedor (ya posible con `pedidos.vendedor_id`).
 
 ## Alta y suscripción (siguientes pasos)
-- [ ] Pasarela de pago real (hoy el pago es simulado; en producción está
-  apagado salvo `PAGO_SIMULADO_ENABLED=true`). Punto de entrada:
+- [ ] Pasarela de pago real (hoy el pago es simulado y está encendido
+  por defecto; al tener pasarela, apagarlo con `PAGO_SIMULADO_ENABLED=false`). Punto de entrada:
   `app/suscripcion/actions.ts`.
 - [ ] Aplicar los límites de usuarios por plan (se muestran, no se aplican).
 - [ ] Confirmar el correo en el registro (hoy se crea confirmado) y poner

@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Building2 } from "lucide-react";
 
+import { BotonesOAuth, SeparadorOAuth } from "@/components/auth/botones-oauth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { ProveedorOAuth } from "@/lib/auth/oauth";
 import { registrarEmpresa, type RegistroState } from "./actions";
 
 const initialState: RegistroState = { ok: false };
@@ -19,8 +21,14 @@ const CAMPOS = [
   { name: "password", label: "Contraseña", type: "password", autoComplete: "new-password", placeholder: "Mínimo 8 caracteres" },
 ] as const;
 
-export function RegistroForm() {
+export function RegistroForm({ proveedores }: { proveedores: ProveedorOAuth[] }) {
   const [state, formAction, pending] = useActionState(registrarEmpresa, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Tras un envío con errores, el foco va al primer campo marcado.
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLInputElement>("[aria-invalid=true]")?.focus();
+  }, [state]);
 
   return (
     <Card className="brillo bg-card/80 shadow-xl shadow-primary/5 backdrop-blur">
@@ -36,9 +44,11 @@ export function RegistroForm() {
         </CardTitle>
         <CardDescription>En 3 pasos: tu cuenta, tu plan y tus datos.</CardDescription>
       </CardHeader>
-      <CardContent>
-        <form action={formAction} className="space-y-4" noValidate>
-          {CAMPOS.map((c, i) => {
+      <CardContent className="space-y-4">
+        <BotonesOAuth proveedores={proveedores} accion="Crear cuenta" />
+        {proveedores.length > 0 && <SeparadorOAuth />}
+        <form ref={formRef} action={formAction} className="space-y-4" noValidate>
+          {CAMPOS.map((c) => {
             const error = state.fieldErrors?.[c.name];
             const errorId = `${c.name}-error`;
             return (
@@ -51,7 +61,6 @@ export function RegistroForm() {
                   autoComplete={c.autoComplete}
                   placeholder={c.placeholder}
                   defaultValue={c.name === "password" ? undefined : state.valores?.[c.name]}
-                  autoFocus={i === 0}
                   required
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? errorId : undefined}

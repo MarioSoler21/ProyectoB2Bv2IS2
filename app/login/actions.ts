@@ -28,7 +28,7 @@ export async function loginAction(
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
-    return { ok: false, email, error: "Ingresá tu correo y contraseña." };
+    return { ok: false, email, error: "Ingresa tu correo y contraseña." };
   }
 
   const rolFake = rolDeCredencialesFake(email, password);

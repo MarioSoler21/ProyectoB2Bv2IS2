@@ -83,8 +83,9 @@ cargar equipo, catálogo y clientes por CSV.
 cargar datos sin que Pedidly metiera SQL.
 
 ### Pago simulado hasta tener pasarela — 2026-11-30
-`pagos_suscripcion.proveedor = 'simulado'`. En producción solo se permite
-con `PAGO_SIMULADO_ENABLED=true`. Stripe no acepta comercios de Honduras
+`pagos_suscripcion.proveedor = 'simulado'`. Desde 2026-12-08 está encendido
+por defecto también en producción (se apaga con `PAGO_SIMULADO_ENABLED=false`)
+para que se pueda entrar sin pasarela. Stripe no acepta comercios de Honduras
 directo; la pasarela real queda pendiente.
 
 ### Importar actualiza, no duplica — 2026-11-30
@@ -130,3 +131,31 @@ En el portal y en despacho, un producto con stock 0 se puede agregar al
 pedido; se muestra "Bajo pedido". El stock se controla al despachar (que
 descuenta y puede quedar negativo). Decidido por el usuario: las empresas
 suelen cargar el catálogo sin existencias.
+
+### Capas limpias (hexagonal) en el núcleo del pedido — 2026-12-01
+Crear pedido se separa en dominio puro (`lib/domain`), puerto
+`PedidoRepository`, caso de uso (`lib/aplicacion`) y adaptadores
+(`lib/infra`: Supabase y memoria para tests). La server action solo lee el
+formulario. Motivo: requisito de clean code de la materia y poder probar las
+reglas sin Supabase. El portal ya tenía su propio repositorio
+(`lib/data/portal`) y se dejó como estaba.
+
+### La lectura con IA es un microservicio aparte — 2026-12-01
+`servicios/importacion-ia` (Node puro, su propio package.json, Dockerfile y
+.env) es lo único que habla con Gemini y lo único que tiene
+`GEMINI_API_KEY`. La app lo llama por HTTP (`IMPORTACION_IA_URL`) con un token
+compartido (`IMPORTACION_IA_TOKEN`) detrás del puerto `LectorArchivosIA`.
+Motivo: requisito de microservicios de la materia; además aísla el secreto y
+las dependencias pesadas (exceljs, mammoth, SDK de Google) fuera de la app.
+El contrato de columnas está duplicado a propósito (cada servicio es dueño
+del suyo; la app revalida el CSV igual).
+
+
+### Login con Google y Microsoft vía Supabase Auth — 2026-12-08
+OAuth (PKCE) con los proveedores `google` y `azure` de Supabase. Los botones
+son enlaces GET a `/auth/oauth` (no formularios) para no chocar con
+`form-action 'self'` de la CSP. No se vincula por correo a mano: Supabase
+vincula sola la cuenta si el correo ya existe y está confirmado (todos los
+usuarios se crean con `email_confirm: true`). Quien no tiene empresa va a
+/registro a crearla. Qué botones se ven: `NEXT_PUBLIC_OAUTH_PROVEEDORES`.
+El pago sigue simulado (pedido del usuario).
