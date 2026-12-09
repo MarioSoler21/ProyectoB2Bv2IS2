@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { leerArchivo, MAX_BYTES } from "../src/aplicacion/leer-archivo.ts";
+import { leerArchivo, leerArchivoAuto, MAX_BYTES } from "../src/aplicacion/leer-archivo.ts";
 import type { ConversorArchivos, ModeloIA, RespuestaModelo } from "../src/aplicacion/puertos.ts";
 import { FallaLectura } from "../src/dominio/errores.ts";
 import { normalizarZona, skuDesdeNombre } from "../src/dominio/filas.ts";
@@ -144,4 +144,72 @@ test("skuDesdeNombre es estable y sin tildes", () => {
   assert.equal(skuDesdeNombre("Azúcar Morena 2 lb"), "AZUCAR-MORENA-2-LB");
   assert.equal(skuDesdeNombre("Azúcar Morena 2 lb"), skuDesdeNombre("Azúcar Morena 2 lb"));
   assert.equal(skuDesdeNombre("¡!"), "PRODUCTO");
+});
+
+// ---------------------------------------------------------------------------
+// Modo auto: el modelo reparte el archivo entre catálogo, clientes y equipo
+// ---------------------------------------------------------------------------
+
+const cliente = (nombre: string, zona = "") => ({
+  nombre_negocio: nombre,
+  nombre_contacto: "",
+  telefono: "",
+  direccion: "",
+  zona,
+  tipo_cliente: "pulperia",
+  vendedor_email: "",
+  notas: "",
+});
+
+const completaAuto = (partes: { productos?: object[]; clientes?: object[]; usuarios?: object[] }, avisos: string[] = []) =>
+  ({
+    estado: "completa",
+    json: JSON.stringify({ productos: [], clientes: [], usuarios: [], avisos, ...partes }),
+  }) satisfies RespuestaModelo;
+
+test("auto: un CSV por cada tipo encontrado (equipo, catálogo, clientes) y sin los vacíos", async () => {
+  const r = await leerArchivoAuto(
+    {
+      conversor: conversorTexto,
+      modelo: modeloFalso(completaAuto({ productos: [producto()], clientes: [cliente("La Esperanza", "Ruta Centro")] })),
+    },
+    archivo,
+  );
+
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.deepEqual(
+    r.cargas.map((c) => [c.tipo, c.total]),
+    [
+      ["productos", 1],
+      ["clientes", 1],
+    ],
+  );
+  assert.match(r.cargas[1].csv, /La Esperanza,,,,Centro,/);
+});
+
+test("auto: aplica las mismas reglas (SKU generado, sin contraseñas)", async () => {
+  const persona = { nombre: "Ana", email: "ana@x.com", rol: "vendedor", telefono: "", contrasena: "secreta123", pin: "" };
+  const r = await leerArchivoAuto(
+    {
+      conversor: conversorTexto,
+      modelo: modeloFalso(completaAuto({ productos: [producto({ sku: "", nombre: "Café 500g" })], usuarios: [persona] })),
+    },
+    archivo,
+  );
+
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  const csv = (tipo: string) => r.cargas.find((c) => c.tipo === tipo)?.csv ?? "";
+  assert.match(csv("productos"), /CAFE-500G/);
+  assert.doesNotMatch(csv("usuarios"), /secreta123/);
+  assert.equal(r.avisos.length, 1);
+});
+
+test("auto: nada reconocible → error con la explicación del modelo", async () => {
+  const r = await leerArchivoAuto(
+    { conversor: conversorTexto, modelo: modeloFalso(completaAuto({}, ["Parece una factura, no una lista."])) },
+    archivo,
+  );
+  assert.deepEqual(r, { ok: false, error: "Parece una factura, no una lista." });
 });

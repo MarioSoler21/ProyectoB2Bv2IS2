@@ -15,6 +15,17 @@ export function esTipoImportacion(valor: unknown): valor is TipoImportacion {
   return typeof valor === "string" && (TIPOS_IMPORTACION as readonly string[]).includes(valor);
 }
 
+/**
+ * "auto": la persona sube el archivo sin decir qué es y el modelo reparte lo
+ * que encuentra entre catálogo, clientes y equipo (un Excel puede traer las
+ * tres cosas en hojas distintas).
+ */
+export type TipoLectura = TipoImportacion | "auto";
+
+export function esTipoLectura(valor: unknown): valor is TipoLectura {
+  return valor === "auto" || esTipoImportacion(valor);
+}
+
 export const UNIDADES = ["unidad", "caja", "saco", "libra", "kg", "litro", "docena"] as const;
 export const TIPOS_CLIENTE = ["pulperia", "minimarket", "mayorista", "contratista", "reventa", "otro"] as const;
 export const ROLES_IMPORTABLES = ["admin", "vendedor", "despacho", "operador_bodega"] as const;
@@ -59,7 +70,17 @@ export const CARGAS: Record<TipoImportacion, DefinicionCarga> = {
 export type Fila = Record<string, string>;
 export type LecturaModelo = { filas: Fila[]; avisos: string[] };
 
+/** Lo que devuelve el modelo en modo auto: filas separadas por tipo. */
+export type LecturaModeloAuto = { [T in TipoImportacion]: Fila[] } & { avisos: string[] };
+
 /** Respuesta del servicio (misma forma que espera la app). */
 export type ResultadoLectura =
   | { ok: true; csv: string; avisos: string[]; total: number }
+  | { ok: false; error: string };
+
+/** Una parte de la lectura automática: qué tipo es, su CSV y cuántas filas trae. */
+export type CargaLeida = { tipo: TipoImportacion; csv: string; total: number };
+
+export type ResultadoLecturaAuto =
+  | { ok: true; cargas: CargaLeida[]; avisos: string[] }
   | { ok: false; error: string };

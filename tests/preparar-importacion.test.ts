@@ -99,14 +99,19 @@ test("errores por fila con número de línea como en Excel", () => {
   assert.equal(r.totalFilas, 4);
   assert.equal(r.filas.length, 1);
   assert.equal(r.filas[0].unidad_medida, "caja");
-  assert.deepEqual(r.errores, [
-    { linea: 3, mensajes: ['Precio: "abc" no es un número'] },
-    {
-      linea: 4,
-      mensajes: ['Unidad "barril" no reconocida. Usa: unidad, caja, saco, libra, kg, litro, docena'],
-    },
-    { linea: 5, mensajes: ["SKU: Requerido"] },
-  ]);
+  assert.deepEqual(
+    r.errores.map(({ linea, mensajes }) => ({ linea, mensajes })),
+    [
+      { linea: 3, mensajes: ['Precio: "abc" no es un número'] },
+      {
+        linea: 4,
+        mensajes: ['Unidad "barril" no reconocida. Usa: unidad, caja, saco, libra, kg, litro, docena'],
+      },
+      { linea: 5, mensajes: ["SKU: Requerido"] },
+    ],
+  );
+  // Cada error trae lo que tenía la fila, para mostrarla en la tabla.
+  assert.deepEqual(r.errores[0].valores, { sku: "A2", nombre: "Frijol", precio: "abc", unidad_medida: "" });
 });
 
 test("detecta claves repetidas citando la primera fila", () => {
@@ -116,14 +121,20 @@ test("detecta claves repetidas citando la primera fila", () => {
     r.filas.map((f) => f.sku),
     ["A1", "B2"],
   );
-  assert.deepEqual(r.errores, [{ linea: 3, mensajes: ["Repite el SKU de la fila 2"] }]);
+  assert.deepEqual(
+    r.errores.map(({ linea, mensajes }) => ({ linea, mensajes })),
+    [{ linea: 3, mensajes: ["Repite el SKU de la fila 2"] }],
+  );
 });
 
 test("una fila con error no cuenta para detectar repetidas", () => {
   const csv = "sku;nombre;precio\nA1;Arroz;x\nA1;Arroz;10";
   const r = prepararImportacion("productos", csv);
   assert.equal(r.filas.length, 1);
-  assert.deepEqual(r.errores, [{ linea: 2, mensajes: ['Precio: "x" no es un número'] }]);
+  assert.deepEqual(
+    r.errores.map(({ linea, mensajes }) => ({ linea, mensajes })),
+    [{ linea: 2, mensajes: ['Precio: "x" no es un número'] }],
+  );
 });
 
 test("clientes: normaliza tipo y correo del vendedor", () => {
@@ -144,10 +155,13 @@ test("usuarios: rol por alias y reglas de acceso", () => {
       ["Luis", "operador_bodega"],
     ],
   );
-  assert.deepEqual(r.errores, [
-    { linea: 4, mensajes: ["PIN: El operador de bodega necesita correo o PIN para entrar"] },
-    { linea: 5, mensajes: ["Correo: Este rol entra con correo: escríbelo"] },
-  ]);
+  assert.deepEqual(
+    r.errores.map(({ linea, mensajes }) => ({ linea, mensajes })),
+    [
+      { linea: 4, mensajes: ["PIN: El operador de bodega necesita correo o PIN para entrar"] },
+      { linea: 5, mensajes: ["Correo: Este rol entra con correo: escríbelo"] },
+    ],
+  );
 });
 
 test("validarFilas: acepta filas válidas", () => {

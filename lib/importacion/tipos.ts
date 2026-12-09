@@ -323,7 +323,12 @@ export function plantillaCsv(tipo: TipoImportacion): string {
 // Vista previa: del texto del archivo a filas listas y errores
 // ---------------------------------------------------------------------------
 
-export type ErrorDeFila = { linea: number; mensajes: string[] };
+export type ErrorDeFila = {
+  linea: number;
+  mensajes: string[];
+  /** Lo que traía la fila, por columna, para mostrarla tal cual en la vista previa. */
+  valores: Record<string, string>;
+};
 
 export type Preparacion<F> = {
   filas: F[];
@@ -380,13 +385,13 @@ function convertirFilasDeDatos<F>(
     for (const [clave, col] of indice) valores[clave] = celdas[col] ?? "";
     const { fila, errores: mensajes } = def.convertir(valores);
     if (!fila) {
-      errores.push({ linea, mensajes });
+      errores.push({ linea, mensajes, valores });
       return;
     }
     const clave = def.clave(fila);
     const anterior = vistas.get(clave);
     if (anterior !== undefined) {
-      errores.push({ linea, mensajes: [`Repite el ${def.nombreClave} de la fila ${anterior}`] });
+      errores.push({ linea, mensajes: [`Repite el ${def.nombreClave} de la fila ${anterior}`], valores });
       return;
     }
     vistas.set(clave, linea);
@@ -394,6 +399,30 @@ function convertirFilasDeDatos<F>(
   });
 
   return { filas, errores };
+}
+
+/**
+ * Qué es un CSV según sus encabezados: el tipo que tiene todas sus columnas
+ * obligatorias y reconoce más columnas. null si no se parece a ninguno o si
+ * empata (entonces lo decide la IA).
+ */
+export function detectarTipoCsv(textoArchivo: string): TipoImportacion | null {
+  const encabezados = leerCsv(textoArchivo)[0];
+  if (!encabezados) return null;
+
+  const candidatos = (Object.keys(DEFINICIONES) as TipoImportacion[])
+    .map((tipo) => {
+      const { columnas } = DEFINICIONES[tipo];
+      const { indice } = mapearEncabezados(encabezados, columnas);
+      const completo = columnas.every((c) => !c.requerida || indice.has(c.clave));
+      return { tipo, puntaje: completo ? indice.size : 0 };
+    })
+    .filter((c) => c.puntaje > 0)
+    .sort((a, b) => b.puntaje - a.puntaje);
+
+  if (candidatos.length === 0) return null;
+  if (candidatos.length > 1 && candidatos[0].puntaje === candidatos[1].puntaje) return null;
+  return candidatos[0].tipo;
 }
 
 export function prepararImportacion<T extends TipoImportacion>(

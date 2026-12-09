@@ -99,3 +99,21 @@ test("ruta desconocida → 404", async () => {
   const r = await api()(new Request("http://localhost/otra"));
   assert.equal(r.status, 404);
 });
+
+test("tipo auto → 200 con las cargas separadas por tipo", async () => {
+  const filaCliente = JSON.parse((await modeloOk.extraer({} as never) as { json: string }).json).filas[0];
+  const modeloAuto: ModeloIA = {
+    extraer: async () => ({
+      estado: "completa",
+      json: JSON.stringify({ productos: [], clientes: [filaCliente], usuarios: [], avisos: [] }),
+    }),
+  };
+  const r = await api(modeloAuto)(await postLectura({ tipo: "auto", archivo: archivoCsv() }));
+  assert.equal(r.status, 200);
+  const cuerpo = await r.json();
+  assert.equal(cuerpo.ok, true);
+  assert.deepEqual(
+    cuerpo.cargas.map((c: { tipo: string; total: number }) => [c.tipo, c.total]),
+    [["clientes", 1]],
+  );
+});

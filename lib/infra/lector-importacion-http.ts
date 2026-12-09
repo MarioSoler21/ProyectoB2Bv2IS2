@@ -18,7 +18,13 @@ import {
 const TIEMPO_MAXIMO_MS = 180_000;
 
 const respuestaSchema = z.union([
-  z.object({ ok: z.literal(true), csv: z.string(), avisos: z.array(z.string()), total: z.number() }),
+  z.object({
+    ok: z.literal(true),
+    cargas: z.array(
+      z.object({ tipo: z.enum(["usuarios", "productos", "clientes"]), csv: z.string(), total: z.number() }),
+    ),
+    avisos: z.array(z.string()),
+  }),
   z.object({ ok: z.literal(false), error: z.string() }),
 ]);
 
@@ -29,11 +35,12 @@ export function lectorImportacionHttp(
   token = process.env.IMPORTACION_IA_TOKEN,
 ): LectorArchivosIA {
   return {
-    async leer(tipo, archivo): Promise<ResultadoLecturaIA> {
+    async leer(archivo): Promise<ResultadoLecturaIA> {
       if (!url || !token) return { ok: false, error: MENSAJE_NO_CONFIGURADA };
 
       const datos = new FormData();
-      datos.set("tipo", tipo);
+      // "auto": el servicio decide si el archivo es catálogo, clientes o equipo.
+      datos.set("tipo", "auto");
       datos.set("archivo", archivo, archivo.name);
 
       let respuesta: Response;

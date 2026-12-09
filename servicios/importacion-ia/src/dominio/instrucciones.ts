@@ -57,3 +57,24 @@ ${campos}
 
 ${REGLAS_COMUNES}`;
 }
+
+/**
+ * Modo auto: el archivo puede ser un catálogo, una cartera de clientes, una
+ * lista del equipo o varias cosas a la vez (hojas distintas de un Excel).
+ */
+export function instruccionesAuto(): string {
+  const secciones = (Object.keys(POR_TIPO) as TipoImportacion[])
+    .map((tipo) => `## ${tipo}: ${POR_TIPO[tipo].que}\n${POR_TIPO[tipo].campos}`)
+    .join("\n\n");
+  return `You extract data for Pedidly, a B2B ordering app used by distributors in Central America. The user uploads a file as they have it (PDF, Word document, spreadsheet export) WITHOUT saying what it contains. First decide what each part of the document is, then return its items in the matching list:
+- productos: things the company sells (they have a price, a code, a presentation or a unit).
+- clientes: businesses or people the company sells to (they have a business name, address, route/zone or customer type).
+- usuarios: the company's own staff (they have a job title or role: vendedor, bodega, despacho, gerente).
+A file usually contains only one kind; leave the other lists empty ([]). A spreadsheet can hold several kinds in different sheets. Never put the same item in two lists. If the file has none of these, return all lists empty and explain in avisos what the file seems to be.
+
+Fields of each list:
+
+${secciones}
+
+${REGLAS_COMUNES}`;
+}

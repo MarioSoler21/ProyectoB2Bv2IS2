@@ -5,7 +5,17 @@
  * se prueba directo con datos de ejemplo.
  */
 
-import { CARGAS, type Fila, type LecturaModelo, type ResultadoLectura, type TipoImportacion } from "./contrato.ts";
+import {
+  CARGAS,
+  TIPOS_IMPORTACION,
+  type CargaLeida,
+  type Fila,
+  type LecturaModelo,
+  type LecturaModeloAuto,
+  type ResultadoLectura,
+  type ResultadoLecturaAuto,
+  type TipoImportacion,
+} from "./contrato.ts";
 
 /** Una línea de CSV con comillas solo donde hace falta (mismo formato que la app). */
 export function escribirFilaCsv(valores: readonly (string | null | undefined)[]): string {
@@ -48,26 +58,14 @@ export function respuestaRota(filas: readonly Fila[]): boolean {
   return filas.some((f) => Object.values(f).some((v) => /[\u0000-\u001f]/.test(v)));
 }
 
-/**
- * De lo que leyó el modelo al resultado final: aplica las reglas por tipo,
- * controla el máximo de filas y arma el CSV con las columnas del contrato.
- */
-export function armarResultado(tipo: TipoImportacion, lectura: LecturaModelo): ResultadoLectura {
-  const { columnas, maxFilas, plural } = CARGAS[tipo];
-
-  if (lectura.filas.length === 0) return { ok: false, error: `No encontramos ${plural} en el archivo.` };
-  if (lectura.filas.length > maxFilas) {
-    return {
-      ok: false,
-      error: `Encontramos ${lectura.filas.length} ${plural}; el máximo por carga es ${maxFilas}. Divide el archivo.`,
-    };
-  }
-
-  const avisos = [...lectura.avisos];
+/** Aplica las reglas por tipo a cada fila y arma el CSV con las columnas del contrato. */
+function armarCsv(tipo: TipoImportacion, filas: readonly Fila[]): { csv: string; avisos: string[] } {
+  const { columnas } = CARGAS[tipo];
+  const avisos: string[] = [];
   let skusGenerados = 0;
   const lineas = [escribirFilaCsv(columnas)];
 
-  for (const original of lectura.filas) {
+  for (const original of filas) {
     const fila: Fila = { ...original };
     if (tipo === "productos" && (fila.sku ?? "").trim() === "" && (fila.nombre ?? "").trim() !== "") {
       fila.sku = skuDesdeNombre(fila.nombre);
@@ -85,5 +83,47 @@ export function armarResultado(tipo: TipoImportacion, lectura: LecturaModelo): R
     avisos.push(`${skusGenerados} producto${s} no tenía${n} código; les pusimos uno a partir del nombre.`);
   }
 
-  return { ok: true, csv: lineas.join("\r\n"), avisos, total: lectura.filas.length };
+  return { csv: lineas.join("\r\n"), avisos };
+}
+
+function demasiadas(tipo: TipoImportacion, n: number): string | null {
+  const { maxFilas, plural } = CARGAS[tipo];
+  return n > maxFilas ? `Encontramos ${n} ${plural}; el máximo por carga es ${maxFilas}. Divide el archivo.` : null;
+}
+
+/**
+ * De lo que leyó el modelo al resultado final: aplica las reglas por tipo,
+ * controla el máximo de filas y arma el CSV con las columnas del contrato.
+ */
+export function armarResultado(tipo: TipoImportacion, lectura: LecturaModelo): ResultadoLectura {
+  if (lectura.filas.length === 0) return { ok: false, error: `No encontramos ${CARGAS[tipo].plural} en el archivo.` };
+  const exceso = demasiadas(tipo, lectura.filas.length);
+  if (exceso) return { ok: false, error: exceso };
+
+  const { csv, avisos } = armarCsv(tipo, lectura.filas);
+  return { ok: true, csv, avisos: [...lectura.avisos, ...avisos], total: lectura.filas.length };
+}
+
+/** Modo auto: un CSV por cada tipo que trajo filas. */
+export function armarResultadoAuto(lectura: LecturaModeloAuto): ResultadoLecturaAuto {
+  const avisos = [...lectura.avisos];
+  const cargas: CargaLeida[] = [];
+
+  for (const tipo of TIPOS_IMPORTACION) {
+    const filas = lectura[tipo];
+    if (filas.length === 0) continue;
+    const exceso = demasiadas(tipo, filas.length);
+    if (exceso) return { ok: false, error: exceso };
+    const armado = armarCsv(tipo, filas);
+    cargas.push({ tipo, csv: armado.csv, total: filas.length });
+    avisos.push(...armado.avisos);
+  }
+
+  if (cargas.length === 0) {
+    return {
+      ok: false,
+      error: avisos[0] ?? "No encontramos productos, clientes ni personas del equipo en el archivo.",
+    };
+  }
+  return { ok: true, cargas, avisos };
 }
