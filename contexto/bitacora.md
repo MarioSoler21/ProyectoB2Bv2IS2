@@ -6,6 +6,17 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-09
 
+### Búsqueda: abreviaturas dentro de una sola palabra
+- **Pedido:** "arena" traía "COSTILLA BRISKET INDIANA"; ajustar la búsqueda.
+- **Causa:** el respaldo de abreviatura aceptaba las letras repartidas entre
+  varias palabras del nombre (costillA bRiskEt iNdiAna).
+- **Hecho (rama `fix/busqueda-abreviaturas`):** la abreviatura tiene que estar
+  dentro de una sola palabra del nombre o código que empiece con la misma
+  letra ("cmto" → cemento, "arz" → arroz). Comparado contra los catálogos
+  reales (152 productos, 18 búsquedas comunes): solo se fueron falsos
+  positivos ("pala" → Pintura látex, "pan" → Carretilla, "res" → Cerámica).
+  Test nuevo; 70/70.
+
 ### Pedido sugerido según el día (automático + manual)
 - **Pedido:** que el pedido sugerido del portal dependa del día que se pide;
   automático desde el historial y también manual desde el admin.

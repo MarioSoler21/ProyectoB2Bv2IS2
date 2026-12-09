@@ -74,3 +74,17 @@ test("lo que coincide en el nombre va antes que lo que coincide solo por la cate
   assert.deepEqual(r.slice(0, 2).sort(), ["CEM-001", "CEM-002"]);
   assert.equal(r.length, 4);
 });
+
+test("una abreviatura tiene que estar dentro de una sola palabra, no repartida entre varias", () => {
+  const catalogo = [
+    producto(1, "ARENA-DE-RIO", "Arena de río", "Agregados"),
+    producto(2, "5526", "COSTILLA BRISKET INDIANA", "Carnes"),
+    producto(3, "CEM-001", "Cemento gris por quintal", "Cemento"),
+    producto(4, "PIN-001", "Pintura látex blanca", "Pinturas"),
+  ];
+  const skus = (consulta: string) => buscarProductos(catalogo, consulta).map((p) => p.sku);
+  assert.deepEqual(skus("arena"), ["ARENA-DE-RIO"]);
+  assert.deepEqual(skus("cmto"), ["CEM-001"]); // abreviatura dentro de "cemento"
+  assert.deepEqual(skus("pntra"), ["PIN-001"]);
+  assert.deepEqual(skus("ctlla"), ["5526"]); // "costilla"
+});
