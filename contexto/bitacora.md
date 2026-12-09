@@ -26,6 +26,19 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
   clave (24/7, 0 apps, 1 enlace, 3 roles). Registro/login siguen con el
   azul/morado de `.tema-entrada`.
 
+### Dominio propio: www.pedidly.app
+- **Pedido:** usar el dominio comprado y que el link de cada cliente salga ahí.
+- **Ojo:** el dominio comprado es `pedidly.app` (no `.com`, que no existe).
+- **Hecho:** Vercel: `pedidly.app` → 308 → `www.pedidly.app` (producción),
+  `proyecto-b2-bv2-is-2.vercel.app` → 307 → `www.pedidly.app`, variable
+  `NEXT_PUBLIC_SITE_URL=https://www.pedidly.app` (Production). Supabase: Site
+  URL `https://www.pedidly.app` (estaba en localhost:3000) y redirect URLs
+  `https://www.pedidly.app/auth/callback` y `https://pedidly.app/auth/callback`.
+  Código (`57edc06`): el link del portal del cliente usa
+  `NEXT_PUBLIC_SITE_URL`.
+- **Cómo quedó:** canonical, robots y sitemap en `www.pedidly.app`; la URL
+  vieja redirige. Falta probar login con Google en el dominio nuevo.
+
 ### Importación: todos los archivos juntos y vista previa visual
 - **Pedido:** que la persona suba todos sus Excel/PDF/Word a la vez, que el
   sistema y la IA decidan qué es cada cosa, ver cómo va a quedar la tabla en
