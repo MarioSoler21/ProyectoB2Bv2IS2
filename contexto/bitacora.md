@@ -4,6 +4,38 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-09
+
+### Carga lenta al abrir el dominio y debug de UX
+- **Pedido:** al poner el dominio la app se queda cargando mucho; depurar
+  código y experiencia de usuario probando en Chrome.
+- **Causas medidas:** (1) cada página del panel hacía ~5-7 viajes a Supabase
+  en fila: el proxy validaba el usuario con `getUser` (Supabase Auth),
+  `getSession` lo volvía a validar, luego usuarios → tenants → suscripción →
+  branding; (2) las funciones de Vercel corren en `iad1` (Washington) y la
+  base está en us-west-2 (Oregón): cada viaje cruza el país; (3) el proxy
+  llamaba a Supabase Auth hasta para visitantes anónimos y los prefetch de
+  la portada; (4) el login redirigía a `/login` para que este redirigiera
+  otra vez al panel (dos renders completos); (5) quien ya tenía sesión veía
+  la portada y tenía que pasar por Entrar → login; (6) solo despacho tenía
+  `loading.tsx`: al navegar la pantalla quedaba quieta o en negro, y no había
+  `error.tsx`. Además, en el Dashboard las fechas del gráfico de 30/90 días
+  se encimaban en una tira ilegible.
+- **Hecho (rama `fix/rendimiento-y-ux`):** proxy sin Supabase si no hay
+  cookie de sesión del proyecto, y `getClaims()` (verifica el JWT ES256 en
+  local) en vez de `getUser`; `/` con sesión → `/home`; proxy fuera de
+  sw.js/manifest/robots/sitemap/health. `getSession` con `getClaims`, una
+  sola consulta usuarios+tenants (embed) y precarga en paralelo de cuenta y
+  branding (`getEstadoCuenta` y `getTenant` con `cache`). Login de prueba en
+  paralelo. `loginAction` redirige directo a `destinoDeSesion`.
+  `app/(dashboard)/loading.tsx` y `error.tsx` (con Reintentar). Gráfico con
+  ~8 fechas visibles. `vercel.json` con `regions: ["pdx1"]`.
+- **Cómo quedó (medido en local contra la misma base):** /home 1,18 s →
+  0,55 s; /mis-clientes 1,64 → 0,88 s; /despacho 1,60 → 0,82 s; login
+  completo ≈4,5 s → 1,35 s. En producción además se ahorran 2 viajes a
+  Supabase Auth por página y la distancia Vercel↔Supabase. tsc, eslint, 35/35
+  tests y `next build` OK.
+
 ## 2026-12-08
 
 ### Botones de Google/Microsoft solo si están activados

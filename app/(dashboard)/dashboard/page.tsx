@@ -98,6 +98,8 @@ export default async function DashboardPage({
     else barra.porSalir += p.total;
   }
   const maxBarra = Math.max(1, ...barras.map((b) => b.salio + b.porSalir));
+  // Unas 8 fechas visibles en el eje como máximo, para que no se encimen.
+  const cadaCuantasEtiquetas = Math.max(1, Math.ceil(barras.length / 8));
   const etiquetaBarra = (b: (typeof barras)[number]) =>
     formatoDiaCorto.format(new Date(`${b.inicio}T00:00:00Z`));
 
@@ -229,8 +231,12 @@ export default async function DashboardPage({
               </CardHeader>
               <CardContent>
                 <div className="flex h-40 items-end gap-1">
-                  {barras.map((b) => {
+                  {barras.map((b, i) => {
                     const total = b.salio + b.porSalir;
+                    // Con muchas barras las fechas no caben: se ve una cada pocas,
+                    // contando desde hoy (la última siempre se ve); el resto queda
+                    // para el lector de pantalla.
+                    const fechaVisible = (barras.length - 1 - i) % cadaCuantasEtiquetas === 0;
                     return (
                       <div key={b.inicio} className="group flex min-w-0 flex-1 flex-col items-center gap-1">
                         <div
@@ -248,8 +254,8 @@ export default async function DashboardPage({
                             </div>
                           )}
                         </div>
-                        <span className="truncate text-[10px] text-muted-foreground">
-                          {etiquetaBarra(b)}
+                        <span className="whitespace-nowrap text-[10px] text-muted-foreground">
+                          <span className={fechaVisible ? undefined : "sr-only"}>{etiquetaBarra(b)}</span>
                           <span className="sr-only">
                             {" "}
                             — {formatoMoneda.format(total)}, de eso {formatoMoneda.format(b.salio)} ya salió

@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 
 import type { Session } from "@/lib/session";
 import { getEstadoCuenta } from "@/lib/cuenta";
+import { getTenant } from "@/lib/data/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -69,20 +70,25 @@ export async function getSesionFake(): Promise<Session | null> {
   // Cookies viejas ("1") eran del admin.
   const rol: RolFake = esRolFake(valor) ? valor : "admin";
 
-  const { data: usuario } = await createAdminClient()
-    .from("usuarios")
-    .select("id, nombre")
-    .eq("tenant_id", TENANT_FAKE.id)
-    .eq("rol", rol)
-    .eq("activo", true)
-    .order("id")
-    .limit(1)
-    .maybeSingle();
+  // La empresa es fija: su branding y su cuenta se piden junto con el usuario.
+  getTenant(TENANT_FAKE.id).catch(() => {});
+  const [{ data: usuario }, cuenta] = await Promise.all([
+    createAdminClient()
+      .from("usuarios")
+      .select("id, nombre")
+      .eq("tenant_id", TENANT_FAKE.id)
+      .eq("rol", rol)
+      .eq("activo", true)
+      .order("id")
+      .limit(1)
+      .maybeSingle(),
+    getEstadoCuenta(TENANT_FAKE.id),
+  ]);
   if (!usuario) return null;
 
   const email = Object.entries(CUENTAS_FAKE).find(([, r]) => r === rol)?.[0] ?? "";
   return {
-    cuenta: await getEstadoCuenta(TENANT_FAKE.id),
+    cuenta,
     id: TENANT_FAKE.id,
     slug: TENANT_FAKE.slug,
     nombreEmpresa: TENANT_FAKE.nombreEmpresa,

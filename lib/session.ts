@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSesionFake } from "@/lib/auth/fake-login";
 import { getEstadoCuenta, type EstadoCuenta } from "@/lib/cuenta";
+import { getTenant } from "@/lib/data/admin";
 
 /**
  * Sesion real de la app: usuario autenticado con Supabase Auth (correo +
@@ -33,52 +34,72 @@ export type Session = {
 
 const ACTIVE_TENANT_COOKIE = "active_tenant_id";
 
+type FilaMembresia = {
+  id: number;
+  nombre: string;
+  rol: string;
+  tenant_id: number;
+  tenants: { id: number; slug: string; nombre_empresa: string } | null;
+};
+
+/**
+ * Empieza a traer el estado de la cuenta y el branding de una empresa sin
+ * esperarlos. Como las dos funciones usan `cache`, quien las pida después en
+ * el mismo render recibe la misma consulta ya en vuelo. Si falla, el error
+ * aparece en ese await (acá solo se evita el "unhandled rejection").
+ */
+export function precargarEmpresa(tenantId: string) {
+  getEstadoCuenta(tenantId).catch(() => {});
+  getTenant(tenantId).catch(() => {});
+}
+
+/** tenant_id que el servidor guardó en app_metadata del JWT (si lo hay). */
+function tenantDelJwt(claims: { app_metadata?: Record<string, unknown> }): string | null {
+  const valor = claims.app_metadata?.tenant_id;
+  return valor == null ? null : String(valor);
+}
+
 export const getSession = cache(async (): Promise<Session | null> => {
   const sesionFake = await getSesionFake();
   if (sesionFake) return sesionFake;
 
+  // getClaims verifica el JWT con las llaves públicas del proyecto (sin ir a
+  // Supabase Auth); el proxy ya lo refrescó si había expirado.
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const admin = createAdminClient();
-
-  const { data: usuarios, error: usuariosError } = await admin
-    .from("usuarios")
-    .select("id, nombre, rol, tenant_id")
-    .eq("auth_user_id", user.id)
-    .eq("activo", true);
-  if (usuariosError) throw usuariosError;
-  if (!usuarios || usuarios.length === 0) return null;
-
-  const tenantIds = usuarios.map((u) => u.tenant_id);
-  const { data: tenants, error: tenantsError } = await admin
-    .from("tenants")
-    .select("id, slug, nombre_empresa")
-    .in("id", tenantIds)
-    .eq("activo", true);
-  if (tenantsError) throw tenantsError;
-
-  const membresias = usuarios
-    .map((u) => {
-      const tenant = tenants?.find((t) => t.id === u.tenant_id);
-      if (!tenant) return null;
-      return {
-        tenantId: String(tenant.id),
-        slug: tenant.slug,
-        nombreEmpresa: tenant.nombre_empresa,
-        usuarioId: u.id,
-        usuarioNombre: u.nombre,
-        rol: u.rol,
-      };
-    })
-    .filter((m): m is NonNullable<typeof m> => m !== null);
-  if (membresias.length === 0) return null;
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
 
   const cookieStore = await cookies();
   const activeTenantId = cookieStore.get(ACTIVE_TENANT_COOKIE)?.value;
+
+  // La empresa activa casi siempre es la de la cookie o la del JWT: sus datos
+  // se piden en paralelo con las membresías en vez de esperar a resolverlas.
+  const probable = activeTenantId ?? tenantDelJwt(claims);
+  if (probable) precargarEmpresa(probable);
+
+  // Usuario y empresa en una sola consulta (embed de PostgREST).
+  const { data: filas, error: usuariosError } = await createAdminClient()
+    .from("usuarios")
+    .select("id, nombre, rol, tenant_id, tenants!inner(id, slug, nombre_empresa)")
+    .eq("auth_user_id", claims.sub)
+    .eq("activo", true)
+    .eq("tenants.activo", true)
+    .order("id");
+  if (usuariosError) throw usuariosError;
+
+  const membresias = ((filas ?? []) as unknown as FilaMembresia[])
+    .filter((u) => u.tenants !== null)
+    .map((u) => ({
+      tenantId: String(u.tenants!.id),
+      slug: u.tenants!.slug,
+      nombreEmpresa: u.tenants!.nombre_empresa,
+      usuarioId: u.id,
+      usuarioNombre: u.nombre,
+      rol: u.rol,
+    }));
+  if (membresias.length === 0) return null;
+
   const activa =
     membresias.find((m) => m.tenantId === activeTenantId) ?? membresias[0];
 
@@ -90,7 +111,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
     usuarioId: activa.usuarioId,
     usuarioNombre: activa.usuarioNombre,
     rol: activa.rol,
-    email: user.email ?? "",
+    email: typeof claims.email === "string" ? claims.email : "",
     negocios: membresias.map((m) => ({
       tenantId: m.tenantId,
       nombreEmpresa: m.nombreEmpresa,

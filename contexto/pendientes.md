@@ -3,7 +3,7 @@
 Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 `bitacora.md`.
 
-_Última actualización: 2026-12-08_
+_Última actualización: 2026-12-09_
 
 ## Pedido de la distribuidora
 - [ ] **Ver los productos en lista al armar un pedido.** Hoy
@@ -25,6 +25,9 @@ _Última actualización: 2026-12-08_
   usuario existente con Google → su panel; cancelar → aviso en login.
 
 ## Urgente (bloquea lo ya hecho)
+- [ ] Tras el deploy de `fix/rendimiento-y-ux`: confirmar que `X-Vercel-Id`
+  de `/api/health` dice `pdx1` y entrar con un usuario real (login, cambiar de
+  sección, cerrar sesión; `/` con sesión abre el panel).
 - [ ] **Probar la lectura con IA desde la app** con un PDF, un Word y un Excel
   reales. El microservicio ya está configurado y probado en local con
   Gemini (clave y token en `.env`, solo en la máquina de Mario).
