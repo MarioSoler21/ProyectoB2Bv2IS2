@@ -46,7 +46,7 @@ export const CARGAS: Record<TipoImportacion, DefinicionCarga> = {
     plural: "personas del equipo",
   },
   productos: {
-    columnas: ["sku", "nombre", "categoria", "unidad_medida", "precio", "costo", "stock", "stock_minimo"],
+    columnas: ["sku", "nombre", "categoria", "unidad_medida", "precio", "costo", "stock", "stock_minimo", "imagen_url"],
     maxFilas: 5000,
     plural: "productos",
   },
@@ -73,14 +73,21 @@ export type LecturaModelo = { filas: Fila[]; avisos: string[] };
 /** Lo que devuelve el modelo en modo auto: filas separadas por tipo. */
 export type LecturaModeloAuto = { [T in TipoImportacion]: Fila[] } & { avisos: string[] };
 
+/**
+ * Fotos sacadas del archivo: id ("img-1") → WEBP en base64. En el CSV, la
+ * columna imagen_url de cada producto trae ese id; la app sube cada foto a su
+ * almacenamiento y cambia el id por la URL definitiva.
+ */
+export type ImagenesLeidas = Record<string, string>;
+
 /** Respuesta del servicio (misma forma que espera la app). */
 export type ResultadoLectura =
-  | { ok: true; csv: string; avisos: string[]; total: number }
+  | { ok: true; csv: string; avisos: string[]; total: number; imagenes: ImagenesLeidas }
   | { ok: false; error: string };
 
 /** Una parte de la lectura automática: qué tipo es, su CSV y cuántas filas trae. */
 export type CargaLeida = { tipo: TipoImportacion; csv: string; total: number };
 
 export type ResultadoLecturaAuto =
-  | { ok: true; cargas: CargaLeida[]; avisos: string[] }
+  | { ok: true; cargas: CargaLeida[]; avisos: string[]; imagenes: ImagenesLeidas }
   | { ok: false; error: string };

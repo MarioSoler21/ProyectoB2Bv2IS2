@@ -24,6 +24,8 @@ const respuestaSchema = z.union([
       z.object({ tipo: z.enum(["usuarios", "productos", "clientes"]), csv: z.string(), total: z.number() }),
     ),
     avisos: z.array(z.string()),
+    /** Fotos de productos: id → WEBP en base64. Un servicio viejo no las manda. */
+    imagenes: z.record(z.string(), z.string()).default({}),
   }),
   z.object({ ok: z.literal(false), error: z.string() }),
 ]);

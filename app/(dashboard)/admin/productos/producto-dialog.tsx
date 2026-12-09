@@ -14,6 +14,7 @@ import {
   SwitchField,
 } from "../_components/entity-dialog";
 import { crearProducto, actualizarProducto } from "./actions";
+import { CampoFoto } from "./campo-foto";
 
 type CatOpt = { id: number; nombre: string };
 
@@ -52,6 +53,11 @@ export function ProductoDialog({
       {(errors) => (
         <>
           {editar && <input type="hidden" name="id" value={producto.id} />}
+          <CampoFoto
+            actual={producto?.imagen_url ?? null}
+            nombre={producto?.nombre ?? ""}
+            error={errors?.imagen?.[0]}
+          />
           <div className="grid grid-cols-[1fr_2fr] gap-3">
             <Field label="SKU" name="sku" errors={errors}>
               <Input

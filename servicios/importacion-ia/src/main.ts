@@ -12,6 +12,7 @@ import { FallaLectura } from "./dominio/errores.ts";
 import { crearApi } from "./http/api.ts";
 import { conversorArchivos } from "./infra/conversor-archivos.ts";
 import { modeloGemini } from "./infra/modelo-gemini.ts";
+import { procesadorImagenes } from "./infra/procesador-imagenes.ts";
 
 const puerto = Number(process.env.PORT ?? 4010);
 const token = process.env.IMPORTACION_IA_TOKEN ?? "";
@@ -31,7 +32,9 @@ const modelo = apiKey
   ? modeloGemini({ apiKey, modelos: process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : undefined })
   : sinModelo;
 
-const manejar = crearApi({ conversor: conversorArchivos(), modelo }, { token, modeloConfigurado: Boolean(apiKey) });
+const manejar = crearApi(
+  { conversor: conversorArchivos(), modelo, imagenes: procesadorImagenes() },
+  { token, modeloConfigurado: Boolean(apiKey) });
 
 const servidor = createServer(async (req, res) => {
   try {

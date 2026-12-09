@@ -12,7 +12,7 @@ export const SIN_CATEGORIA = "Otros";
 
 /** Columnas de productos que necesita aProductoPedido. */
 export const COLUMNAS_PRODUCTO =
-  "id, sku, nombre, unidad_medida, precio, stock_actual, categorias_producto ( nombre )";
+  "id, sku, nombre, unidad_medida, precio, stock_actual, imagen_url, categorias_producto ( nombre )";
 
 export type FilaProducto = {
   id: number;
@@ -21,6 +21,7 @@ export type FilaProducto = {
   unidad_medida: string;
   precio: number | string;
   stock_actual: number | string;
+  imagen_url: string | null;
   categorias_producto: { nombre: string } | null;
 };
 
@@ -33,6 +34,7 @@ export function aProductoPedido(fila: FilaProducto): ProductoPortal {
     categoria: fila.categorias_producto?.nombre ?? SIN_CATEGORIA,
     precio: Number(fila.precio),
     stock: Number(fila.stock_actual),
+    imagenUrl: fila.imagen_url,
   };
 }
 

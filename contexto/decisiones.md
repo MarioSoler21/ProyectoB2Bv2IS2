@@ -5,6 +5,22 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Fotos de productos: la IA las señala, no las inventa — 2026-12-09
+Al importar, la IA solo dice cuál foto del archivo es de cada producto (marca
+`[IMG:n]` en Excel/Word, página + recuadro en PDF); el servicio la recorta y
+la achica a WEBP, y la app la sube al bucket público `productos`. No se
+generan fotos con IA.
+**Por qué:** el cliente tiene que ver el producto real que va a recibir; una
+foto inventada genera reclamos. Pedir solo la ubicación es más barato y más
+fiel que pedirle la imagen al modelo.
+
+### Catálogo a la vista en el portal, búsqueda tolerante a errores — 2026-12-09
+El portal del cliente muestra todo el catálogo en tarjetas con foto (por
+categoría, de 24 en 24) y el buscador filtra por palabras en cualquier orden,
+perdonando 1 error de tipeo (palabras de 4 a 6 letras) o 2 (7 o más).
+**Por qué:** lo pidió la distribuidora: sus clientes no saben el nombre exacto
+ni el código, y escriben desde el celular.
+
 ### Nunca commitear directo a `main` — 2026-11-26
 Todo cambio va en una rama (`feat/…`, `fix/…`, `chore/…`, `docs/…`) y entra a
 `main` por pull request. Así cada cambio se puede revisar y deshacer.

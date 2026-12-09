@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { problemaImagen, subirImagenProducto } from "@/lib/infra/imagenes-productos";
 import { requireAdmin, parseId, pgErrorState } from "@/lib/admin-action-utils";
 import {
   movimientoStockSchema,
@@ -11,8 +12,31 @@ import {
   type FormState,
 } from "@/lib/validation/admin";
 
+type CambioImagen = { imagen_url?: string | null } | { error: string };
+
+/**
+ * Lo que el formulario pide hacer con la foto: subir una nueva (campo
+ * "imagen"), quitarla ("quitar_imagen") o dejarla como está.
+ */
+async function cambioImagen(tenantId: string, formData: FormData): Promise<CambioImagen> {
+  const archivo = formData.get("imagen");
+  if (archivo instanceof File && archivo.size > 0) {
+    const problema = problemaImagen(archivo.type, archivo.size);
+    if (problema) return { error: problema };
+    try {
+      return { imagen_url: await subirImagenProducto(tenantId, archivo, archivo.type) };
+    } catch (e) {
+      console.error("[productos] subir foto", e);
+      return { error: "No pudimos subir la foto. Intenta de nuevo." };
+    }
+  }
+  if (formData.get("quitar_imagen") === "true") return { imagen_url: null };
+  return {};
+}
+
 function revalidate() {
   revalidatePath("/admin/productos");
+  revalidatePath("/pedidos/[token]/cliente", "page");
   revalidatePath("/mis-clientes");
   revalidatePath("/despacho");
 }
@@ -25,10 +49,13 @@ export async function crearProducto(
   const parsed = parseForm(productoSchema, formData);
   if (!parsed.ok) return parsed.state;
 
+  const imagen = await cambioImagen(tenant.id, formData);
+  if ("error" in imagen) return { ok: false, fieldErrors: { imagen: [imagen.error] } };
+
   const supabase = createAdminClient();
   const { error } = await supabase
     .from("productos")
-    .insert({ ...parsed.data, tenant_id: tenant.id });
+    .insert({ ...parsed.data, ...imagen, tenant_id: tenant.id });
   if (error) return pgErrorState(error);
 
   revalidate();
@@ -44,11 +71,13 @@ export async function actualizarProducto(
   if (!id) return { ok: false, error: "ID inválido." };
   const parsed = parseForm(productoSchema, formData);
   if (!parsed.ok) return parsed.state;
+  const imagen = await cambioImagen(tenant.id, formData);
+  if ("error" in imagen) return { ok: false, fieldErrors: { imagen: [imagen.error] } };
 
   const supabase = createAdminClient();
   const { error } = await supabase
     .from("productos")
-    .update(parsed.data)
+    .update({ ...parsed.data, ...imagen })
     .eq("id", id)
     .eq("tenant_id", tenant.id);
   if (error) return pgErrorState(error);

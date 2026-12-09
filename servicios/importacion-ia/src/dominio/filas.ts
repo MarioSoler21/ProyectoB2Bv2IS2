@@ -101,7 +101,7 @@ export function armarResultado(tipo: TipoImportacion, lectura: LecturaModelo): R
   if (exceso) return { ok: false, error: exceso };
 
   const { csv, avisos } = armarCsv(tipo, lectura.filas);
-  return { ok: true, csv, avisos: [...lectura.avisos, ...avisos], total: lectura.filas.length };
+  return { ok: true, csv, avisos: [...lectura.avisos, ...avisos], total: lectura.filas.length, imagenes: {} };
 }
 
 /** Modo auto: un CSV por cada tipo que trajo filas. */
@@ -125,5 +125,5 @@ export function armarResultadoAuto(lectura: LecturaModeloAuto): ResultadoLectura
       error: avisos[0] ?? "No encontramos productos, clientes ni personas del equipo en el archivo.",
     };
   }
-  return { ok: true, cargas, avisos };
+  return { ok: true, cargas, avisos, imagenes: {} };
 }

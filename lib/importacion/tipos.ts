@@ -40,6 +40,12 @@ export const filaProductoSchema = z.object({
   costo: monto.nullable(),
   stock_minimo: monto.nullable(),
   stock: monto.nullable(),
+  /** Enlace https a la foto. null = sin foto en el archivo: se conserva la que ya tenía. */
+  imagen_url: z
+    .url({ protocol: /^https$/, message: "La foto tiene que ser un enlace https" })
+    .max(2000)
+    .nullable()
+    .default(null),
 });
 export type FilaProducto = z.infer<typeof filaProductoSchema>;
 
@@ -187,6 +193,7 @@ function convertirProducto(v: Valores): Conversion<FilaProducto> {
       costo,
       stock_minimo: stockMinimo,
       stock,
+      imagen_url: vacioANull(v.imagen_url),
     },
     errores,
   );
@@ -282,6 +289,7 @@ export const DEFINICIONES: { [T in TipoImportacion]: Definicion<FilaDe<T>> } = {
       { clave: "costo", etiqueta: "Costo", requerida: false, alias: ["precio_costo", "costo_unitario"], ejemplo: "18.00" },
       { clave: "stock", etiqueta: "Stock inicial", requerida: false, alias: ["stock_inicial", "existencia", "existencias", "inventario", "cantidad"], ejemplo: "120", ayuda: "Queda como ajuste por conteo" },
       { clave: "stock_minimo", etiqueta: "Stock mínimo", requerida: false, alias: ["minimo", "stock_min"], ejemplo: "20" },
+      { clave: "imagen_url", etiqueta: "Foto", requerida: false, alias: ["imagen", "foto", "url_imagen", "url_foto", "image"], ejemplo: "", ayuda: "Enlace https a la foto (opcional)" },
     ],
     convertir: convertirProducto,
     clave: (f) => f.sku.toLowerCase(),

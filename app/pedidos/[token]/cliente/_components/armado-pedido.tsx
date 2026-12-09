@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { ShoppingCart } from "lucide-react";
+import { ChevronDown, ShoppingCart } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -20,7 +20,7 @@ import type { FechaISO, LineaPedido, PedidoNuevo, ProductoPortal } from "@/lib/p
 
 import { useBorrador } from "../_hooks/use-borrador";
 import { AvisoSugerencia } from "./aviso-sugerencia";
-import { BuscadorProductos } from "@/components/pedido/buscador-productos";
+import { CatalogoProductos } from "@/components/pedido/catalogo-productos";
 import { LineasPedido } from "@/components/pedido/lineas-pedido";
 
 type Props = {
@@ -33,7 +33,7 @@ type Props = {
   onAgregarAlCarrito: (pedido: PedidoNuevo) => void;
 };
 
-/** Armado del pedido de un día: buscador + líneas + notas + "Añadir al carrito". */
+/** Armado del pedido de un día: catálogo + líneas + notas + "Añadir al carrito". */
 export function ArmadoPedido({
   token,
   fecha,
@@ -65,13 +65,26 @@ export function ArmadoPedido({
         <AvisoSugerencia onCerrar={() => actualizar((b) => ({ ...b, avisoCerrado: true }))} />
       )}
 
-      <BuscadorProductos
+      <CatalogoProductos
         productos={productos}
         lineas={lineas}
         onAgregar={(id) => cambiarLineas((ls) => agregarUno(ls, id))}
+        onCambiarCantidad={(id, cantidad) => cambiarLineas((ls) => fijarCantidad(ls, id, cantidad))}
       />
 
-      <section aria-labelledby="titulo-tu-pedido" className="space-y-2">
+      {/* Mientras se recorre el catálogo, el pedido queda a un toque. */}
+      {lineas.length > 0 && (
+        <a
+          href="#titulo-tu-pedido"
+          className="sticky bottom-4 z-10 mx-auto flex w-fit items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-background shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ShoppingCart className="size-4" aria-hidden />
+          Tu pedido · {contar(lineas.length, "producto")} · {formatearMoneda(total)}
+          <ChevronDown className="size-4" aria-hidden />
+        </a>
+      )}
+
+      <section aria-labelledby="titulo-tu-pedido" className="scroll-mt-4 space-y-2">
         <div className="flex items-baseline justify-between">
           <h2
             id="titulo-tu-pedido"
@@ -88,7 +101,7 @@ export function ArmadoPedido({
           <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-8 text-center">
             <ShoppingCart className="size-6 text-muted-foreground" aria-hidden />
             <p className="text-sm text-muted-foreground">
-              Todavía no agregaste productos. Búscalos arriba por nombre o código.
+              Todavía no agregaste productos. Elígelos del catálogo de arriba.
             </p>
           </div>
         ) : (

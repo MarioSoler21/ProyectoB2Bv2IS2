@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Plus, Search, X } from "lucide-react";
 
+import { FotoProducto } from "@/components/producto/foto-producto";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { buscarProductos, RESULTADOS_INICIALES } from "@/lib/portal/busqueda";
@@ -140,6 +141,7 @@ function ResultadoProducto({
           yaAgregado && "bg-success/5",
         )}
       >
+        <FotoProducto url={producto.imagenUrl} nombre={producto.nombre} className="size-10" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{producto.nombre}</p>
           <p className="text-xs text-muted-foreground">
