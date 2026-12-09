@@ -6,6 +6,7 @@ import type {
   PedidoNuevo,
   ProductoPortal,
 } from "@/lib/portal/types";
+import type { PedidoHistorial } from "@/lib/portal/sugerencias";
 
 /**
  * Acceso a datos del portal de cliente. El servicio (./index.ts) solo
@@ -31,8 +32,8 @@ export interface PortalRepositorio {
   /** Plantilla de pedido recurrente por día de la semana (0 = domingo). */
   plantillasPorDiaSemana(cliente: ClientePortal): Promise<Map<number, LineaPedido[]>>;
 
-  /** Líneas del último pedido no anulado del cliente ([] si nunca pidió). */
-  lineasUltimoPedido(cliente: ClientePortal): Promise<LineaPedido[]>;
+  /** Últimos pedidos no anulados del cliente, del más nuevo al más viejo. */
+  historial(cliente: ClientePortal): Promise<PedidoHistorial[]>;
 
   /**
    * Crea los pedidos con precios del catálogo. Devuelve los números de

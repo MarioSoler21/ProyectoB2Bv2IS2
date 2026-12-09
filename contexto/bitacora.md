@@ -6,6 +6,23 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-09
 
+### Pedido sugerido según el día (automático + manual)
+- **Pedido:** que el pedido sugerido del portal dependa del día que se pide;
+  automático desde el historial y también manual desde el admin.
+- **Antes:** el portal leía `plantillas_pedido` por día, pero nada la llenaba
+  (0 filas), así que siempre sugería el último pedido.
+- **Hecho (rama `feat/pedido-sugerido-por-dia`):**
+  - `lib/portal/sugerencias.ts` (puro): prioridad plantilla manual → habitual
+    del día (últimos 4 pedidos con entrega ese día de la semana; productos en
+    al menos la mitad; cantidad = mediana) → último pedido.
+  - `lib/data/sugerencias.ts`: historial (60 pedidos), plantillas y guardar
+    un día (reemplaza; si el insert falla restaura lo anterior).
+  - Admin → Clientes → ícono de calendario → `/admin/clientes/[id]/sugerido`:
+    pestañas Lun–Dom, muestra la sugerencia automática y permite
+    "Personalizar este día", editar y "Volver a automático".
+  - Tests `tests/sugerencias.test.ts` (69/69 en total).
+- **Quedó:** sin migración nueva (la tabla ya existía).
+
 ### Fotos y catálogo: subido a main y probado en producción
 - **Pedido:** subir a main y probar lo que está en producción.
 - **Hecho:** PR #19 mergeado (checks en verde), redeploy manual del
