@@ -84,9 +84,11 @@ function ContenidoLateral({
           <p className="text-xs font-medium text-foreground">
             {branding.nombreEmpresa || tenant.nombreEmpresa}
           </p>
-          <p className="text-xs text-muted-foreground">
-            {tenant.email} · {ROL_LABEL[tenant.rol] ?? tenant.rol}
+          {/* Correos largos se recortan: si no, la barra lateral se ensancha y aparece scroll horizontal. */}
+          <p className="truncate text-xs text-muted-foreground" title={tenant.email}>
+            {tenant.email}
           </p>
+          <p className="text-xs text-muted-foreground">{ROL_LABEL[tenant.rol] ?? tenant.rol}</p>
         </div>
         {tenant.negocios.length > 1 && (
           <div className="space-y-1">
