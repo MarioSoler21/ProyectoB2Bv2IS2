@@ -11,6 +11,20 @@ _Última actualización: 2026-12-08_
   o código. Agregar la opción "Buscar / Ver lista" con todo el catálogo
   (idealmente por categoría) y botón de agregar, sin quitar el buscador.
 
+## Para presentar (login con Google / Microsoft)
+- [ ] Activar Google en Supabase → Sign In / Providers con el Client ID
+  `869997241073-jgh5nhvd0qdsntlrchaj2t3tbqiqe0q3.apps.googleusercontent.com`
+  y el secreto que guardó Mario (cliente "Pedidly web", proyecto "Pedidly" de
+  Google Cloud, en modo prueba: agregar como usuarios de prueba los correos
+  de la demo).
+- [ ] Microsoft: registrar la app en Entra (cuentas personales y de trabajo),
+  callback `https://kgnhbsojlszuwmgxpwmd.supabase.co/auth/v1/callback`, y
+  activar Azure en Supabase. Mientras tanto se puede ocultar el botón con
+  `NEXT_PUBLIC_OAUTH_PROVEEDORES=google`.
+- [ ] En Vercel: `PAGO_SIMULADO_ENABLED=true`.
+- [ ] Probar en el navegador: Google nuevo → registro → pago → bienvenida;
+  usuario existente con Google → su panel; cancelar → aviso en login.
+
 ## Urgente (bloquea lo ya hecho)
 - [ ] **Probar la lectura con IA desde la app** con un PDF, un Word y un Excel
   reales. El microservicio ya está configurado y probado en local con
@@ -22,7 +36,6 @@ _Última actualización: 2026-12-08_
   tiene límite por minuto/día; antes de clientes reales, plan pago o avisarlo.
   Pendiente de la IA: `.xls` viejo y `.doc` no se leen; catálogos de más de
   ~1.500 productos pueden pasar el tope de salida.
-- [ ] Abrir el PR de `feat/clean-code-microservicio`.
 - [ ] **Aplicar `20261130100001_alta_suscripcion_importacion.sql`** (después
   de las dos de abajo: usa `registrar_movimiento_stock`). Sin ella no
   funcionan /registro, el pago ni la importación (la app no bloquea a nadie

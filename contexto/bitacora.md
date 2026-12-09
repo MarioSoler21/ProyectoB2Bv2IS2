@@ -4,6 +4,39 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-08
+
+### Configuración de Google OAuth (con Chrome)
+- **Pedido:** configurar Google y Microsoft en Supabase con la extensión de Chrome.
+- **Hecho:** Supabase (proyecto `kgnhbsojlszuwmgxpwmd`, el que usa la app;
+  el ref del comentario de `.env.local` era de un proyecto viejo): Redirect
+  URLs `http://localhost:3000/auth/callback` y la de Vercel. Google Cloud:
+  proyecto nuevo "Pedidly" (aparte de gastos-mdss), consentimiento externo en
+  modo prueba, cliente web "Pedidly web" con orígenes localhost/Vercel y
+  callback de Supabase, Mario como usuario de prueba. El secreto lo guardó
+  Mario (no se escribió en ningún lado).
+- **Cómo quedó:** falta activar Google en Supabase (la página de providers no
+  cargaba en Chrome) y todo Microsoft (Entra pide iniciar sesión).
+
+### Login con Google y Microsoft + rama lista para presentar
+- **Pedido:** dejar el proyecto listo para presentar, con login real con
+  Google o Microsoft (Supabase Auth); el pago puede seguir de mentira.
+- **Hecho (rama `feat/login-google-microsoft`, desde `origin/main` + merge de
+  `feat/clean-code-microservicio`):** botones "Continuar con Google /
+  Microsoft" en /login y /registro (`components/auth/botones-oauth.tsx`),
+  rutas `app/auth/oauth` (arranca OAuth con PKCE) y `app/auth/callback`
+  (canjea el código y manda al panel, a pagar o a /registro). Quien entra
+  nuevo completa solo el nombre de la empresa
+  (`app/registro/completar-form.tsx`, acción `completarRegistro`). Guía en
+  `docs/login-google-microsoft.md`; variables nuevas en `.env.example`.
+  Revisión de accesibilidad aplicada.
+- **Merge:** conflictos en package.json (scripts de ambos), ia.ts (queda la
+  versión del microservicio; el arreglo de regex de SonarCloud se pasó a
+  `servicios/importacion-ia/src/dominio/filas.ts`) y notas de contexto.
+- **Cómo quedó:** tsc y eslint limpios, 44/44 tests. Migraciones ya aplicadas
+  en Supabase. No se probó en el navegador (el servidor de desarrollo se
+  cortó por falta de memoria). Mergeado a `main` por PR a pedido de Mario.
+
 ## 2026-12-03
 
 ### App y microservicio prendidos en local
