@@ -1,24 +1,8 @@
 import { notFound } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { exigirPermiso } from "@/lib/auth/acceso";
 import { getClienteDeCartera, getProductos } from "@/lib/data/catalogo";
-import { crearPedido } from "../../actions";
-
-const formatoMoneda = new Intl.NumberFormat("es-HN", {
-  style: "currency",
-  currency: "HNL",
-});
+import { FormularioPedido } from "./formulario-pedido";
 
 export default async function NuevoPedidoPage({
   params,
@@ -48,57 +32,10 @@ export default async function NuevoPedidoPage({
         </p>
       </div>
 
-      <form action={crearPedido} className="max-w-2xl">
-        <input type="hidden" name="clienteId" value={cliente.id} />
-
-        <Card className="py-0">
-          <CardContent className="px-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Producto</TableHead>
-                  <TableHead>Precio</TableHead>
-                  <TableHead>Stock</TableHead>
-                  <TableHead className="text-right">Cantidad</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {productos.map((producto) => (
-                  <TableRow key={producto.id}>
-                    <TableCell>
-                      <p className="font-medium text-foreground">
-                        {producto.nombre}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {producto.sku}
-                      </p>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground tabular-nums">
-                      {formatoMoneda.format(producto.precio)}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground tabular-nums">
-                      {producto.stock_actual}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Input
-                        type="number"
-                        name={`cantidad_${producto.id}`}
-                        min={0}
-                        max={producto.stock_actual}
-                        defaultValue={0}
-                        className="ml-auto w-20 text-right"
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-          <CardFooter className="justify-end">
-            <Button type="submit">Crear pedido</Button>
-          </CardFooter>
-        </Card>
-      </form>
+      <FormularioPedido
+        clienteId={cliente.id}
+        productos={productos.map((p) => ({ ...p, precio: Number(p.precio), stock_actual: Number(p.stock_actual) }))}
+      />
     </main>
   );
 }
