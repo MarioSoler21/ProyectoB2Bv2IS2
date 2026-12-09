@@ -6,6 +6,16 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-09
 
+### Resumen general en `contexto/resumen.md`
+- **Pedido:** una lista en `contexto/` de todo lo hecho, subida al repo, para
+  retomar en otra sesión con Claude.
+- **Hecho (rama `docs/contexto-resumen-general`):** `contexto/resumen.md`
+  con qué es, dónde vive (Vercel, www.pedidly.app, Supabase, Render), todo
+  lo hecho por área, lo más importante que falta y cómo trabajar. Enlazado
+  desde `contexto/README.md` y `CLAUDE.md` (leerlo al empezar). En
+  `pendientes.md` se sacó lo ya hecho (commit de importación múltiple y
+  portada, despliegue del microservicio) y se sumó lo del dominio.
+
 ### Búsqueda: abreviaturas dentro de una sola palabra
 - **Pedido:** "arena" traía "COSTILLA BRISKET INDIANA"; ajustar la búsqueda.
 - **Causa:** el respaldo de abreviatura aceptaba las letras repartidas entre
