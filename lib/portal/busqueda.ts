@@ -94,7 +94,7 @@ function puntajePalabra(escrita: string, palabras: readonly string[]): number {
  * Puntaje de un producto para una búsqueda, o -1 si no coincide. Cada palabra
  * escrita tiene que aparecer (en cualquier orden) en el nombre, el código o la
  * categoría, aunque sea con errores de tipeo. Si no, vale como abreviatura
- * ("arz" → "arroz"), como hasta ahora.
+ * de una palabra del nombre o el código ("arz" → "arroz").
  */
 export function puntajeProducto(producto: ProductoPortal, consulta: string): number {
   const escritas = palabrasDe(consulta);
@@ -123,9 +123,17 @@ export function puntajeProducto(producto: ProductoPortal, consulta: string): num
     const exacta = puntajeCoincidencia(`${producto.nombre} ${producto.sku}`, consulta);
     return 1000 + promedio + (exacta >= 850 ? exacta / 10 : 0);
   }
-  // Abreviatura: una sola palabra con sus letras en orden y pocos saltos.
+  // Abreviatura: una sola palabra escrita cuyas letras están en orden dentro
+  // de UNA palabra del producto que empieza igual ("cmto" → "cemento"). Si se
+  // permitiera repartirlas entre varias palabras, "arena" calzaría con
+  // "costillA bRiskEt iNdiAna".
   if (escritas.length > 1) return -1;
-  const abreviatura = puntajeCoincidencia(`${producto.nombre} ${producto.sku}`, consulta);
+  const [escrita] = escritas;
+  let abreviatura = -1;
+  for (const palabra of propias) {
+    if (palabra[0] !== escrita[0]) continue;
+    abreviatura = Math.max(abreviatura, puntajeCoincidencia(palabra, escrita));
+  }
   return abreviatura >= MINIMO_ABREVIATURA ? abreviatura : -1;
 }
 
