@@ -36,11 +36,31 @@ export const filaProductoSchema = z.object({
   categoria: textoOpcional(100),
   unidad_medida: z.enum(UNIDADES),
   precio: monto,
-  costo: monto,
-  stock_minimo: monto,
+  /** null = celda vacía: al guardar se conserva el valor que ya tenía el producto. */
+  costo: monto.nullable(),
+  stock_minimo: monto.nullable(),
   stock: monto.nullable(),
 });
 export type FilaProducto = z.infer<typeof filaProductoSchema>;
+
+/**
+ * Completa costo y stock mínimo vacíos con los del producto que ya existe con
+ * ese SKU (o 0 si es nuevo). Así reimportar una lista sin costos —por
+ * ejemplo un PDF de precios— no borra los costos cargados antes.
+ */
+export function completarConExistentes(
+  filas: FilaProducto[],
+  existentes: Map<string, { costo: number; stock_minimo: number }>,
+): FilaProducto[] {
+  return filas.map((f) => {
+    const actual = existentes.get(f.sku);
+    return {
+      ...f,
+      costo: f.costo ?? actual?.costo ?? 0,
+      stock_minimo: f.stock_minimo ?? actual?.stock_minimo ?? 0,
+    };
+  });
+}
 
 export const filaClienteSchema = z.object({
   nombre_negocio: texto(200),
@@ -164,8 +184,8 @@ function convertirProducto(v: Valores): Conversion<FilaProducto> {
       categoria: vacioANull(v.categoria),
       unidad_medida: unidad,
       precio: precio ?? 0,
-      costo: costo ?? 0,
-      stock_minimo: stockMinimo ?? 0,
+      costo,
+      stock_minimo: stockMinimo,
       stock,
     },
     errores,

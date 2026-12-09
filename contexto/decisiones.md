@@ -109,6 +109,20 @@ inventa precios ni códigos: sin precio es error visible; sin código, el SKU
 sale del nombre (estable, así reimportar actualiza).
 Proveedor: Google Gemini (plan gratis, elegido por el usuario 2026-12-01).
 
+### "4.500" es cuatro mil quinientos — 2026-12-09
+Al importar, un número con punto y grupos de exactamente 3 dígitos
+("4.500", "1.250.000") se toma como separador de miles. "0.500", "4.5" o
+"191.10" siguen siendo decimales. **Por qué:** Gemini y algunos Excel
+exportan así, y un precio en lempiras no lleva 3 decimales. (Reemplaza el
+"caso ambiguo" que leía 4,5.)
+
+### Celdas vacías de productos no borran lo que había — 2026-12-09
+Costo y stock mínimo vacíos en una importación conservan el valor actual del
+producto (0 si es nuevo). Lo resuelve la app (`completarConExistentes`) antes
+de llamar a `importar_productos`. **Por qué:** reimportar una lista de
+precios sin costos dejaba todos los costos en 0. Igual que la regla de
+clientes del 2026-11-30.
+
 ### Sesión validada con getClaims, no getUser — 2026-12-09
 El proxy y `getSession` verifican el JWT con `getClaims()` (llaves ES256 del
 proyecto, en local). Sin cookie `sb-<ref>-auth-token` el proxy no toca

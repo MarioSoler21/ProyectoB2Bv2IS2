@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { prepararImportacion, validarFilas } from "../lib/importacion/tipos";
+import { completarConExistentes, prepararImportacion, validarFilas } from "../lib/importacion/tipos";
 
 const ENCABEZADO_PRODUCTOS = "sku;nombre;precio";
 
@@ -39,8 +39,9 @@ test("reconoce alias de encabezados, con tildes y mayúsculas", () => {
       categoria: null,
       unidad_medida: "unidad",
       precio: 25.5,
-      costo: 0,
-      stock_minimo: 0,
+      // Vacíos quedan en null: al guardar se completan con lo que ya había.
+      costo: null,
+      stock_minimo: null,
       stock: 10,
     },
   ]);
@@ -169,4 +170,26 @@ test("validarFilas: lista vacía y repetidas", () => {
     ok: false,
     error: "Hay filas repetidas por SKU.",
   });
+});
+
+test("completarConExistentes: costo y stock mínimo vacíos no pisan lo que ya había", () => {
+  const base = { nombre: "Cemento", categoria: null, unidad_medida: "saco" as const, precio: 245, stock: null };
+  const filas = [
+    { ...base, sku: "CEM-001", costo: null, stock_minimo: null },
+    { ...base, sku: "CEM-002", costo: 300, stock_minimo: null },
+    { ...base, sku: "NUEVO-1", costo: null, stock_minimo: null },
+  ];
+  const existentes = new Map([
+    ["CEM-001", { costo: 191.1, stock_minimo: 85 }],
+    ["CEM-002", { costo: 319.8, stock_minimo: 6 }],
+  ]);
+  const r = completarConExistentes(filas, existentes);
+  assert.deepEqual(
+    r.map((f) => [f.sku, f.costo, f.stock_minimo]),
+    [
+      ["CEM-001", 191.1, 85],
+      ["CEM-002", 300, 6],
+      ["NUEVO-1", 0, 0],
+    ],
+  );
 });

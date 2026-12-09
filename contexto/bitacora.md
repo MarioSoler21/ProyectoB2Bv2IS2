@@ -6,6 +6,31 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-09
 
+### Merge del rendimiento y prueba completa con los catálogos de muestra
+- **Pedido:** mergear a `main`, probar la app e integrar la carga con IA con
+  los catálogos de muestra hasta que funcione todo; luego mergear.
+- **Merge:** PR #17 tenía conflicto con `main` (entró el microservicio de IA
+  y el login OAuth); solo en `contexto/`. Integrado, CI verde y mergeado
+  (`a2b20bb`). Producción confirmada en `pdx1` (0,27-0,38 s por ruta).
+- **IA:** el microservicio levantado en local (token nuevo, clave de
+  `.env.local`). Los 16 archivos de `catalogos-prueba/` leídos bien
+  (productos 6/6, clientes 5/5, equipo 5/5). En el navegador, empresa nueva
+  "Ferretería Arcoíris (prueba)": registro → pago simulado (Profesional) →
+  equipo (Word, 8) → catálogo (PDF, 29) → clientes (Excel, 10) → panel →
+  pedido → despacho (stock 850 → 840). Reimportar Excel y PDF actualiza por
+  SKU sin duplicar.
+- **Bugs arreglados (rama `fix/importacion-ia-integracion`):** "4.500" se
+  leía como 4,5 (ahora 4500); costo y stock mínimo vacíos se guardaban en 0
+  y al reimportar un PDF sin costos se **borraban** los costos (ahora se
+  conservan; verificado en la base); el pedido del vendedor tenía
+  `max=stock` (no se podía pedir sin stock, contra la decisión del 01/12),
+  sin total, sin etiqueta accesible en las cantidades y con doble envío
+  posible (ahora barra fija con total, botón desactivado al enviar,
+  "Bajo pedido"); correo largo rompía la barra lateral; "Continuar a el
+  resumen".
+- **Cómo quedó:** 46/46 tests app, 17/17 microservicio, lint, tipos y build
+  OK. En producción la IA sigue sin servicio desplegado (ver pendientes).
+
 ### Carga lenta al abrir el dominio y debug de UX
 - **Pedido:** al poner el dominio la app se queda cargando mucho; depurar
   código y experiencia de usuario probando en Chrome.

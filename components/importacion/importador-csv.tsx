@@ -412,7 +412,8 @@ export function ImportadorCsv({ tipo, onImportado, siguiente }: Props) {
         {resultado?.ok && siguiente && (
           <Button asChild size="lg" className="h-11 w-full sm:w-auto">
             <Link href={siguiente.href}>
-              Continuar a {siguiente.titulo}
+              {/* "a el resumen" → "al resumen". */}
+              {`Continuar a ${siguiente.titulo}`.replace(/ a el /, " al ")}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </Button>

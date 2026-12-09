@@ -45,8 +45,17 @@ describe("leerNumero", () => {
     assert.equal(leerNumero("usd 10"), 10);
   });
 
-  test("punto solo se toma como decimal: \"4.500\" es 4.5 (caso ambiguo)", () => {
-    assert.equal(leerNumero("4.500"), 4.5);
+  test("punto con grupos de 3 dígitos es de miles: \"4.500\" es 4500", () => {
+    // Gemini y algunos Excel exportan así; un precio en lempiras no lleva 3 decimales.
+    assert.equal(leerNumero("4.500"), 4500);
+    assert.equal(leerNumero("L 1.250.000"), 1250000);
+  });
+
+  test("punto con 1, 2 o más de 3 decimales, o empezando en 0, sigue siendo decimal", () => {
+    assert.equal(leerNumero("4.5"), 4.5);
+    assert.equal(leerNumero("191.10"), 191.1);
+    assert.equal(leerNumero("0.500"), 0.5);
+    assert.equal(leerNumero("1.2345"), 1.2345);
   });
 
   test("texto que no es número devuelve NaN", () => {

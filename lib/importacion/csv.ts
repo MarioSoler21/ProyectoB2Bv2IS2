@@ -108,6 +108,9 @@ export function leerNumero(texto: string): number | null {
     s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
   } else if (/^-?\d+,\d{1,2}$/.test(s)) {
     s = s.replace(",", ".");
+  } else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) {
+    // "4.500" o "1.250.000": punto de miles (un precio no lleva 3 decimales).
+    s = s.replace(/\./g, "");
   } else {
     s = s.replace(/,/g, "");
   }
