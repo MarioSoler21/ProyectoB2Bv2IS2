@@ -60,6 +60,9 @@ export function distanciaEdicion(a: string, b: string): number {
   return d[a.length][b.length];
 }
 
+/** Cuánto vale una palabra que solo aparece en la categoría, frente al nombre o el código. */
+const PESO_CATEGORIA = 0.5;
+
 /** Errores de tipeo que se perdonan según el largo de lo escrito. */
 const toleranciaPara = (largo: number) => (largo >= 7 ? 2 : largo >= 4 ? 1 : 0);
 
@@ -97,10 +100,16 @@ export function puntajeProducto(producto: ProductoPortal, consulta: string): num
   const escritas = palabrasDe(consulta);
   if (escritas.length === 0) return 0;
 
-  const palabras = palabrasDe(`${producto.nombre} ${producto.sku} ${producto.categoria}`);
+  const propias = palabrasDe(`${producto.nombre} ${producto.sku}`);
+  const deCategoria = palabrasDe(producto.categoria);
   let total = 0;
   for (const escrita of escritas) {
-    const puntaje = puntajePalabra(escrita, palabras);
+    // Coincidir por la categoría vale menos que por el nombre: "cemnto" pone
+    // primero los cementos y después el resto de "Cemento y agregados".
+    const puntaje = Math.max(
+      puntajePalabra(escrita, propias),
+      puntajePalabra(escrita, deCategoria) * PESO_CATEGORIA,
+    );
     if (puntaje < 0) {
       total = -1;
       break;
