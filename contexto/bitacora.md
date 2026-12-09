@@ -6,6 +6,12 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-08
 
+### Botones de Google/Microsoft solo si están activados
+- **Hecho:** `proveedoresActivos()` (`lib/auth/oauth.ts`) ahora consulta
+  `/auth/v1/settings` de Supabase (caché 1 min) y solo muestra los botones de
+  los proveedores activados; si no, Supabase devolvía un JSON de error.
+- **Cómo quedó:** commit `9d56a90` empujado a `main`.
+
 ### Quitar el bloqueo del pago para poder entrar
 - **Pedido:** al pagar salía "El pago en línea todavía no está disponible";
   Mario quiere entrar.
