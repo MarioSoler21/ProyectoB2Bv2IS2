@@ -6,6 +6,7 @@ import { z } from "zod";
 import { cerrarSesionFake } from "@/lib/auth/fake-login";
 import { PLAN_INICIAL } from "@/lib/planes";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -91,34 +92,12 @@ export async function registrarEmpresa(
   }
   const authUserId = creado.user.id;
 
-  // El slug es único: si ya existe, se prueba con un sufijo.
-  const base = slugificar(empresa);
-  let tenantId: number | null = null;
-  for (let intento = 0; intento < 5 && tenantId === null; intento++) {
-    const slug = intento === 0 ? base : `${base}-${sufijo()}`;
-    const { data, error } = await admin.rpc("crear_empresa_con_admin", {
-      p_nombre_empresa: empresa,
-      p_slug: slug,
-      p_plan: PLAN_INICIAL,
-      p_admin_nombre: nombre,
-      p_admin_email: email,
-      p_auth_user_id: authUserId,
-    });
-    if (!error) tenantId = Number(data);
-    else if (error.code !== "23505") {
-      console.error("[registro]", error);
-      break;
-    }
-  }
-
+  const tenantId = await crearEmpresa({ authUserId, empresa, nombre, email });
   if (tenantId === null) {
     // No dejar una cuenta de acceso sin empresa.
     await admin.auth.admin.deleteUser(authUserId);
     return { ok: false, error: "No pudimos crear tu empresa. Intenta de nuevo.", valores };
   }
-
-  // El tenant en el JWT es lo que usan las políticas RLS.
-  await admin.auth.admin.updateUserById(authUserId, { app_metadata: { tenant_id: tenantId } });
 
   await cerrarSesionFake();
   const supabase = await createClient();
@@ -126,4 +105,104 @@ export async function registrarEmpresa(
   if (errorLogin) redirect("/login");
 
   redirect("/suscripcion");
+}
+
+/**
+ * Crea la empresa con su primer admin y deja el tenant en app_metadata del
+ * usuario (es lo que usan las políticas RLS). El slug es único: si ya existe,
+ * se prueba con un sufijo. Devuelve el id de la empresa o null si falló.
+ */
+async function crearEmpresa(datos: {
+  authUserId: string;
+  empresa: string;
+  nombre: string;
+  email: string;
+}): Promise<number | null> {
+  const admin = createAdminClient();
+  const base = slugificar(datos.empresa);
+  let tenantId: number | null = null;
+  for (let intento = 0; intento < 5 && tenantId === null; intento++) {
+    const slug = intento === 0 ? base : `${base}-${sufijo()}`;
+    const { data, error } = await admin.rpc("crear_empresa_con_admin", {
+      p_nombre_empresa: datos.empresa,
+      p_slug: slug,
+      p_plan: PLAN_INICIAL,
+      p_admin_nombre: datos.nombre,
+      p_admin_email: datos.email,
+      p_auth_user_id: datos.authUserId,
+    });
+    if (!error) tenantId = Number(data);
+    else if (error.code !== "23505") {
+      console.error("[registro]", error);
+      break;
+    }
+  }
+  if (tenantId === null) return null;
+
+  const { error } = await admin.auth.admin.updateUserById(datos.authUserId, {
+    app_metadata: { tenant_id: tenantId },
+  });
+  if (error) console.error("[registro] app_metadata", error);
+  return tenantId;
+}
+
+export type CompletarRegistroState = {
+  error?: string;
+  fieldErrors?: Partial<Record<"nombre" | "empresa", string>>;
+  valores?: { nombre: string; empresa: string };
+};
+
+const schemaCompletar = schema.pick({ nombre: true, empresa: true });
+
+/**
+ * Para quien entró con Google o Microsoft y todavía no es parte de ninguna
+ * empresa: ya tiene la cuenta de acceso, solo falta crear la empresa.
+ */
+export async function completarRegistro(
+  _prev: CompletarRegistroState,
+  formData: FormData,
+): Promise<CompletarRegistroState> {
+  const valores = {
+    nombre: String(formData.get("nombre") ?? ""),
+    empresa: String(formData.get("empresa") ?? ""),
+  };
+  const parsed = schemaCompletar.safeParse(valores);
+  if (!parsed.success) {
+    const campos = z.flattenError(parsed.error).fieldErrors;
+    return {
+      error: "Revisa los campos marcados.",
+      fieldErrors: Object.fromEntries(Object.entries(campos).map(([k, v]) => [k, v?.[0]])),
+      valores,
+    };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user?.email) redirect("/login");
+
+  // Si ya es parte de una empresa no se crea otra.
+  if (await getSession()) redirect("/login");
+
+  const tenantId = await crearEmpresa({
+    authUserId: user.id,
+    empresa: parsed.data.empresa,
+    nombre: parsed.data.nombre,
+    email: user.email.toLowerCase(),
+  });
+  if (tenantId === null) {
+    return { error: "No pudimos crear tu empresa. Intenta de nuevo.", valores };
+  }
+
+  // Nuevo JWT con el tenant en app_metadata.
+  await supabase.auth.refreshSession();
+  redirect("/suscripcion");
+}
+
+/** "Usar otra cuenta": cierra la sesión de Google/Microsoft sin empresa. */
+export async function usarOtraCuenta() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
 }
