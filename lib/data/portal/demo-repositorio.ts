@@ -143,10 +143,13 @@ export const demoPortalRepositorio: PortalRepositorio = {
     return PLANTILLAS_DEMO;
   },
 
-  async lineasUltimoPedido() {
-    const ultimo = almacen().pedidos.at(-1);
-    if (!ultimo) return [];
-    return ultimo.lineas.map((l) => linea(l.sku, l.cantidad));
+  async historial() {
+    return almacen()
+      .pedidos.toReversed()
+      .map((p) => ({
+        fechaEntrega: p.fechaEntrega,
+        lineas: p.lineas.map((l) => linea(l.sku, l.cantidad)),
+      }));
   },
 
   async crearPedidos(_cliente, pedidos, catalogoPorId) {

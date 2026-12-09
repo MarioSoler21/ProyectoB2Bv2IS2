@@ -10,10 +10,10 @@ import type { EstadoPedido } from "@/lib/data/pedidos";
 import { totalEstimado } from "@/lib/portal/borrador";
 import type {
   ClientePortal,
-  LineaPedido,
   PedidoEnviado,
 } from "@/lib/portal/types";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { historialCliente, plantillasCliente } from "@/lib/data/sugerencias";
 
 import type { PortalRepositorio } from "./repositorio";
 
@@ -40,8 +40,6 @@ type FilaPedido = {
   }[];
 };
 
-type FilaItem = { producto_id: number; cantidad: number | string };
-
 function aPedido(fila: FilaPedido): PedidoEnviado {
   return {
     id: fila.id,
@@ -58,10 +56,6 @@ function aPedido(fila: FilaPedido): PedidoEnviado {
       cantidad: Number(item.cantidad),
     })),
   };
-}
-
-function aLinea(fila: FilaItem): LineaPedido {
-  return { productoId: fila.producto_id, cantidad: Number(fila.cantidad) };
 }
 
 export const supabasePortalRepositorio: PortalRepositorio = {
@@ -107,36 +101,12 @@ export const supabasePortalRepositorio: PortalRepositorio = {
     return (data as unknown as FilaPedido[]).map(aPedido);
   },
 
-  async plantillasPorDiaSemana(cliente) {
-    const { data, error } = await createAdminClient()
-      .from("plantillas_pedido")
-      .select("producto_id, dia_semana, cantidad_sugerida")
-      .eq("tenant_id", cliente.tenantId)
-      .eq("cliente_id", cliente.id);
-
-    if (error) throw error;
-
-    const porDia = new Map<number, LineaPedido[]>();
-    for (const fila of data) {
-      const linea = aLinea({ producto_id: fila.producto_id, cantidad: fila.cantidad_sugerida });
-      porDia.set(fila.dia_semana, [...(porDia.get(fila.dia_semana) ?? []), linea]);
-    }
-    return porDia;
+  plantillasPorDiaSemana(cliente) {
+    return plantillasCliente(cliente.tenantId, cliente.id);
   },
 
-  async lineasUltimoPedido(cliente) {
-    const { data, error } = await createAdminClient()
-      .from("pedidos")
-      .select("pedido_items ( producto_id, cantidad )")
-      .eq("tenant_id", cliente.tenantId)
-      .eq("cliente_id", cliente.id)
-      .neq("estado", "anulado")
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (error) throw error;
-    return ((data?.pedido_items ?? []) as FilaItem[]).map(aLinea);
+  historial(cliente) {
+    return historialCliente(cliente.tenantId, cliente.id);
   },
 
   async crearPedidos(cliente, pedidos, catalogoPorId) {

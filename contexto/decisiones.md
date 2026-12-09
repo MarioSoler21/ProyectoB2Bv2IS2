@@ -5,6 +5,16 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Pedido sugerido: manual gana, si no el habitual del día, si no el último — 2026-12-09
+Para cada día de entrega el portal sugiere: la plantilla que el admin armó
+para ese día de la semana; si no hay, los productos que el cliente pidió en
+al menos la mitad de sus últimos 4 pedidos de ese mismo día (cantidad =
+mediana, redondeando hacia arriba con cantidad par); si no hay, su último
+pedido. Se calcula al abrir el portal, no se guarda.
+**Por qué:** los clientes repiten por día (el lunes reponen fuerte, el viernes
+poco); la mediana evita que un pedido grande aislado infle la sugerencia y la
+plantilla manual cubre los acuerdos fijos que el historial no ve.
+
 ### Fotos de productos: la IA las señala, no las inventa — 2026-12-09
 Al importar, la IA solo dice cuál foto del archivo es de cada producto (marca
 `[IMG:n]` en Excel/Word, página + recuadro en PDF); el servicio la recorta y

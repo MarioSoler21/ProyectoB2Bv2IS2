@@ -1,7 +1,11 @@
 import { exigirPermiso } from "@/lib/auth/acceso";
 import { listClientes, listVendedores, listZonas } from "@/lib/data/admin";
 import { TIPO_CLIENTE_LABEL } from "@/lib/admin-labels";
+import Link from "next/link";
+import { CalendarDays } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -55,7 +59,7 @@ export default async function ClientesAdminPage() {
               <TableHead>Tipo</TableHead>
               <TableHead>Portal</TableHead>
               <TableHead className="w-20">Activo</TableHead>
-              <TableHead className="w-16 text-right">Editar</TableHead>
+              <TableHead className="w-24 text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -108,7 +112,17 @@ export default async function ClientesAdminPage() {
                   />
                 </TableCell>
                 <TableCell className="text-right">
-                  <ClienteDialog cliente={c} zonas={zonas} vendedores={vendedores} />
+                  <div className="flex justify-end gap-1">
+                    <Link
+                      href={`/admin/clientes/${c.id}/sugerido`}
+                      title="Pedido sugerido por día"
+                      aria-label={`Pedido sugerido de ${c.nombre_negocio}`}
+                      className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+                    >
+                      <CalendarDays />
+                    </Link>
+                    <ClienteDialog cliente={c} zonas={zonas} vendedores={vendedores} />
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

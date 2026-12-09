@@ -17,6 +17,7 @@ import type {
   ProductoPortal,
   ResultadoEnvio,
 } from "@/lib/portal/types";
+import { sugerenciaDelDia } from "@/lib/portal/sugerencias";
 import { envioCarritoSchema } from "@/lib/portal/validacion";
 
 import { DEMO_TOKEN, demoPortalRepositorio } from "./demo-repositorio";
@@ -52,17 +53,6 @@ function indexarPorId(productos: ProductoPortal[]): Map<number, ProductoPortal> 
   return new Map(productos.map((p) => [p.id, p]));
 }
 
-/** Plantilla del día de la semana o, si no hay, el último pedido. Solo productos aún activos. */
-function sugerenciaPara(
-  fecha: FechaISO,
-  plantillas: Map<number, LineaPedido[]>,
-  ultimoPedido: LineaPedido[],
-  catalogoPorId: ReadonlyMap<number, ProductoPortal>,
-): LineaPedido[] {
-  const base = plantillas.get(diaSemana(fecha)) ?? ultimoPedido;
-  return base.filter((l) => catalogoPorId.has(l.productoId));
-}
-
 export async function getPortalData(token: string): Promise<PortalData | null> {
   const repo = repositorioPara(token);
   const cliente = await repo.clientePorToken(token);
@@ -72,11 +62,11 @@ export async function getPortalData(token: string): Promise<PortalData | null> {
   const dias = proximosDias(hoy);
   const ultimoDia = dias[dias.length - 1].fecha;
 
-  const [productos, pedidos, plantillas, ultimoPedido] = await Promise.all([
+  const [productos, pedidos, plantillas, historial] = await Promise.all([
     repo.catalogo(cliente),
     repo.pedidosEntre(cliente, hoy, ultimoDia),
     repo.plantillasPorDiaSemana(cliente),
-    repo.lineasUltimoPedido(cliente),
+    repo.historial(cliente),
   ]);
 
   const catalogoPorId = indexarPorId(productos);
@@ -93,7 +83,8 @@ export async function getPortalData(token: string): Promise<PortalData | null> {
     sugerencias: Object.fromEntries(
       dias.map((d) => [
         d.fecha,
-        sugerenciaPara(d.fecha, plantillas, ultimoPedido, catalogoPorId),
+        sugerenciaDelDia(diaSemana(d.fecha), plantillas, historial, (id) => catalogoPorId.has(id))
+          .lineas,
       ]),
     ),
   };
