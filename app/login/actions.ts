@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 
 import { iniciarSesionFake, rolDeCredencialesFake } from "@/lib/auth/fake-login";
+import { destinoDeSesion } from "@/lib/auth/acceso";
+import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = {
@@ -32,15 +34,16 @@ export async function loginAction(
   const rolFake = rolDeCredencialesFake(email, password);
   if (rolFake) {
     await iniciarSesionFake(rolFake);
-    // /login manda a cada rol a su sección principal.
-    redirect("/login");
+  } else {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      return { ok: false, email, error: "Correo o contraseña incorrectos." };
+    }
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) {
-    return { ok: false, email, error: "Correo o contraseña incorrectos." };
-  }
-
-  redirect("/login");
+  // Directo a su sección (o a pagar / a la carga inicial), sin pasar otra vez
+  // por /login, que resolvería la sesión de nuevo solo para redirigir.
+  const sesion = await getSession();
+  redirect(sesion ? destinoDeSesion(sesion) : "/login");
 }

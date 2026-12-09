@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -35,7 +37,8 @@ function faltaLaTabla(error: { code?: string }) {
   return ["42P01", "42703", "PGRST200", "PGRST204", "PGRST205"].includes(error.code ?? "");
 }
 
-export async function getEstadoCuenta(tenantId: string): Promise<EstadoCuenta> {
+/** Memorizada por render: la sesión la precarga y después la reutiliza. */
+export const getEstadoCuenta = cache(async (tenantId: string): Promise<EstadoCuenta> => {
   const admin = createAdminClient();
   const [tenant, suscripcion] = await Promise.all([
     admin.from("tenants").select("plan, onboarding_completado_at").eq("id", tenantId).maybeSingle(),
@@ -65,4 +68,4 @@ export async function getEstadoCuenta(tenantId: string): Promise<EstadoCuenta> {
     venceEl: s?.vence_el ?? null,
     onboardingCompleto: tenant.data?.onboarding_completado_at != null,
   };
-}
+});

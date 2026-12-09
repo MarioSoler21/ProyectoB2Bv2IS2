@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { createAdminClient } from "@/lib/supabase/admin";
 import { toBranding, type TenantBranding } from "@/lib/branding";
 
@@ -154,7 +156,11 @@ export async function listCategorias(tenantId: string): Promise<CategoriaRow[]> 
   return data as CategoriaRow[];
 }
 
-export async function getTenant(tenantId: string): Promise<TenantRow | null> {
+/**
+ * Una sola consulta por render aunque la pidan la sesión (precarga), el layout
+ * (branding) y la página: `cache` reutiliza la misma promesa.
+ */
+export const getTenant = cache(async (tenantId: string): Promise<TenantRow | null> => {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("tenants")
@@ -163,7 +169,7 @@ export async function getTenant(tenantId: string): Promise<TenantRow | null> {
     .maybeSingle();
   if (error) throw error;
   return (data as TenantRow) ?? null;
-}
+});
 
 /** Branding resuelto (con defaults aplicados) para el shell del dashboard. */
 export async function getTenantBranding(
