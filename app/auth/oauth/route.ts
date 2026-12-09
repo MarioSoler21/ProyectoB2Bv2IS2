@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const { origin, searchParams } = request.nextUrl;
   const proveedor = searchParams.get("proveedor");
-  if (!esProveedorOAuth(proveedor) || !proveedoresActivos().includes(proveedor)) {
+  if (!esProveedorOAuth(proveedor) || !(await proveedoresActivos()).includes(proveedor)) {
     return NextResponse.redirect(new URL("/login?error=proveedor", origin));
   }
 

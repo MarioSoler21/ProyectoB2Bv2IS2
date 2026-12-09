@@ -36,7 +36,7 @@ export default async function RegistroPage() {
     <MarcoCuenta ancho="sm">
       <div className="pt-6">
         <h1 className="sr-only">Crear cuenta</h1>
-        <RegistroForm proveedores={proveedoresActivos()} />
+        <RegistroForm proveedores={await proveedoresActivos()} />
       </div>
     </MarcoCuenta>
   );

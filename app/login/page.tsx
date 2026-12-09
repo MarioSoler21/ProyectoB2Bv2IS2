@@ -47,7 +47,7 @@ export default async function LoginPage({
         </div>
         <LoginForm
           credencialesDemo={FAKE_LOGIN_ENABLED ? CREDENCIALES_FAKE : undefined}
-          proveedores={proveedoresActivos()}
+          proveedores={await proveedoresActivos()}
           errorOAuth={error ? (ERRORES_OAUTH[error] ?? ERRORES_OAUTH.oauth) : undefined}
         />
         <p className="text-center text-sm text-muted-foreground">

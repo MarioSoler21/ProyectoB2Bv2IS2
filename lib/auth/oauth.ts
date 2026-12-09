@@ -24,11 +24,34 @@ export function esProveedorOAuth(valor: string | null): valor is ProveedorOAuth 
   return valor !== null && Object.hasOwn(PROVEEDORES_OAUTH, valor);
 }
 
-/** Proveedores a mostrar en el login y el registro. */
-export function proveedoresActivos(): ProveedorOAuth[] {
+/** Proveedores pedidos por configuración (NEXT_PUBLIC_OAUTH_PROVEEDORES). */
+function proveedoresConfigurados(): ProveedorOAuth[] {
   const lista = process.env.NEXT_PUBLIC_OAUTH_PROVEEDORES ?? "google,microsoft";
   return lista
     .split(",")
     .map((p) => p.trim().toLowerCase())
     .filter(esProveedorOAuth);
+}
+
+/**
+ * Proveedores a mostrar en el login y el registro: los configurados que
+ * además están activados en Supabase. Si un proveedor no está activado,
+ * Supabase respondería un JSON de error en vez de la pantalla de Google o
+ * Microsoft, así que su botón no se muestra. Se consulta /auth/v1/settings
+ * (público) con caché de un minuto.
+ */
+export async function proveedoresActivos(): Promise<ProveedorOAuth[]> {
+  const configurados = proveedoresConfigurados();
+  if (configurados.length === 0) return [];
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "" },
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return [];
+    const { external } = (await res.json()) as { external?: Record<string, boolean> };
+    return configurados.filter((p) => external?.[PROVEEDORES_OAUTH[p].supabase] === true);
+  } catch {
+    return [];
+  }
 }
