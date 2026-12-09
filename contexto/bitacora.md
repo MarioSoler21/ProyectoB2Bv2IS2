@@ -6,6 +6,17 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-09
 
+### Fotos y catálogo: subido a main y probado en producción
+- **Pedido:** subir a main y probar lo que está en producción.
+- **Hecho:** PR #19 mergeado (checks en verde), redeploy manual del
+  microservicio en Render y deploy automático de Vercel. En producción:
+  portal `/cliente` con catálogo en tarjetas, fotos, chips y +/−; barra
+  "Tu pedido". La búsqueda "cemnto" ponía primero Arena y Cal (por la
+  categoría): PR #20 hace que coincidir solo por categoría valga la mitad
+  (test nuevo, 62/62). Importación con IA de un PDF en producción: 6/6 fotos
+  correctas en la vista previa (no se guardó, era otro negocio).
+- **Quedó:** en producción. Pendientes en `pendientes.md`.
+
 ### Fotos de productos, importación con fotos y catálogo visible en el portal
 - **Pedido:** campo de foto en productos; que al subir el catálogo con IA se
   cargue el inventario con sus fotos; que `/cliente` se vea igual pero con el
