@@ -5,6 +5,15 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Precio por cliente: especial > descuento general > lista — 2026-12-10
+- Cada cliente puede tener un descuento general y, por producto, un precio
+  especial o el producto oculto. Se guardan solo las excepciones.
+- El precio se resuelve en el servidor con la misma regla en portal,
+  vendedor y despacho; un pedido ya hecho conserva el precio pactado.
+- **Por qué:** en distribución B2B cada cliente negocia distinto; con
+  excepciones sobre el catálogo único no hay que mantener listas de precios
+  enteras, y sin la migración todo sigue funcionando a precio de lista.
+
 ### Recordatorios por SMS: Twilio por REST y cron en GitHub Actions — 2026-12-10
 - El SMS sale por la API REST de Twilio con `fetch` (sin SDK) y lo dispara un
   workflow de GitHub Actions cada hora; sin credenciales el envío es simulado.

@@ -310,3 +310,37 @@
     linear-gradient(135deg, #001c6b, #002a94);
   color: #fff;
 }
+
+/* -------------------------------------------------------------------------
+ * Marco azul de Pedidly arriba del portal del cliente (/pedidos/<token>/cliente):
+ * tarjeta con borde azul tenue, degradé suave y una franja azul arriba. Usa
+ * su propio azul (no el --primary de la empresa) para que siempre se
+ * reconozca la marca.
+ * ------------------------------------------------------------------------- */
+.marco-pedidly {
+  --azul-pedidly: oklch(0.55 0.2 258);
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in oklab, var(--azul-pedidly) 55%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--azul-pedidly) 18%, var(--background)),
+    var(--background) 75%
+  );
+  box-shadow: 0 12px 32px -12px color-mix(in oklab, var(--azul-pedidly) 60%, transparent);
+}
+.dark .marco-pedidly {
+  --azul-pedidly: oklch(0.72 0.15 252);
+}
+.marco-pedidly::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--azul-pedidly),
+    color-mix(in oklab, var(--azul-pedidly) 45%, white),
+    var(--azul-pedidly)
+  );
+}

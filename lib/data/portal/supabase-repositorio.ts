@@ -1,6 +1,8 @@
 import "server-only";
 
 import { toBranding } from "@/lib/branding";
+import { condicionesCliente } from "@/lib/data/condiciones-cliente";
+import { aplicarCondiciones } from "@/lib/domain/condiciones-cliente";
 import {
   getCatalogoPedido,
   SIN_CATEGORIA,
@@ -81,8 +83,14 @@ export const supabasePortalRepositorio: PortalRepositorio = {
     } satisfies ClientePortal;
   },
 
-  catalogo(cliente) {
-    return getCatalogoPedido(cliente.tenantId);
+  // Lo que ESTE cliente ve y a su precio: el portal lo muestra y crearPedidos
+  // cobra con este mismo catálogo.
+  async catalogo(cliente) {
+    const [productos, condiciones] = await Promise.all([
+      getCatalogoPedido(cliente.tenantId),
+      condicionesCliente(cliente.tenantId, cliente.id),
+    ]);
+    return aplicarCondiciones(productos, condiciones);
   },
 
   async pedidosEntre(cliente, desde, hasta) {

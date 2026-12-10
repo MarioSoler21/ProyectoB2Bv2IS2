@@ -5,7 +5,7 @@ import { TIPO_CLIENTE_LABEL } from "@/lib/admin-labels";
 import { coincideConsulta } from "@/lib/filtro-texto";
 import { BuscadorUrl } from "@/components/buscador-url";
 import Link from "next/link";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Tags } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -86,7 +86,7 @@ export default async function ClientesAdminPage({
               <TableHead>Tipo</TableHead>
               <TableHead>Portal</TableHead>
               <TableHead className="w-20">Activo</TableHead>
-              <TableHead className="w-24 text-right">Acciones</TableHead>
+              <TableHead className="w-32 text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -147,6 +147,14 @@ export default async function ClientesAdminPage({
                       className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
                     >
                       <CalendarDays />
+                    </Link>
+                    <Link
+                      href={`/admin/clientes/${c.id}/condiciones`}
+                      title="Precios y productos de este cliente"
+                      aria-label={`Precios y productos de ${c.nombre_negocio}`}
+                      className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+                    >
+                      <Tags />
                     </Link>
                     <ClienteDialog
                       cliente={c}

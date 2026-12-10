@@ -6,6 +6,32 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Precios y productos por cliente + marco azul en el portal
+- **Pedido:** que la empresa controle, cliente por cliente, qué productos
+  tiene disponibles y precios preferenciales; y un marco azul de Pedidly
+  arriba del portal `/cliente`, suave y moderno.
+- **Hecho (rama `feat/precios-por-cliente`, worktree aparte):**
+  - Migración `20261213100001_condiciones_por_cliente.sql`:
+    `clientes.descuento_pct` (0–100) y tabla `cliente_productos`
+    (`disponible`, `precio_especial`) con RLS por tenant. **Pendiente de
+    aplicar en producción.** Sin aplicarla todo sigue a precio de lista.
+  - Regla pura en `lib/domain/condiciones-cliente.ts`: precio especial >
+    descuento general > lista; los no disponibles no aparecen.
+  - Se aplica en el servidor en los tres lugares que cobran: portal
+    (`supabase-repositorio.catalogo`), vendedor (`catalogoActivo(tenant,
+    cliente)` y la página del pedido) y despacho al agregar productos a un
+    pedido (lo que ya estaba conserva su precio).
+  - Admin → Clientes → ícono de etiquetas: `/admin/clientes/[id]/condiciones`
+    con descuento general, buscador, filtros (todos / con cambios /
+    ocultos) y por producto: disponible, precio especial y "Paga".
+  - Portal: encabezado dentro de `.marco-pedidly` (borde azul, degradé y
+    franja arriba), mezcla en oklab para que no tire a rosado. Visto en
+    claro y oscuro en el demo local.
+  - 105/105 tests (5 nuevos).
+- **Además:** #31 (SMS) se había mergeado contra `feat/cumplimiento-is2`, no
+  contra main; se llevó a main con #36 (conflicto de `decisiones.md`
+  resuelto conservando ambas entradas).
+
 ### Pedido sugerido: se ofrece, no se carga solo (cliente y vendedor)
 - **Pedido:** el sugerido se autocreaba; que salga arriba como opción "ver
   pedido sugerido" según el histórico y que solo se añada si se elige, con

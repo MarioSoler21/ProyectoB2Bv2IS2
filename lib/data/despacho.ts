@@ -19,6 +19,8 @@ import type {
 import { etiquetaDia, formatearMomento, hoyISO, sumarDias } from "@/lib/portal/fechas";
 import { formatearCantidad } from "@/lib/portal/formato";
 import type { LineaPedido, ProductoPortal } from "@/lib/portal/types";
+import { condicionesCliente } from "@/lib/data/condiciones-cliente";
+import { precioParaCliente } from "@/lib/domain/condiciones-cliente";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -227,7 +229,7 @@ export async function deshacerCambio(autor: Autor, { ids, estado }: Deshacer): P
 async function pedidoEditable(autor: Autor, id: number) {
   const { data, error } = await createAdminClient()
     .from("pedidos")
-    .select("id, estado, descuento, notas")
+    .select("id, estado, descuento, notas, cliente_id")
     .eq("tenant_id", autor.tenantId)
     .eq("id", id)
     .maybeSingle();
@@ -240,6 +242,7 @@ async function pedidoEditable(autor: Autor, id: number) {
     estado: data.estado as EstadoPedido,
     descuento: Number(data.descuento),
     notas: (data.notas as string | null) ?? "",
+    clienteId: Number(data.cliente_id),
   };
 }
 
@@ -299,18 +302,25 @@ export async function guardarEdicion(autor: Autor, edicion: EdicionPedido): Prom
   if (mismasLineas && !notasCambiaron) return;
 
   const ids = [...new Set([...antes.keys(), ...despues.keys()])];
-  const productos = await supabase
-    .from("productos")
-    .select("id, nombre, precio, activo")
-    .eq("tenant_id", autor.tenantId)
-    .in("id", ids);
+  const [productos, condiciones] = await Promise.all([
+    supabase
+      .from("productos")
+      .select("id, nombre, precio, activo")
+      .eq("tenant_id", autor.tenantId)
+      .in("id", ids),
+    condicionesCliente(autor.tenantId, actual.clienteId),
+  ]);
   if (productos.error) throw productos.error;
   const porId = new Map(productos.data.map((p) => [p.id, p]));
 
   const items = edicion.lineas.map((linea) => {
     const producto = porId.get(linea.productoId);
+    // Lo que ya estaba conserva su precio; lo nuevo, el precio de ESTE cliente.
     const precio =
-      pactado.get(linea.productoId) ?? (producto?.activo ? Number(producto.precio) : undefined);
+      pactado.get(linea.productoId) ??
+      (producto?.activo
+        ? precioParaCliente(linea.productoId, Number(producto.precio), condiciones)
+        : undefined);
     if (precio === undefined) throw new ErrorDespacho("Uno de los productos ya no está disponible.");
     return {
       tenant_id: autor.tenantId,
