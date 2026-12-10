@@ -5,6 +5,12 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Portal: un pedido por día, sin carrito multi-día — 2026-12-10
+- El carrito es la tabla del pedido del día elegido; se envía ese día. Ya no
+  se juntan varios días para enviarlos de una vez.
+- **Por qué:** el cliente pidió un flujo más simple (ver, editar y mandar);
+  los borradores por día siguen guardados, así que no se pierde nada.
+
 ### Admin sin catálogo: redirigir al entrar, no bloquear el panel — 2026-12-10
 - Al entrar (login o Inicio) el admin de una empresa sin productos va a
   Importar con IA; en el resto del panel solo ve una franja de aviso.
