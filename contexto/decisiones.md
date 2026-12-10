@@ -5,6 +5,16 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Recordatorios por SMS: Twilio por REST y cron en GitHub Actions — 2026-12-10
+- El SMS sale por la API REST de Twilio con `fetch` (sin SDK) y lo dispara un
+  workflow de GitHub Actions cada hora; sin credenciales el envío es simulado.
+- Reglas: "le toca hoy" = plantilla para hoy o 2+ pedidos ese día de la
+  semana en 8 semanas; uno por cliente y día (único en la base); se quitan
+  á í ó ú para que cueste 1 SMS.
+- **Por qué:** el plan Hobby de Vercel solo permite cron diario y cada empresa
+  elige su hora; el puerto `EnviadorSms` deja cambiar de proveedor (o sumar
+  WhatsApp) sin tocar el caso de uso.
+
 ### El pedido sugerido se ofrece, no se precarga — 2026-12-10
 - Portal y vendedor arrancan con el pedido vacío; el sugerido aparece arriba
   del catálogo con "Ver" y "Agregar". Reemplaza el precargado automático.

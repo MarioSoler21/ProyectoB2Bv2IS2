@@ -1,13 +1,40 @@
 import { exigirPermiso } from "@/lib/auth/acceso";
 import { getTenant } from "@/lib/data/admin";
+import {
+  getConfigRecordatorios,
+  proveedorSmsConfigurado,
+  ultimosRecordatorios,
+} from "@/lib/data/recordatorios";
 import { toBranding } from "@/lib/branding";
 import { AdminTabs } from "../_components/admin-tabs";
 import { ConfigForm } from "./config-form";
 import { LogoUploader } from "./logo-uploader";
+import { RecordatoriosForm } from "./recordatorios-form";
+
+const ESTADO_ENVIO: Record<string, string> = {
+  pendiente: "Enviando",
+  enviado: "Enviado",
+  simulado: "Simulado",
+  fallido: "Falló",
+};
+
+const formatoMomento = new Intl.DateTimeFormat("es", {
+  timeZone: "America/Tegucigalpa",
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+});
 
 export default async function ConfiguracionAdminPage() {
   const tenant = await exigirPermiso("administrar");
-  const row = tenant ? await getTenant(tenant.id) : null;
+  const [row, recordatorios, envios] = tenant
+    ? await Promise.all([
+        getTenant(tenant.id),
+        getConfigRecordatorios(tenant.id),
+        ultimosRecordatorios(tenant.id),
+      ])
+    : [null, null, []];
   const branding = toBranding(row);
 
   return (
@@ -35,6 +62,34 @@ export default async function ConfiguracionAdminPage() {
             </p>
           </div>
           <ConfigForm tenant={row} />
+
+          {recordatorios ? (
+            <RecordatoriosForm
+              config={recordatorios}
+              empresa={row.nombre_app?.trim() || row.nombre_empresa}
+              proveedorListo={proveedorSmsConfigurado()}
+            />
+          ) : (
+            <p className="max-w-xl rounded-xl p-4 text-sm text-muted-foreground ring-1 ring-foreground/10">
+              Recordatorios por SMS: falta aplicar la migración en la base de datos.
+            </p>
+          )}
+
+          {envios.length > 0 && (
+            <section className="max-w-xl rounded-xl p-4 ring-1 ring-foreground/10">
+              <h2 className="mb-2 text-sm font-semibold text-foreground">Últimos recordatorios</h2>
+              <ul className="divide-y text-sm">
+                {envios.map((e) => (
+                  <li key={e.id} className="flex items-center justify-between gap-3 py-2">
+                    <span className="min-w-0 truncate">{e.negocio}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground" title={e.error ?? undefined}>
+                      {ESTADO_ENVIO[e.estado] ?? e.estado} · {formatoMomento.format(new Date(e.creado))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">

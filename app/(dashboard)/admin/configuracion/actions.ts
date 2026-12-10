@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, pgErrorState } from "@/lib/admin-action-utils";
+import { faltaMigracion } from "@/lib/infra/repo-recordatorios-supabase";
 import {
   parseForm,
+  recordatoriosSchema,
   tenantConfigSchema,
   type FormState,
 } from "@/lib/validation/admin";
@@ -90,5 +92,28 @@ export async function quitarLogoTenant(): Promise<FormState> {
   if (error) return pgErrorState(error);
 
   revalidarMarca();
+  return { ok: true };
+}
+
+export async function actualizarRecordatorios(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const tenant = await requireAdmin();
+  const parsed = parseForm(recordatoriosSchema, formData);
+  if (!parsed.ok) return parsed.state;
+
+  const { error } = await createAdminClient()
+    .from("tenants")
+    .update(parsed.data)
+    .eq("id", tenant.id);
+  if (error) {
+    if (faltaMigracion(error)) {
+      return { ok: false, error: "Falta aplicar la migración de recordatorios en la base." };
+    }
+    return pgErrorState(error);
+  }
+
+  revalidatePath("/admin/configuracion");
   return { ok: true };
 }

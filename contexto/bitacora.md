@@ -41,6 +41,23 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
      vendedor) y Admin → Productos (nombre, código, categoría).
   - 77/77 tests; sin probar en navegador.
 
+### Recordatorios por SMS ("hoy es tu día de pedido")
+- **Pedido:** mandar un SMS al cliente cuando no hizo su pedido. Decidido con
+  el usuario: canal **SMS** y regla **"hoy era su día"**.
+- **Hecho (rama `feat/recordatorios-sms`, sale de `feat/cumplimiento-is2`):**
+  migración `20261211100001_recordatorios_sms.sql` (config en `tenants`,
+  `clientes.recibir_recordatorios`, tabla `recordatorios_sms` con único por
+  cliente y día + RLS, índice de pedidos por cliente); dominio
+  `lib/domain/recordatorio.ts`; caso de uso `enviar-recordatorios.ts`;
+  adaptadores Supabase y Twilio (fetch, sin SDK; simulado sin credenciales);
+  `GET /api/cron/recordatorios` con `CRON_SECRET`; workflow horario
+  `recordatorios.yml`; sección en Admin → Configuración (hora, texto con
+  vista previa y conteo de SMS, últimos envíos) y switch por cliente.
+  Detalle en `docs/recordatorios-sms.md`.
+- **Cómo quedó:** 97 tests en verde, tipos y lint OK. Falta aplicar la
+  migración, poner `CRON_SECRET` en Vercel y GitHub y, para SMS reales, las
+  variables de Twilio.
+
 ### Cumplimiento IS2: SonarCloud, bitácora de IA, presentación y observabilidad
 - **Pedido:** resolver los 4 faltantes de la auditoría (SonarCloud en ERROR,
   bitácora de IA, presentación + demo, observabilidad).
