@@ -14,6 +14,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Fuera del proxy: archivos estáticos, imágenes, PWA, SEO y el health check.
-    "/((?!_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|verificacion\\.txt|api/health|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|verificacion\\.txt|api/health|api/cron|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
