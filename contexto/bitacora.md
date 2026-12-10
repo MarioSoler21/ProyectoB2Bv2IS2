@@ -26,6 +26,25 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
      vendedor) y Admin → Productos (nombre, código, categoría).
   - 77/77 tests; sin probar en navegador.
 
+### Cumplimiento IS2: SonarCloud, bitácora de IA, presentación y observabilidad
+- **Pedido:** resolver los 4 faltantes de la auditoría (SonarCloud en ERROR,
+  bitácora de IA, presentación + demo, observabilidad).
+- **Hecho (rama `feat/cumplimiento-is2`):**
+  - SonarCloud: `ci.yml` con `npm ci --ignore-scripts` y `npm run typecheck`
+    (sin npx); `Dockerfile` sin glob, con lock y `--ignore-scripts`; SSRF en
+    `main.ts` resuelto armando la URL solo con rutas conocidas; `Number.NaN`;
+    `tabIndex={-1}` en el canvas de `zona-cursor`.
+  - `docs/bitacora-ia.md` (4 casos con SHA y PR).
+  - `public/presentacion.html` → `www.pedidly.app/presentacion.html`.
+  - Observabilidad: logger JSON con datos sensibles ocultos, `medir()` en
+    `pedido.crear` y `portal.enviar_carrito`, `console.error` del servidor
+    pasados al logger, `@vercel/analytics` + `@vercel/speed-insights`,
+    `version` en `/api/health`, `.github/workflows/monitor.yml` cada 15 min,
+    `docs/observabilidad.md`.
+- **Cómo quedó:** 81 tests app + 27 microservicio en verde, tipos y lint OK.
+  Microservicio probado instalando con `--ignore-scripts` (sharp y canvas
+  cargan). La rama sale de `fix/urgentes-auditoria` (PR #29).
+
 ### Auditoría contra la guía de Ingeniería de Software II
 - **Pedido:** leer la guía de repaso del curso (29 págs.), ubicar en el código
   y la app lo que pide, ver qué se cumple y qué no, y hacer un PDF nuevo.

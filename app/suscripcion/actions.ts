@@ -1,5 +1,6 @@
 "use server";
 
+import { log } from "@/lib/observabilidad/log";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -43,7 +44,7 @@ export async function pagarSuscripcion(_prev: PagoState, formData: FormData): Pr
     p_usuario_id: sesion.usuarioId,
   });
   if (error) {
-    console.error("[suscripcion]", error);
+    log.error("suscripcion.pago", { error });
     return { error: "No pudimos registrar el pago. Intenta de nuevo." };
   }
 

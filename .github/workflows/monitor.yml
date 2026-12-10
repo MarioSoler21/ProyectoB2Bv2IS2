@@ -1,0 +1,34 @@
+name: Monitor
+
+# Alerta de disponibilidad: cada 15 minutos consulta /api/health en producción.
+# Si no responde 200 con "status":"ok" en 3 intentos, el job falla y GitHub
+# avisa por correo a quien mantiene el workflow (notificaciones de Actions).
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  salud:
+    name: Sitio en línea
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL_SALUD: https://www.pedidly.app/api/health
+    steps:
+      - name: Consultar /api/health
+        run: |
+          for intento in 1 2 3; do
+            inicio=$(date +%s%3N)
+            if respuesta=$(curl -fsS --max-time 15 "$URL_SALUD") && echo "$respuesta" | grep -q '"status":"ok"'; then
+              echo "OK en $(( $(date +%s%3N) - inicio )) ms (intento $intento): $respuesta"
+              exit 0
+            fi
+            echo "Intento $intento falló; reintento en 20 s"
+            sleep 20
+          done
+          echo "::error title=Pedidly no responde::$URL_SALUD no devolvió status ok en 3 intentos"
+          exit 1

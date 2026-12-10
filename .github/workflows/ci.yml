@@ -31,16 +31,16 @@ jobs:
           cache: npm
 
       - name: Instalar dependencias
-        run: npm ci
+        # Sin scripts de instalación: ninguna dependencia los necesita.
+        run: npm ci --ignore-scripts
 
       - name: Lint
         run: npm run lint
 
       - name: Tipos
         # next-env.d.ts y los tipos de rutas los genera Next; no están en el repo.
-        run: |
-          npx next typegen
-          npx tsc --noEmit
+        # Script de npm (no npx): usa solo lo instalado desde el lock.
+        run: npm run typecheck
 
       - name: Tests con cobertura
         run: npm run test:coverage

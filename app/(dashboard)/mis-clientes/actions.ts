@@ -8,6 +8,7 @@
  * estado inicial, topes, historial) viven en lib/domain + lib/aplicacion.
  */
 
+import { medir } from "@/lib/observabilidad/log";
 import { redirect } from "next/navigation";
 
 import { crearPedido as crearPedidoCasoDeUso } from "@/lib/aplicacion/crear-pedido";
@@ -36,15 +37,16 @@ export async function crearPedido(formData: FormData) {
   if (!cliente) throw new Error("Ese cliente no está en tu cartera o ya no está activo.");
 
   const esVendedor = sesion.rol === "vendedor";
-  const pedido = await crearPedidoCasoDeUso(repoSupabase(), {
+  const origen = esVendedor ? "vendedor" : "admin";
+  const pedido = await medir("pedido.crear", () => crearPedidoCasoDeUso(repoSupabase(), {
     tenantId: sesion.id,
     clienteId: cliente.id,
     zonaId: cliente.zona_id,
     vendedorId: esVendedor ? sesion.usuarioId : cliente.vendedor_id,
     empleadoId: sesion.usuarioId,
-    origen: esVendedor ? "vendedor" : "admin",
+    origen,
     cantidades: leerCantidades(formData),
-  });
+  }), { origen, empresa: sesion.id });
 
   redirect(`/mis-clientes?creado=${pedido.numeroPedido}`);
 }

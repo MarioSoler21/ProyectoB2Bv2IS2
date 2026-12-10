@@ -1,3 +1,4 @@
+import { log } from "@/lib/observabilidad/log";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { cerrarSesionFake } from "@/lib/auth/fake-login";
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
     },
   });
   if (error || !data.url) {
-    console.error("[oauth]", proveedor, error);
+    log.error("auth.oauth_inicio", { proveedor, error });
     return NextResponse.redirect(new URL("/login?error=oauth", origin));
   }
   return NextResponse.redirect(data.url);

@@ -186,7 +186,7 @@ export function ZonaCursor({ children, className }: { children: React.ReactNode;
     // overflow-clip (no hidden): recorta el canvas sin crear un contenedor de
     // scroll, así los elementos "sticky" de adentro siguen pegándose a la pantalla.
     <div ref={zonaRef} className={cn("relative overflow-clip", className)}>
-      <canvas ref={lienzoRef} aria-hidden className="pointer-events-none absolute inset-0" />
+      <canvas ref={lienzoRef} aria-hidden tabIndex={-1} className="pointer-events-none absolute inset-0" />
       <div className="relative">{children}</div>
     </div>
   );

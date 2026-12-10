@@ -36,9 +36,21 @@ const manejar = crearApi(
   { conversor: conversorArchivos(), modelo, imagenes: procesadorImagenes() },
   { token, modeloConfigurado: Boolean(apiKey) });
 
+/**
+ * Rutas que atiende la API. La URL interna se arma solo con estos valores
+ * fijos, nunca con lo que manda el cliente (evita SSRF). La API no usa
+ * parámetros de consulta, así que se descartan.
+ */
+const RUTAS = ["/salud", "/v1/lecturas"] as const;
+
+function rutaConocida(url: string | undefined): string {
+  const pathname = (url ?? "/").split("?")[0];
+  return RUTAS.find((ruta) => ruta === pathname) ?? "/no-encontrada";
+}
+
 const servidor = createServer(async (req, res) => {
   try {
-    const request = new Request(`http://localhost${req.url ?? "/"}`, {
+    const request = new Request(`http://localhost${rutaConocida(req.url)}`, {
       method: req.method,
       headers: req.headers as Record<string, string>,
       body: req.method === "GET" || req.method === "HEAD" ? undefined : (Readable.toWeb(req) as ReadableStream),

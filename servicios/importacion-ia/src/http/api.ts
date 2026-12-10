@@ -56,7 +56,7 @@ export function crearApi(dependencias: Dependencias, config: ConfigApi) {
   async function lecturas(request: Request): Promise<Response> {
     if (!tokenValido(request.headers.get("authorization"), config.token)) return fallo("no_autorizado");
 
-    const largo = Number(request.headers.get("content-length") ?? NaN);
+    const largo = Number(request.headers.get("content-length") ?? Number.NaN);
     if (!Number.isFinite(largo)) return json(411, { ok: false, error: "Falta Content-Length." });
     if (largo > MAX_CUERPO) return fallo("muy_pesado");
 

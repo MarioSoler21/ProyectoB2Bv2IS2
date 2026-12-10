@@ -1,5 +1,6 @@
 "use server";
 
+import { log } from "@/lib/observabilidad/log";
 import { revalidatePath } from "next/cache";
 
 import { sesionConPermiso, SinPermiso } from "@/lib/auth/acceso";
@@ -48,7 +49,7 @@ async function ejecutar<E, T>(
     if (error instanceof ErrorDespacho || error instanceof SinPermiso) {
       return { ok: false, error: error.message };
     }
-    console.error("[despacho] Falló una acción", error);
+    log.error("despacho.accion_fallida", { error });
     return { ok: false, error: "No pudimos guardar el cambio. Intenta de nuevo." };
   }
 }

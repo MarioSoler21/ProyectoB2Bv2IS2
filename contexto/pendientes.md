@@ -13,16 +13,21 @@ _Última actualización: 2026-12-09_
   contraseña), fechas dd/mm en Descargas, ocultar "Modo de prueba".
 
 ## Entrega de Ingeniería de Software II (auditoría 2026-12-10)
-- [ ] SonarCloud en OK: `npm ci --ignore-scripts` y npx con versión en
-  `ci.yml`; `Dockerfile` sin glob y con `--ignore-scripts`; SSRF en
-  `servicios/importacion-ia/src/main.ts:41`; 2 smells.
-- [ ] `docs/bitacora-ia.md` con SHAs `550576b`, `10cd9f2`, `e467aff`.
-- [ ] Presentación HTML (8 secciones, 700+ palabras, 3 visuales) + usuario
-  demo con 4 pasos.
+- [x] SonarCloud: las 8 vulnerabilidades y 2 smells corregidos en PR
+  `feat/cumplimiento-is2`. Falta confirmar el gate en OK después del merge.
+- [ ] Redesplegar el microservicio en Render (cambió el `Dockerfile` y `main.ts`).
+- [x] `docs/bitacora-ia.md` con SHAs `550576b`, `10cd9f2`, `e467aff` + caso SSRF.
+- [x] Presentación HTML en `public/presentacion.html` (8 secciones, ~1350
+  palabras, 3 SVG, demo en 4 pasos).
+- [ ] Completar en la presentación lo marcado en amarillo: cliente real,
+  contacto, nombre/carrera/universidad del autor. Crear el usuario demo y
+  pasar sus credenciales solo en el formulario de entrega (nunca al repo).
 - [ ] README real (hoy es la plantilla de create-next-app).
 - [ ] Branch protection en `main` exigiendo el check de CI.
-- [ ] Observabilidad: logs JSON, métricas (Vercel Analytics) y alerta de
-  `/api/health`.
+- [x] Observabilidad: logs JSON (`lib/observabilidad/log.ts`), `medir()` en
+  pedidos, Speed Insights + Analytics y `monitor.yml` (ver `docs/observabilidad.md`).
+- [ ] Activar Speed Insights y Analytics en el panel de Vercel, y las
+  notificaciones de Actions en GitHub para recibir la alerta.
 - [ ] Opcional: E2E con Playwright; renombrar ADRs a `ADR-001-…`; regenerar
   `db-export.json` si se entrega después del 17/01/2027.
 

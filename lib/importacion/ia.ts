@@ -1,5 +1,6 @@
 "use server";
 
+import { log } from "@/lib/observabilidad/log";
 import { requireAdmin } from "@/lib/admin-action-utils";
 import { SinPermiso } from "@/lib/auth/acceso";
 import { subirImagenProducto } from "@/lib/infra/imagenes-productos";
@@ -47,7 +48,7 @@ async function subirFotos(
         urlPorId.set(id, await subirImagenProducto(tenantId, bytes, "image/webp"));
       } catch (e) {
         fallidas++;
-        console.error("[importacion-ia] subir foto", id, e);
+        log.error("importacion_ia.subir_foto", { foto: id, error: e });
       }
     }
   }
@@ -80,7 +81,7 @@ export async function leerArchivoConIA(datos: FormData): Promise<ResultadoLectur
     return { ...resto, cargas, avisos };
   } catch (e) {
     if (e instanceof SinPermiso) return { ok: false, error: e.message };
-    console.error("[importacion-ia]", e);
+    log.error("importacion_ia.lectura", { error: e });
     return { ok: false, error: "No pudimos leer el archivo. Intenta de nuevo." };
   }
 }

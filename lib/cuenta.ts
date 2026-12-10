@@ -1,3 +1,4 @@
+import { log } from "@/lib/observabilidad/log";
 import "server-only";
 
 import { cache } from "react";
@@ -52,7 +53,7 @@ export const getEstadoCuenta = cache(async (tenantId: string): Promise<EstadoCue
   for (const r of [tenant, suscripcion]) {
     if (r.error) {
       if (faltaLaTabla(r.error)) {
-        console.warn("[cuenta] Falta aplicar la migración de suscripciones; no se bloquea el acceso.");
+        log.warn("cuenta.falta_migracion_suscripciones");
         return SIN_MIGRAR;
       }
       throw r.error;
