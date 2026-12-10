@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { EstadoBadge } from "@/components/estado-badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { agruparPorCategoria } from "@/lib/portal/borrador";
-import { formatearCantidad } from "@/lib/portal/formato";
+import { formatearCantidad, formatearMoneda } from "@/lib/portal/formato";
 import type { PedidoVista } from "@/lib/portal/types";
 
 import { EncabezadoCategoria } from "@/components/pedido/encabezado-categoria";
@@ -13,6 +13,7 @@ import { EncabezadoCategoria } from "@/components/pedido/encabezado-categoria";
 /** Pedido ya enviado, en acordeón de solo lectura. */
 export function TarjetaPedido({ pedido, ordinal }: { pedido: PedidoVista; ordinal: number }) {
   const grupos = agruparPorCategoria(pedido.lineas, (l) => l.categoria);
+  const total = pedido.lineas.reduce((t, l) => t + l.subtotal, 0);
 
   return (
     <Collapsible className="group/pedido overflow-hidden rounded-2xl border bg-card transition-colors data-[state=open]:border-primary/40">
@@ -38,6 +39,13 @@ export function TarjetaPedido({ pedido, ordinal }: { pedido: PedidoVista; ordina
           <Dato titulo="Entrega" valor={pedido.entregaEtiqueta} />
           <Dato titulo="Productos" valor={String(pedido.lineas.length)} />
         </dl>
+
+        <p className="mt-3 flex items-baseline justify-between border-t pt-3">
+          <span className="text-xs tracking-wider text-muted-foreground uppercase">
+            Total estimado
+          </span>
+          <span className="text-lg font-bold tabular-nums">{formatearMoneda(total)}</span>
+        </p>
       </CollapsibleTrigger>
 
       <CollapsibleContent className="border-t">
@@ -52,6 +60,9 @@ export function TarjetaPedido({ pedido, ordinal }: { pedido: PedidoVista; ordina
                     {formatearCantidad(linea.cantidad)}
                   </span>
                   <span className="w-14 text-xs text-muted-foreground uppercase">{linea.unidad}</span>
+                  <span className="w-20 text-right text-sm text-muted-foreground tabular-nums">
+                    {formatearMoneda(linea.subtotal)}
+                  </span>
                 </li>
               ))}
             </ul>
