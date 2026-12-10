@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, Sparkles } from "lucide-react";
+import { ArrowRight, BellRing, Check, ChevronDown, FileSpreadsheet, Lightbulb, Sparkles } from "lucide-react";
 
 import { LogoPedidly } from "@/components/logo-pedidly";
 import { Audiencias } from "@/components/portada/audiencias";
@@ -19,6 +19,7 @@ import { PLANES } from "@/lib/planes";
  */
 
 const ENLACES = [
+  { href: "#ia", texto: "Con IA" },
   { href: "#equipo", texto: "Para tu equipo" },
   { href: "#como-funciona", texto: "Cómo funciona" },
   { href: "#rubros", texto: "Rubros" },
@@ -69,6 +70,25 @@ function Titulo({ etiqueta, titulo, texto }: { etiqueta: string; titulo: string;
   );
 }
 
+/** Lo que hace la IA, contado sin tecnicismos (sección #ia de la portada). */
+const IA = [
+  {
+    icono: Lightbulb,
+    titulo: "Pedido sugerido",
+    texto: "Aprende qué compra cada cliente y qué día, y le propone su pedido listo. Él solo ajusta y confirma.",
+  },
+  {
+    icono: FileSpreadsheet,
+    titulo: "Tu catálogo en minutos",
+    texto: "Sube tu Excel, PDF o Word y la IA saca productos, precios y unidades. Tú solo revisas.",
+  },
+  {
+    icono: BellRing,
+    titulo: "Recordatorios a tiempo",
+    texto: "Sabe qué día suele pedir cada cliente y le avisa por SMS si todavía no pidió.",
+  },
+];
+
 const ICONO_DEGRADADO =
   "grid place-items-center rounded-xl fondo-marino text-white shadow-md";
 
@@ -88,10 +108,14 @@ export default function Portada() {
         <ZonaCursor className="fondo-entrada">
           <section className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-2 lg:pb-28 lg:pt-20">
             <div className="text-center lg:text-left">
-              <p className="inline-flex items-center gap-2 rounded-full border bg-background/70 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur">
-                <Sparkles className="size-3.5 text-[var(--morado)]" aria-hidden />
-                {PRODUCTO.lema}
-              </p>
+              <a
+                href="#ia"
+                className="group inline-flex items-center gap-2 rounded-full border bg-background/70 py-1 pr-3 pl-1 text-xs font-medium shadow-sm backdrop-blur transition-colors hover:border-[var(--azul)]"
+              >
+                <span className="fondo-marino rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide">IA</span>
+                <span className="text-muted-foreground group-hover:text-foreground">Pedidos sugeridos y catálogo automático</span>
+                <ArrowRight className="size-3 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </a>
               <h1 className="mt-6 text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
                 Tus clientes piden solos. <span className="texto-degradado">Tú solo despachas.</span>
               </h1>
@@ -134,6 +158,56 @@ export default function Portada() {
         </section>
 
         <SeguirBrillo>
+          {/* Inteligencia Artificial */}
+          <section id="ia" className="scroll-mt-16 px-4 pt-20 sm:px-6 lg:pt-28">
+            <Aparecer className="fondo-marino relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 py-12 shadow-xl sm:px-10 lg:px-14 lg:py-16">
+              {/* Halo de color detrás del título. */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -top-24 -left-24 size-80 rounded-full bg-[var(--morado)] opacity-30 blur-3xl"
+              />
+              <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+                <div>
+                  <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-widest uppercase ring-1 ring-white/20">
+                    <Sparkles className="size-3.5" aria-hidden />
+                    Inteligencia Artificial
+                  </p>
+                  <h2 className="mt-5 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
+                    {PRODUCTO.lema}
+                  </h2>
+                  <p className="mt-4 max-w-md text-lg text-pretty text-white/75">
+                    Pedidly aprende cómo compra cada cliente y hace por ti el trabajo repetitivo.
+                  </p>
+                  <Button asChild size="lg" className="mt-8 bg-white bg-none! text-[#001c6b] hover:bg-white/90">
+                    <Link href="/registro">
+                      Probar Pedidly <ArrowRight aria-hidden />
+                    </Link>
+                  </Button>
+                </div>
+                <ul className="grid gap-3">
+                  {IA.map((f, i) => {
+                    const Icono = f.icono;
+                    return (
+                      <li key={f.titulo}>
+                        <Aparecer retraso={i * 110}>
+                          <div className="flex gap-4 rounded-2xl bg-white/[0.07] p-5 ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-white/[0.11]">
+                            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-[#001c6b]">
+                              <Icono className="size-5" aria-hidden />
+                            </span>
+                            <div>
+                              <h3 className="font-semibold">{f.titulo}</h3>
+                              <p className="mt-1 text-sm text-white/70">{f.texto}</p>
+                            </div>
+                          </div>
+                        </Aparecer>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </Aparecer>
+          </section>
+
           {/* Para tu equipo (marketing por público) */}
           <section id="equipo" className="scroll-mt-16 px-4 py-20 sm:px-6 lg:py-28">
             <Titulo
