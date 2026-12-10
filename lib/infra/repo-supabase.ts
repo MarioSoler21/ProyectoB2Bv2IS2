@@ -5,6 +5,8 @@
  * (service_role, bypassa RLS). Solo usar desde código de servidor.
  */
 
+import { condicionesCliente } from "@/lib/data/condiciones-cliente";
+import { aplicarCondiciones } from "@/lib/domain/condiciones-cliente";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ProductoCatalogo } from "@/lib/domain/pedido";
 import type {
@@ -17,17 +19,14 @@ export function repoSupabase(): PedidoRepository {
   const supabase = createAdminClient();
 
   return {
-    async catalogoActivo(tenantId: string): Promise<ProductoCatalogo[]> {
-      const { data, error } = await supabase
-        .from("productos")
-        .select("id, precio")
-        .eq("tenant_id", tenantId)
-        .eq("activo", true);
+    async catalogoActivo(tenantId: string, clienteId: number): Promise<ProductoCatalogo[]> {
+      const [{ data, error }, condiciones] = await Promise.all([
+        supabase.from("productos").select("id, precio").eq("tenant_id", tenantId).eq("activo", true),
+        condicionesCliente(tenantId, clienteId),
+      ]);
       if (error) throw error;
-      return (data ?? []).map((p) => ({
-        id: Number(p.id),
-        precio: Number(p.precio),
-      }));
+      const lista = (data ?? []).map((p) => ({ id: Number(p.id), precio: Number(p.precio) }));
+      return aplicarCondiciones(lista, condiciones);
     },
 
     async guardar(pedido: NuevoPedido): Promise<PedidoGuardado> {

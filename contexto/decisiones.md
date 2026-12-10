@@ -5,6 +5,25 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Todos entran a /home; en el celular, pestañas abajo — 2026-12-10
+- Al entrar se va siempre a /home (antes, a la primera sección del rol).
+  Siguen antes los pasos obligatorios: suscripción, bienvenida e importar
+  catálogo si es admin sin productos.
+- En pantallas chicas las listas largas del panel son tarjetas y la
+  navegación principal es una barra fija abajo; el menú de arriba queda
+  para cuenta y cerrar sesión.
+- **Por qué:** la app se usa sobre todo desde el celular (vendedores en
+  ruta, bodega).
+
+### Precio por cliente: especial > descuento general > lista — 2026-12-10
+- Cada cliente puede tener un descuento general y, por producto, un precio
+  especial o el producto oculto. Se guardan solo las excepciones.
+- El precio se resuelve en el servidor con la misma regla en portal,
+  vendedor y despacho; un pedido ya hecho conserva el precio pactado.
+- **Por qué:** en distribución B2B cada cliente negocia distinto; con
+  excepciones sobre el catálogo único no hay que mantener listas de precios
+  enteras, y sin la migración todo sigue funcionando a precio de lista.
+
 ### Recordatorios por SMS: Twilio por REST y cron en GitHub Actions — 2026-12-10
 - El SMS sale por la API REST de Twilio con `fetch` (sin SDK) y lo dispara un
   workflow de GitHub Actions cada hora; sin credenciales el envío es simulado.

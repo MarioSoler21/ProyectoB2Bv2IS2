@@ -43,14 +43,15 @@ export function OfertaSugerido({
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
         <Lightbulb className="size-5 shrink-0 text-suggestion" aria-hidden />
-        <div className="min-w-0 flex-1">
+        {/* min-w-48: en el celular los botones bajan a su propia línea en vez de apretar el texto. */}
+        <div className="min-w-48 flex-1">
           <p className="text-sm font-semibold">
             {titulo} · {lineas.length} {lineas.length === 1 ? "producto" : "productos"} ·{" "}
             <span className="tabular-nums">{moneda.format(total)}</span>
           </p>
           <p className="text-xs text-muted-foreground">{detalle}</p>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="ml-auto flex shrink-0 gap-2">
           <Button
             type="button"
             variant="ghost"

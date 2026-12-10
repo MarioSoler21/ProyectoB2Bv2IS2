@@ -7,13 +7,13 @@ import type { CSSProperties } from "react";
  */
 export const PRODUCTO = {
   nombre: "Pedidly",
-  lema: "Pedidos B2B para distribuidoras",
+  lema: "Usa Inteligencia Artificial para impulsar tu negocio",
 } as const;
 
 /** Lo que se muestra cuando el tenant no configuró su propia marca. */
 export const BRANDING_DEFAULTS = {
   nombreApp: PRODUCTO.nombre,
-  subtituloApp: "Pedidos B2B",
+  subtituloApp: "",
 } as const;
 
 export type TenantBranding = {

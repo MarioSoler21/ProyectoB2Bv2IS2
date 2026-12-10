@@ -17,8 +17,9 @@ export function EncabezadoPortal({ cliente, productosEnPedido, onAbrirCarrito }:
   const { branding } = cliente;
 
   return (
-    <header className="border-b">
-      <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 pt-5 pb-4">
+    // Marco azul de Pedidly (.marco-pedidly en globals.css) para reconocer la marca.
+    <header className="px-3 pt-3 sm:px-4">
+      <div className="marco-pedidly mx-auto flex max-w-2xl items-center gap-3 rounded-2xl px-4 pt-5 pb-4">
         <BrandLogo logoUrl={branding.logoUrl} nombre={branding.nombreApp} />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl leading-tight font-bold uppercase sm:text-2xl">

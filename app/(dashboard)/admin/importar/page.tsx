@@ -14,7 +14,7 @@ export default async function ImportarPage() {
   const sesion = await exigirPermiso("administrar");
 
   return (
-    <main className="p-6 lg:p-8">
+    <main className="p-4 sm:p-6 lg:p-8">
       <AdminTabs />
       <ZonaCursor className="tema-entrada fondo-entrada -mx-2 rounded-3xl px-2 py-4 sm:-mx-4 sm:px-4">
         <div className="mx-auto max-w-4xl space-y-6">

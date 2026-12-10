@@ -451,7 +451,7 @@ export function ImportadorMultiple({ siguiente }: Props) {
       )}
 
       {(totalAGuardar > 0 || guardando) && (
-        <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl bg-card p-3 shadow-lg ring-1 ring-primary/30">
+        <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl bg-card p-3 shadow-lg ring-1 ring-primary/30">
           <div className="flex flex-wrap items-center gap-1.5">
             {aGuardar
               .filter((g) => g.n > 0)

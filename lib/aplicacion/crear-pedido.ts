@@ -35,7 +35,7 @@ export async function crearPedido(
   repo: PedidoRepository,
   { tenantId, clienteId, zonaId, vendedorId, empleadoId, origen, cantidades }: CrearPedidoInput,
 ): Promise<PedidoGuardado> {
-  const catalogo = await repo.catalogoActivo(tenantId);
+  const catalogo = await repo.catalogoActivo(tenantId, clienteId);
   const lineas = armarLineas(catalogo, cantidades);
 
   if (lineas.length === 0) throw new Error(ERROR_SIN_LINEAS);

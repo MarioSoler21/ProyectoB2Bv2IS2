@@ -7,6 +7,8 @@ _Última actualización: 2026-12-09_
 
 ## Auditoría de UX (2026-12-10)
 - [ ] Aplicar en producción `20261210100001_limpiar_textos_null.sql`.
+- [ ] Aplicar en producción `20261213100001_condiciones_por_cliente.sql`
+  (precios y productos por cliente).
 - [ ] Siguientes de la auditoría: fusionar duplicados (clientes, productos,
   categorías), total y productos en tarjetas de Despacho, carrito móvil
   (nombres en 2 líneas, deshacer ✕), login (sin "Microsoft", recuperar

@@ -51,7 +51,7 @@ export default async function PedidoSugeridoPage({
   });
 
   return (
-    <main className="p-6 lg:p-8">
+    <main className="p-4 sm:p-6 lg:p-8">
       <AdminTabs />
       <Link
         href="/admin/clientes"
