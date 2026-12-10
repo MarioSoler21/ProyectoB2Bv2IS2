@@ -209,3 +209,18 @@ test("completarConExistentes: costo y stock mínimo vacíos no pisan lo que ya h
     ],
   );
 });
+
+test("'null', 'N/A' y '-' en un campo opcional cuentan como vacío", () => {
+  const r = prepararImportacion(
+    "clientes",
+    "nombre_negocio;telefono;zona;direccion\nTienda Uno;null;NULL;-\nTienda Dos;N/A;Centro;Col. Las Flores",
+  );
+  assert.equal(r.errorGeneral, null);
+  const [uno, dos] = r.filas;
+  assert.equal(uno.telefono, null);
+  assert.equal(uno.zona, null);
+  assert.equal(uno.direccion, null);
+  assert.equal(dos.telefono, null);
+  assert.equal(dos.zona, "Centro");
+  assert.equal(dos.direccion, "Col. Las Flores");
+});

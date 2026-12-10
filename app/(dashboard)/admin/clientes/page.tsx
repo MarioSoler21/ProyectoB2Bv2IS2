@@ -1,6 +1,8 @@
 import { exigirPermiso } from "@/lib/auth/acceso";
 import { listClientes, listVendedores, listZonas } from "@/lib/data/admin";
 import { TIPO_CLIENTE_LABEL } from "@/lib/admin-labels";
+import { coincideConsulta } from "@/lib/filtro-texto";
+import { BuscadorUrl } from "@/components/buscador-url";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 
@@ -20,9 +22,14 @@ import { ClienteDialog } from "./cliente-dialog";
 import { TokenCell } from "./token-cell";
 import { setActivoCliente } from "./actions";
 
-export default async function ClientesAdminPage() {
+export default async function ClientesAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
   const tenant = await exigirPermiso("administrar");
-  const [clientes, zonas, vendedores] = await Promise.all([
+  const [todos, zonas, vendedores] = await Promise.all([
     listClientes(tenant.id),
     listZonas(tenant.id),
     listVendedores(tenant.id),
@@ -30,7 +37,19 @@ export default async function ClientesAdminPage() {
 
   const zonaNombre = new Map(zonas.map((z) => [z.id, z.nombre]));
   const vendedorNombre = new Map(vendedores.map((v) => [v.id, v.nombre]));
-  const sinVendedor = clientes.filter((c) => c.activo && c.vendedor_id === null).length;
+  const clientes = todos.filter((c) =>
+    coincideConsulta(
+      [
+        c.nombre_negocio,
+        c.nombre_contacto,
+        c.telefono,
+        c.zona_id ? zonaNombre.get(c.zona_id) : null,
+        c.vendedor_id ? vendedorNombre.get(c.vendedor_id) : "sin asignar",
+      ],
+      q,
+    ),
+  );
+  const sinVendedor = todos.filter((c) => c.activo && c.vendedor_id === null).length;
 
   return (
     <main className="p-6 lg:p-8">
@@ -41,12 +60,18 @@ export default async function ClientesAdminPage() {
             Clientes
           </h1>
           <p className="text-sm text-muted-foreground">
-            {clientes.length} en {tenant.nombreEmpresa}
+            {q ? `${clientes.length} de ${todos.length}` : todos.length} en {tenant.nombreEmpresa}
             {sinVendedor > 0 && ` · ${sinVendedor} activos sin vendedor (ningún vendedor los ve)`}
           </p>
         </div>
         <ClienteDialog zonas={zonas} vendedores={vendedores} />
       </div>
+
+      <BuscadorUrl
+        etiqueta="Buscar cliente"
+        placeholder="Buscar por negocio, contacto, teléfono, zona o vendedor…"
+        className="mb-4"
+      />
 
       <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
         <Table>
@@ -69,7 +94,7 @@ export default async function ClientesAdminPage() {
                   colSpan={8}
                   className="py-8 text-center text-sm text-muted-foreground"
                 >
-                  Sin clientes todavía.
+                  {q ? `Ningún cliente coincide con «${q}».` : "Sin clientes todavía."}
                 </TableCell>
               </TableRow>
             )}
@@ -102,7 +127,7 @@ export default async function ClientesAdminPage() {
                   )}
                 </TableCell>
                 <TableCell>
-                  <TokenCell id={c.id} token={c.token_unico} />
+                  <TokenCell id={c.id} token={c.token_unico} nombre={c.nombre_negocio} />
                 </TableCell>
                 <TableCell>
                   <ActivoToggle

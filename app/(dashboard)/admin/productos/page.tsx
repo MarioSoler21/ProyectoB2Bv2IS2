@@ -1,6 +1,8 @@
 import { exigirPermiso } from "@/lib/auth/acceso";
 import { listProductos, listCategorias } from "@/lib/data/admin";
 import { money } from "@/lib/admin-labels";
+import { coincideConsulta } from "@/lib/filtro-texto";
+import { BuscadorUrl } from "@/components/buscador-url";
 import {
   Table,
   TableBody,
@@ -16,14 +18,25 @@ import { ProductoDialog } from "./producto-dialog";
 import { setActivoProducto } from "./actions";
 import { MovimientoStockDialog } from "./movimiento-stock-dialog";
 
-export default async function ProductosAdminPage() {
+export default async function ProductosAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
   const tenant = await exigirPermiso("administrar");
-  const [productos, categorias] = await Promise.all([
+  const [todos, categorias] = await Promise.all([
     listProductos(tenant.id),
     listCategorias(tenant.id),
   ]);
 
   const catNombre = new Map(categorias.map((c) => [c.id, c.nombre]));
+  const productos = todos.filter((p) =>
+    coincideConsulta(
+      [p.sku, p.nombre, p.categoria_id ? catNombre.get(p.categoria_id) : "sin categoría"],
+      q,
+    ),
+  );
 
   return (
     <main className="p-6 lg:p-8">
@@ -34,11 +47,17 @@ export default async function ProductosAdminPage() {
             Productos
           </h1>
           <p className="text-sm text-muted-foreground">
-            {productos.length} en {tenant.nombreEmpresa}
+            {q ? `${productos.length} de ${todos.length}` : todos.length} en {tenant.nombreEmpresa}
           </p>
         </div>
         <ProductoDialog categorias={categorias} />
       </div>
+
+      <BuscadorUrl
+        etiqueta="Buscar producto"
+        placeholder="Buscar por nombre, código o categoría…"
+        className="mb-4"
+      />
 
       <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
         <Table>
@@ -63,7 +82,7 @@ export default async function ProductosAdminPage() {
                   colSpan={8}
                   className="py-8 text-center text-sm text-muted-foreground"
                 >
-                  Sin productos todavía.
+                  {q ? `Ningún producto coincide con «${q}».` : "Sin productos todavía."}
                 </TableCell>
               </TableRow>
             )}

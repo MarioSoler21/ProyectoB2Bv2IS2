@@ -115,10 +115,18 @@ export type FilaDe<T extends TipoImportacion> = T extends "productos"
 type Valores = Record<string, string>;
 type Conversion<F> = { fila: F | null; errores: string[] };
 
-const vacioANull = (v: string | undefined) => {
+/**
+ * Lo que en un archivo (o en la respuesta de la IA) quiere decir "no hay dato".
+ * Sin esto, el texto "null" terminaba guardado y se veía tal cual en pantalla.
+ */
+const MARCAS_DE_VACIO = new Set(["null", "undefined", "none", "nan", "n/a", "na", "-", "--", "s/n"]);
+
+export function esVacio(v: string | null | undefined): boolean {
   const s = (v ?? "").trim();
-  return s === "" ? null : s;
-};
+  return s === "" || MARCAS_DE_VACIO.has(s.toLowerCase());
+}
+
+const vacioANull = (v: string | undefined) => (esVacio(v) ? null : (v ?? "").trim());
 
 const sinTildes = (v: string) =>
   v

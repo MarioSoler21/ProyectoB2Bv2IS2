@@ -11,16 +11,21 @@ import {
 import { exigirPermiso } from "@/lib/auth/acceso";
 import { puede } from "@/lib/auth/permisos";
 import { getCartera } from "@/lib/data/catalogo";
+import { coincideConsulta } from "@/lib/filtro-texto";
+import { BuscadorUrl } from "@/components/buscador-url";
 
 export default async function MisClientesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ creado?: string }>;
+  searchParams: Promise<{ creado?: string; q?: string }>;
 }) {
-  const { creado } = await searchParams;
+  const { creado, q } = await searchParams;
   const numeroCreado = /^\d+$/.test(creado ?? "") ? creado : null;
   const tenant = await exigirPermiso("tomar_pedidos");
-  const clientes = await getCartera(tenant);
+  const cartera = await getCartera(tenant);
+  const clientes = cartera.filter((c) =>
+    coincideConsulta([c.nombre_negocio, c.nombre_contacto, c.telefono], q),
+  );
   const veTodos = puede(tenant.rol, "ver_todos_los_clientes");
 
   return (
@@ -47,7 +52,19 @@ export default async function MisClientesPage({
         </p>
       )}
 
-      {clientes.length === 0 ? (
+      {cartera.length > 0 && (
+        <BuscadorUrl
+          etiqueta="Buscar cliente"
+          placeholder="Buscar por negocio, contacto o teléfono…"
+          className="mb-4"
+        />
+      )}
+
+      {cartera.length > 0 && clientes.length === 0 ? (
+        <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
+          Ningún cliente coincide con «{q}».
+        </div>
+      ) : clientes.length === 0 ? (
         <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
           {veTodos
             ? "Todavía no hay clientes activos. Agrégalos en Admin → Clientes."

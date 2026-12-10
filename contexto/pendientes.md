@@ -5,6 +5,27 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-09_
 
+## Auditoría de UX (2026-12-10)
+- [ ] Aplicar en producción `20261210100001_limpiar_textos_null.sql`.
+- [ ] Siguientes de la auditoría: fusionar duplicados (clientes, productos,
+  categorías), total y productos en tarjetas de Despacho, carrito móvil
+  (nombres en 2 líneas, deshacer ✕), login (sin "Microsoft", recuperar
+  contraseña), fechas dd/mm en Descargas, ocultar "Modo de prueba".
+
+## Entrega de Ingeniería de Software II (auditoría 2026-12-10)
+- [ ] SonarCloud en OK: `npm ci --ignore-scripts` y npx con versión en
+  `ci.yml`; `Dockerfile` sin glob y con `--ignore-scripts`; SSRF en
+  `servicios/importacion-ia/src/main.ts:41`; 2 smells.
+- [ ] `docs/bitacora-ia.md` con SHAs `550576b`, `10cd9f2`, `e467aff`.
+- [ ] Presentación HTML (8 secciones, 700+ palabras, 3 visuales) + usuario
+  demo con 4 pasos.
+- [ ] README real (hoy es la plantilla de create-next-app).
+- [ ] Branch protection en `main` exigiendo el check de CI.
+- [ ] Observabilidad: logs JSON, métricas (Vercel Analytics) y alerta de
+  `/api/health`.
+- [ ] Opcional: E2E con Playwright; renombrar ADRs a `ADR-001-…`; regenerar
+  `db-export.json` si se entrega después del 17/01/2027.
+
 ## Fotos y catálogo del portal (en producción desde PR #19 y #20)
 - [x] Migración `20261209100001_imagenes_productos.sql` aplicada.
 - [x] Microservicio redesplegado en Render y app en Vercel; probado en
