@@ -5,6 +5,13 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Admin sin catálogo: redirigir al entrar, no bloquear el panel — 2026-12-10
+- Al entrar (login o Inicio) el admin de una empresa sin productos va a
+  Importar con IA; en el resto del panel solo ve una franja de aviso.
+- **Por qué:** sin productos los clientes no pueden pedir, así que es lo
+  primero que hay que hacer; pero bloquear todo impediría cargar productos a
+  mano o configurar el equipo mientras tanto.
+
 ### Productos sin foto: ilustración en pantalla, no imagen guardada — 2026-12-10
 - Si un producto no tiene foto se dibuja un ícono con color según su tipo
   (nombre/categoría); no se generan ni suben imágenes a Storage.

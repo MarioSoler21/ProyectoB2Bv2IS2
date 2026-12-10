@@ -6,6 +6,17 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Sin catálogo, la app lleva al admin a Importar con IA
+- **Pedido:** que si la persona entra y todavía no cargó el catálogo, la app
+  la dirija a importarlo con IA.
+- **Hecho (rama `feat/redirigir-sin-catalogo`):** `EstadoCuenta` trae
+  `tieneCatalogo` (algún producto en el tenant). `destinoDeSesion` manda al
+  admin sin productos a `/admin/importar` al entrar (login, Google/Microsoft
+  y `/home`, que es a donde va la portada con sesión). No bloquea el resto
+  del panel: arriba aparece una franja ámbar "Subirlo con IA" y en Importar
+  un aviso con la opción de cargarlos a mano. Vendedor y despacho no se ven
+  afectados. La bienvenida sigue igual (va primero).
+
 ### Imagen genérica para productos sin foto
 - **Pedido:** que todos los productos tengan imagen, aunque sea genérica,
   para que no haya huecos en blanco.

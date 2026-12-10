@@ -5,8 +5,8 @@ import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Estado comercial de la empresa: si pagó la mensualidad y si ya hizo la carga
- * inicial de datos. Lo usan la sesión y las guardas de acceso.
+ * Estado comercial de la empresa: si pagó la mensualidad, si ya hizo la carga
+ * inicial de datos y si ya tiene catálogo. Lo usan la sesión y las guardas de acceso.
  */
 export type EstadoSuscripcion = "activa" | "pendiente" | "vencida" | "cancelada";
 
@@ -15,6 +15,8 @@ export type EstadoCuenta = {
   plan: string;
   venceEl: string | null;
   onboardingCompleto: boolean;
+  /** Si la empresa tiene al menos un producto cargado (activo o no). */
+  tieneCatalogo: boolean;
 };
 
 /**
@@ -30,6 +32,7 @@ const SIN_MIGRAR: EstadoCuenta = {
   plan: "basico",
   venceEl: null,
   onboardingCompleto: true,
+  tieneCatalogo: true,
 };
 
 function faltaLaTabla(error: { code?: string }) {
@@ -40,9 +43,10 @@ function faltaLaTabla(error: { code?: string }) {
 /** Memorizada por render: la sesión la precarga y después la reutiliza. */
 export const getEstadoCuenta = cache(async (tenantId: string): Promise<EstadoCuenta> => {
   const admin = createAdminClient();
-  const [tenant, suscripcion] = await Promise.all([
+  const [tenant, suscripcion, producto] = await Promise.all([
     admin.from("tenants").select("plan, onboarding_completado_at").eq("id", tenantId).maybeSingle(),
     admin.from("suscripciones").select("plan, estado, vence_el").eq("tenant_id", tenantId).maybeSingle(),
+    admin.from("productos").select("id").eq("tenant_id", tenantId).limit(1),
   ]);
 
   for (const r of [tenant, suscripcion]) {
@@ -67,5 +71,7 @@ export const getEstadoCuenta = cache(async (tenantId: string): Promise<EstadoCue
     plan: s?.plan ?? tenant.data?.plan ?? "basico",
     venceEl: s?.vence_el ?? null,
     onboardingCompleto: tenant.data?.onboarding_completado_at != null,
+    // Si la consulta falla no se manda a nadie a importar por error.
+    tieneCatalogo: producto.error ? true : producto.data.length > 0,
   };
 });

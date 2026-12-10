@@ -15,15 +15,20 @@ import { getSession, type Session } from "@/lib/session";
  * primero por la carga inicial de datos (/bienvenida).
  */
 
+/** Donde se importa el catálogo con IA. */
+export const RUTA_IMPORTAR = "/admin/importar";
+
 /**
- * Adónde mandar a alguien que acaba de entrar: a pagar, a la carga inicial o a
- * su sección principal.
+ * Adónde mandar a alguien que acaba de entrar: a pagar, a la carga inicial, a
+ * importar el catálogo (admin de una empresa sin productos) o a su sección
+ * principal. Lo de importar solo se aplica al entrar: no bloquea el resto del
+ * panel, por si prefiere cargar productos a mano.
  */
 export function destinoDeSesion(sesion: Session): string {
   if (sesion.cuenta.suscripcion !== "activa") return "/suscripcion";
-  if (!sesion.cuenta.onboardingCompleto && puede(sesion.rol, "administrar")) {
-    return "/bienvenida";
-  }
+  const esAdmin = puede(sesion.rol, "administrar");
+  if (!sesion.cuenta.onboardingCompleto && esAdmin) return "/bienvenida";
+  if (!sesion.cuenta.tieneCatalogo && esAdmin) return RUTA_IMPORTAR;
   return inicioDeRol(sesion.rol);
 }
 

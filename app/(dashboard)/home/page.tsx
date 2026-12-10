@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   Users,
   Truck,
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/card";
 import { ROL_LABEL } from "@/lib/admin-labels";
 import { seccionesPermitidas, type HrefSeccion } from "@/lib/auth/permisos";
-import { exigirSesion } from "@/lib/auth/acceso";
+import { destinoDeSesion, exigirSesion, RUTA_IMPORTAR } from "@/lib/auth/acceso";
 
 const ACCESOS: Record<HrefSeccion, { label: string; desc: string; icon: LucideIcon }> = {
   "/mis-clientes": { label: "Mis clientes", desc: "Tu cartera y nuevo pedido", icon: Users },
@@ -29,6 +30,9 @@ const ACCESOS: Record<HrefSeccion, { label: string; desc: string; icon: LucideIc
 
 export default async function HomePage() {
   const sesion = await exigirSesion();
+  // /home es la puerta de entrada (la portada manda aquí a quien ya tiene sesión):
+  // el admin de una empresa sin productos va primero a cargar el catálogo.
+  if (destinoDeSesion(sesion) === RUTA_IMPORTAR) redirect(RUTA_IMPORTAR);
 
   const secciones = seccionesPermitidas(sesion.rol);
 
