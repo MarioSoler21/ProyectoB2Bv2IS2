@@ -7,7 +7,6 @@ import {
   BarChart3,
   Download,
   ArrowRight,
-  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 
@@ -18,7 +17,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ROL_LABEL } from "@/lib/admin-labels";
-import { PRODUCTO } from "@/lib/branding";
 import { seccionesPermitidas, type HrefSeccion } from "@/lib/auth/permisos";
 import { destinoDeSesion, exigirSesion, RUTA_IMPORTAR } from "@/lib/auth/acceso";
 
@@ -48,18 +46,6 @@ export default async function HomePage() {
           {sesion.nombreEmpresa} · {ROL_LABEL[sesion.rol] ?? sesion.rol}
         </p>
       </div>
-
-      <p className="marco-pedidly mb-6 flex items-center gap-3 rounded-xl px-4 py-3 text-sm">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[oklch(0.55_0.2_258)] text-white">
-          <Sparkles className="size-4" aria-hidden />
-        </span>
-        <span>
-          <span className="font-semibold">{PRODUCTO.lema}.</span>{" "}
-          <span className="text-muted-foreground">
-            Pedidly sugiere pedidos con tu historial y lee tu catálogo desde una foto o un Excel.
-          </span>
-        </span>
-      </p>
 
       {secciones.length === 0 ? (
         <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">

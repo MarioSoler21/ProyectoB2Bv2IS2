@@ -6,6 +6,16 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Lema de IA: fuera de /home, sección propia en la portada
+- **Pedido:** el aviso de IA no va dentro de /home sino en la página web
+  informativa, y mejor diseñado.
+- **Hecho (rama `feat/ia-en-portada`):** se quitó el aviso de /home. En la
+  portada, sección `#ia` (tarjeta marino con el lema como título y tres
+  puntos: pedido sugerido, catálogo con IA y recordatorios por SMS), enlace
+  "Con IA" en el menú y la insignia del inicio ("IA · Pedidos sugeridos y
+  catálogo automático") lleva a esa sección. Se corrigió el texto: el
+  importador acepta Excel, PDF, Word y CSV, no fotos.
+
 ### Foto con cámara, entrada a /home, lema de IA y vista móvil
 - **Pedido:** tomar foto del producto desde el celular para su SKU; mensaje
   "usa Inteligencia Artificial para impulsar tu negocio"; quitar "Pedidos
