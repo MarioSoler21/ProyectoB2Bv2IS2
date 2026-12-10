@@ -27,10 +27,13 @@ export function ClienteDialog({
   cliente,
   zonas,
   vendedores,
+  recibeRecordatorios,
 }: {
   cliente?: ClienteRow;
   zonas: Opcion[];
   vendedores: Opcion[];
+  /** undefined = la migración de recordatorios no está aplicada: no se muestra. */
+  recibeRecordatorios?: boolean;
 }) {
   const editar = !!cliente;
   const zonaOpts = zonas.map((z) => ({ value: String(z.id), label: z.nombre }));
@@ -128,6 +131,13 @@ export function ClienteDialog({
             label="Activo"
             defaultChecked={cliente?.activo ?? true}
           />
+          {recibeRecordatorios !== undefined && (
+            <SwitchField
+              name="recibir_recordatorios"
+              label="Recordatorios por SMS"
+              defaultChecked={recibeRecordatorios}
+            />
+          )}
         </>
       )}
     </EntityDialog>

@@ -12,6 +12,13 @@ _Última actualización: 2026-12-09_
   (nombres en 2 líneas, deshacer ✕), login (sin "Microsoft", recuperar
   contraseña), fechas dd/mm en Descargas, ocultar "Modo de prueba".
 
+## Recordatorios por SMS (rama `feat/recordatorios-sms`)
+- [ ] Aplicar `20261211100001_recordatorios_sms.sql` en Supabase.
+- [ ] `CRON_SECRET` en Vercel y en GitHub (Secrets → Actions).
+- [ ] Probar en modo simulado (Configuración → encender → ver "Simulado").
+- [ ] Cuenta de Twilio + número con SMS; `TWILIO_*` en Vercel.
+- [ ] Opcional: WhatsApp como segundo canal; reintentar los fallidos.
+
 ## Entrega de Ingeniería de Software II (auditoría 2026-12-10)
 - [x] SonarCloud: las 8 vulnerabilidades y 2 smells corregidos en PR
   `feat/cumplimiento-is2`. Falta confirmar el gate en OK después del merge.

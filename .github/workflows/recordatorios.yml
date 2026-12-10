@@ -1,0 +1,37 @@
+name: Recordatorios SMS
+
+# Cada hora (minuto 5) le pide a la app que mande los recordatorios por SMS
+# de "hoy es tu día de pedido". La app decide a qué empresas les toca según la
+# hora que eligió cada una (hora de Honduras) y nunca manda dos veces el
+# mismo día al mismo cliente. Necesita el secreto CRON_SECRET en GitHub
+# (Settings → Secrets and variables → Actions) con el mismo valor que en Vercel.
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  enviar:
+    name: Enviar recordatorios
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Llamar /api/cron/recordatorios
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          URL_CRON: https://www.pedidly.app/api/cron/recordatorios
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::warning title=Falta CRON_SECRET::Configura el secreto CRON_SECRET para activar los recordatorios."
+            exit 0
+          fi
+          respuesta=$(curl -sS --max-time 90 -w "\n%{http_code}" -H "Authorization: Bearer $CRON_SECRET" "$URL_CRON")
+          codigo=$(echo "$respuesta" | tail -n1)
+          echo "$respuesta" | head -n -1
+          if [ "$codigo" != "200" ]; then
+            echo "::error title=Recordatorios fallaron::La app respondió $codigo"
+            exit 1
+          fi

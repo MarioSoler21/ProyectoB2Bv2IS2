@@ -133,6 +133,20 @@ export const tenantConfigSchema = z.object({
   color_sidebar: hexOpcional,
 });
 
+/** Recordatorios por SMS (Admin → Configuración). Horas: ver HORA_MINIMA/HORA_MAXIMA del dominio. */
+export const recordatoriosSchema = z.object({
+  recordatorios_activo: booleano,
+  recordatorios_hora: z.coerce
+    .number()
+    .int("Inválido")
+    .min(6, "Desde las 6:00")
+    .max(19, "Hasta las 19:00"),
+  recordatorios_mensaje: textoOpcional.refine(
+    (v) => v === null || v.length <= 300,
+    "Máximo 300 caracteres",
+  ),
+});
+
 export type FormState = {
   ok: boolean;
   error?: string;

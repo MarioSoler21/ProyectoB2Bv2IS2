@@ -1,5 +1,6 @@
 import { exigirPermiso } from "@/lib/auth/acceso";
 import { listClientes, listVendedores, listZonas } from "@/lib/data/admin";
+import { clientesSinRecordatorios } from "@/lib/data/recordatorios";
 import { TIPO_CLIENTE_LABEL } from "@/lib/admin-labels";
 import { coincideConsulta } from "@/lib/filtro-texto";
 import { BuscadorUrl } from "@/components/buscador-url";
@@ -29,10 +30,11 @@ export default async function ClientesAdminPage({
 }) {
   const { q } = await searchParams;
   const tenant = await exigirPermiso("administrar");
-  const [todos, zonas, vendedores] = await Promise.all([
+  const [todos, zonas, vendedores, sinRecordatorios] = await Promise.all([
     listClientes(tenant.id),
     listZonas(tenant.id),
     listVendedores(tenant.id),
+    clientesSinRecordatorios(tenant.id),
   ]);
 
   const zonaNombre = new Map(zonas.map((z) => [z.id, z.nombre]));
@@ -146,7 +148,12 @@ export default async function ClientesAdminPage({
                     >
                       <CalendarDays />
                     </Link>
-                    <ClienteDialog cliente={c} zonas={zonas} vendedores={vendedores} />
+                    <ClienteDialog
+                      cliente={c}
+                      zonas={zonas}
+                      vendedores={vendedores}
+                      recibeRecordatorios={sinRecordatorios ? !sinRecordatorios.has(c.id) : undefined}
+                    />
                   </div>
                 </TableCell>
               </TableRow>

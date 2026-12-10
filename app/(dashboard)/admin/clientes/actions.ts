@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { faltaMigracion } from "@/lib/infra/repo-recordatorios-supabase";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, parseId, pgErrorState } from "@/lib/admin-action-utils";
 import { parseForm, clienteSchema, type FormState } from "@/lib/validation/admin";
@@ -67,6 +68,17 @@ export async function actualizarCliente(
     .eq("id", id)
     .eq("tenant_id", tenant.id);
   if (error) return pgErrorState(error);
+
+  // Va aparte: si la migración de recordatorios no está aplicada, el resto se guarda igual.
+  const recordatorios = formData.get("recibir_recordatorios");
+  if (recordatorios === "true" || recordatorios === "false") {
+    const { error: errorRec } = await supabase
+      .from("clientes")
+      .update({ recibir_recordatorios: recordatorios === "true" })
+      .eq("id", id)
+      .eq("tenant_id", tenant.id);
+    if (errorRec && !faltaMigracion(errorRec)) return pgErrorState(errorRec);
+  }
 
   revalidatePath("/admin/clientes");
   revalidatePath("/mis-clientes");
