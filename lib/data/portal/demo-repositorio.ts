@@ -96,8 +96,8 @@ const PLANTILLAS_DEMO = new Map<number, LineaPedido[]>([
 type AlmacenDemo = { pedidos: PedidoEnviado[]; siguienteNumero: number };
 
 function aLineaEnviada(producto: ProductoPortal, cantidad: number): LineaPedidoEnviado {
-  const { sku, nombre, unidad, categoria } = producto;
-  return { sku, nombre, unidad, categoria, cantidad };
+  const { sku, nombre, unidad, categoria, precio } = producto;
+  return { sku, nombre, unidad, categoria, cantidad, subtotal: cantidad * precio };
 }
 
 function pedidoInicial(): PedidoEnviado {

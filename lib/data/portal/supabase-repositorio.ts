@@ -36,6 +36,7 @@ type FilaPedido = {
   notas: string | null;
   pedido_items: {
     cantidad: number | string;
+    subtotal: number | string;
     productos: Omit<FilaProducto, "id" | "precio" | "stock_actual"> | null;
   }[];
 };
@@ -54,6 +55,7 @@ function aPedido(fila: FilaPedido): PedidoEnviado {
       unidad: item.productos?.unidad_medida ?? "",
       categoria: item.productos?.categorias_producto?.nombre ?? SIN_CATEGORIA,
       cantidad: Number(item.cantidad),
+      subtotal: Number(item.subtotal),
     })),
   };
 }
@@ -88,7 +90,7 @@ export const supabasePortalRepositorio: PortalRepositorio = {
       .from("pedidos")
       .select(
         `id, numero_pedido, fecha_entrega, estado, created_at, notas,
-         pedido_items ( cantidad, productos ( sku, nombre, unidad_medida, categorias_producto ( nombre ) ) )`,
+         pedido_items ( cantidad, subtotal, productos ( sku, nombre, unidad_medida, categorias_producto ( nombre ) ) )`,
       )
       .eq("tenant_id", cliente.tenantId)
       .eq("cliente_id", cliente.id)

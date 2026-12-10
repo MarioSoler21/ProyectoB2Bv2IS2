@@ -6,6 +6,13 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Portal: total estimado en la tarjeta del pedido enviado
+- **Pedido:** que la tarjeta de un pedido ya hecho muestre el total estimado.
+- **Hecho (rama `feat/total-tarjeta-pedido`):** `LineaPedidoEnviado` trae
+  `subtotal` (de `pedido_items.subtotal`, el precio guardado al pedir). La
+  tarjeta muestra "Total estimado" debajo de los datos y, al abrirla, el
+  subtotal de cada línea. 74/74 tests.
+
 ### Portal del cliente: carrito en tabla y menos texto
 - **Pedido:** que al tocar el carrito de arriba salga el pedido en tabla,
   editable, y se envíe desde ahí; más sencillo y con menos texto de ayuda.

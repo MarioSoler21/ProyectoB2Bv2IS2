@@ -35,6 +35,8 @@ export type LineaPedidoEnviado = {
   unidad: string;
   categoria: string;
   cantidad: number;
+  /** Cantidad × precio guardado al pedir (no cambia si después sube el precio). */
+  subtotal: number;
 };
 
 export type PedidoEnviado = {
