@@ -1,22 +1,45 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 import { Copy, RefreshCw, Loader2 } from "lucide-react";
 
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import type { FormState } from "@/lib/validation/admin";
 import { regenerarTokenCliente } from "./actions";
 
 const initial: FormState = { ok: false };
 
-export function TokenCell({ id, token }: { id: number; token: string }) {
+export function TokenCell({
+  id,
+  token,
+  nombre,
+}: {
+  id: number;
+  token: string;
+  /** Nombre del negocio, para que la confirmación diga de quién es el link. */
+  nombre: string;
+}) {
   const [state, formAction] = useActionState(regenerarTokenCliente, initial);
+  const [confirmando, setConfirmando] = useState(false);
 
   useEffect(() => {
-    if (state.ok) toast.success("Token regenerado. El link anterior dejó de servir.");
-    else if (state.error) toast.error(state.error);
+    if (state.ok) {
+      toast.success("Link nuevo listo. El anterior dejó de servir.");
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setConfirmando(false);
+    } else if (state.error) toast.error(state.error);
   }, [state]);
 
   const copiar = async () => {
@@ -46,10 +69,37 @@ export function TokenCell({ id, token }: { id: number; token: string }) {
       >
         <Copy className="size-3.5" />
       </Button>
-      <form action={formAction}>
-        <input type="hidden" name="id" value={id} />
-        <RegenBtn />
-      </form>
+      {/* Separado de "Copiar" y con confirmación: un clic de más deja sin servir el link del cliente. */}
+      <AlertDialog open={confirmando} onOpenChange={setConfirmando}>
+        <AlertDialogTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            className="ml-3 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            aria-label="Generar un link nuevo"
+            title="Generar un link nuevo"
+          >
+            <RefreshCw className="size-3.5" />
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Generar un link nuevo para «{nombre}»?</AlertDialogTitle>
+            <AlertDialogDescription>
+              El link que el cliente tiene ahora deja de funcionar y vas a tener que mandarle el
+              nuevo. Úsalo solo si el link se compartió con quien no debía.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <form action={formAction}>
+              <input type="hidden" name="id" value={id} />
+              <RegenBtn />
+            </form>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -57,18 +107,9 @@ export function TokenCell({ id, token }: { id: number; token: string }) {
 function RegenBtn() {
   const { pending } = useFormStatus();
   return (
-    <Button
-      type="submit"
-      variant="ghost"
-      size="icon-xs"
-      aria-label="Regenerar token"
-      disabled={pending}
-    >
-      {pending ? (
-        <Loader2 className="size-3.5 animate-spin" />
-      ) : (
-        <RefreshCw className="size-3.5" />
-      )}
+    <Button type="submit" variant="destructive" disabled={pending}>
+      {pending && <Loader2 className="animate-spin" />}
+      Generar link nuevo
     </Button>
   );
 }

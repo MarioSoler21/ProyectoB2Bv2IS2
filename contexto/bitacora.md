@@ -6,6 +6,41 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Arreglos urgentes de la auditoría de UX (puntos 1–4)
+- **Pedido:** arreglar lo más urgente que encontró la auditoría con agente
+  y Chrome: "null" en pantalla, regenerar token sin confirmar, Enter que
+  creaba el pedido del vendedor, y listas largas sin buscador.
+- **Hecho (rama `fix/urgentes-auditoria`):**
+  1. `esVacio` en `lib/importacion/tipos.ts`: "null", "N/A", "-", "none"…
+     cuentan como vacío al importar. Migración
+     `20261210100001_limpiar_textos_null.sql` limpia lo ya guardado
+     (teléfonos, contactos, direcciones; borra zonas y categorías llamadas
+     "null" soltándolas antes). **Pendiente de aplicar en producción.**
+  2. Admin → Clientes: "Generar un link nuevo" separado de Copiar y con
+     confirmación que nombra al cliente.
+  3. Pedido del vendedor: Enter ya no envía; "Revisar pedido" abre un
+     resumen (cantidades, subtotales, total) y desde ahí se crea. Buscador
+     por nombre o código (filas ocultas, no se pierde lo cargado).
+  4. Buscador `?q=` (`components/buscador-url.tsx` + `lib/filtro-texto.ts`)
+     en Mis clientes, Admin → Clientes (negocio, contacto, teléfono, zona,
+     vendedor) y Admin → Productos (nombre, código, categoría).
+  - 77/77 tests; sin probar en navegador.
+
+### Auditoría contra la guía de Ingeniería de Software II
+- **Pedido:** leer la guía de repaso del curso (29 págs.), ubicar en el código
+  y la app lo que pide, ver qué se cumple y qué no, y hacer un PDF nuevo.
+- **Hecho:** verificado contra repo, sitio en vivo, GitHub y SonarCloud. PDF
+  `Pedidly — Cumplimiento Ingeniería de Software II.pdf` en la raíz (sin
+  commitear). Resultado: 9 de 18 áreas cumplen, 5 parcial, 4 faltan.
+- **Cumple:** SOLID/DIP (`crearPedido` + `PedidoRepository`), tests (74 + 29,
+  cobertura 96 % en `lib/`), C4 + 2 ADRs, `db-export.json` (vale hasta
+  17/01/2027), CI, sitio en vivo con health/SEO/404/PWA y 6 cabeceras.
+- **No cumple / falta:** Quality Gate de SonarCloud en ERROR (8
+  vulnerabilidades en `ci.yml`, `Dockerfile` y un SSRF en el microservicio),
+  observabilidad, bitácora de IA con 2 SHAs, presentación HTML + demo.
+  Parcial: README de plantilla, sin branch protection, código muerto,
+  escalabilidad (índices, cola).
+
 ### Portal: total estimado en la tarjeta del pedido enviado
 - **Pedido:** que la tarjeta de un pedido ya hecho muestre el total estimado.
 - **Hecho (rama `feat/total-tarjeta-pedido`):** `LineaPedidoEnviado` trae
