@@ -6,12 +6,13 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { type Session } from "@/lib/session";
-import { exigirSesion } from "@/lib/auth/acceso";
+import { exigirSesion, RUTA_IMPORTAR } from "@/lib/auth/acceso";
 import { getTenantBranding } from "@/lib/data/admin";
 import { brandingStyle, type TenantBranding } from "@/lib/branding";
 import { ROL_LABEL } from "@/lib/admin-labels";
-import { seccionesPermitidas } from "@/lib/auth/permisos";
+import { puede, seccionesPermitidas } from "@/lib/auth/permisos";
 import { salirDelTenant, cambiarNegocio } from "./actions";
+import { AvisoSinCatalogo } from "./_components/aviso-sin-catalogo";
 import { MenuMovil } from "./_components/menu-movil";
 
 export default async function DashboardLayout({
@@ -51,6 +52,9 @@ export default async function DashboardLayout({
             <ContenidoLateral logo={logo} tenant={tenant} branding={branding} />
           </MenuMovil>
         </div>
+        {!tenant.cuenta.tieneCatalogo && puede(tenant.rol, "administrar") && (
+          <AvisoSinCatalogo href={RUTA_IMPORTAR} />
+        )}
         {children}
       </div>
     </div>

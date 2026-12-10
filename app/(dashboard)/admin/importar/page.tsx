@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { ImportadorMultiple } from "@/components/importacion/importador-multiple";
 import { ZonaCursor } from "@/components/zona-cursor";
 import { exigirPermiso } from "@/lib/auth/acceso";
@@ -9,7 +11,7 @@ import { AdminTabs } from "../_components/admin-tabs";
  * clientes o gente al equipo. Se suben todos los archivos juntos.
  */
 export default async function ImportarPage() {
-  await exigirPermiso("administrar");
+  const sesion = await exigirPermiso("administrar");
 
   return (
     <main className="p-6 lg:p-8">
@@ -19,6 +21,16 @@ export default async function ImportarPage() {
           <h1 className="font-heading text-3xl font-semibold tracking-tight">
             Importar <span className="texto-degradado">con IA</span>
           </h1>
+          {!sesion.cuenta.tieneCatalogo && (
+            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200">
+              Tu empresa todavía no tiene productos. Sube tu catálogo (Excel, CSV, PDF o Word) y
+              la IA lo ordena con precios e imágenes. Si prefieres, también puedes{" "}
+              <Link href="/admin/productos" className="font-medium underline underline-offset-4">
+                cargarlos a mano
+              </Link>
+              .
+            </p>
+          )}
           <ImportadorMultiple />
         </div>
       </ZonaCursor>
