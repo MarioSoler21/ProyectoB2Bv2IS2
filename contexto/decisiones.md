@@ -15,6 +15,12 @@ borra: se marca como reemplazada y se agrega la nueva.
   elige su hora; el puerto `EnviadorSms` deja cambiar de proveedor (o sumar
   WhatsApp) sin tocar el caso de uso.
 
+### El pedido sugerido se ofrece, no se precarga — 2026-12-10
+- Portal y vendedor arrancan con el pedido vacío; el sugerido aparece arriba
+  del catálogo con "Ver" y "Agregar". Reemplaza el precargado automático.
+- **Por qué:** el cliente sentía que el pedido "se creaba solo"; elegirlo a
+  propósito es más claro y evita mandar cosas que no quería.
+
 ### Portal: un pedido por día, sin carrito multi-día — 2026-12-10
 - El carrito es la tabla del pedido del día elegido; se envía ese día. Ya no
   se juntan varios días para enviarlos de una vez.
