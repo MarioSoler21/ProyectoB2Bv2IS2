@@ -5,7 +5,14 @@ import { useEffect, useMemo, useState } from "react";
 import { ConTecnologiaPedidly } from "@/components/logo-pedidly";
 import { useHidratado } from "@/hooks/use-local-storage";
 import type { PortalData } from "@/lib/data/portal";
-import { borradorInicial, fijarCantidad, quitarLinea, totalEstimado } from "@/lib/portal/borrador";
+import {
+  BORRADOR_VACIO,
+  fijarCantidad,
+  quitarLinea,
+  sumarSugerencia,
+  totalEstimado,
+} from "@/lib/portal/borrador";
+import { toast } from "sonner";
 import type { FechaISO, LineaPedido } from "@/lib/portal/types";
 
 import { limpiarBorradoresVencidos, migrarCarritoAntiguo, useBorrador } from "../_hooks/use-borrador";
@@ -52,15 +59,29 @@ export function PortalCliente({
   const productosPorId = useMemo(() => new Map(productos.map((p) => [p.id, p])), [productos]);
   const fechasConPedido = useMemo(() => new Set(pedidos.map((p) => p.fechaEntrega)), [pedidos]);
 
-  const sugerencia = sugerencias[fecha];
-  const inicial = useMemo(() => borradorInicial(sugerencia ?? []), [sugerencia]);
-  const { borrador, actualizar, descartar } = useBorrador(token, fecha, inicial);
+  const { borrador, actualizar, descartar } = useBorrador(token, fecha, BORRADOR_VACIO);
   const { lineas, notas } = borrador;
   const total = totalEstimado(lineas, productosPorId);
 
   const pedidosDelDia = pedidos.filter((p) => p.fechaEntrega === fecha);
   const mostrarEnviados = pedidosDelDia.length > 0 && armandoOtroPara !== fecha;
   const dia = dias.find((d) => d.fecha === fecha);
+
+  // El sugerido se ofrece (no se carga solo) hasta que el cliente lo agrega.
+  const sugerencia = sugerencias[fecha] ?? [];
+  const sugerido = borrador.avisoCerrado
+    ? []
+    : sugerencia.flatMap((l) => {
+        const p = productosPorId.get(l.productoId);
+        return p
+          ? [{ id: p.id, nombre: p.nombre, cantidad: l.cantidad, unidad: p.unidad, subtotal: l.cantidad * p.precio }]
+          : [];
+      });
+
+  function agregarSugerido() {
+    actualizar((b) => ({ ...b, lineas: sumarSugerencia(b.lineas, sugerencia), avisoCerrado: true }));
+    toast.success("Sugerido agregado a tu pedido.");
+  }
 
   const cambiarLineas = (cambio: (actuales: LineaPedido[]) => LineaPedido[]) =>
     actualizar((b) => ({ ...b, lineas: cambio(b.lineas) }));
@@ -103,8 +124,8 @@ export function PortalCliente({
             productos={productos}
             lineas={lineas}
             total={total}
-            mostrarAviso={borrador.origen === "sugerencia" && !borrador.avisoCerrado}
-            onCerrarAviso={() => actualizar((b) => ({ ...b, avisoCerrado: true }))}
+            sugerido={sugerido}
+            onAgregarSugerido={agregarSugerido}
             onCambiarLineas={cambiarLineas}
             onVerPedido={() => setCarritoAbierto(true)}
           />

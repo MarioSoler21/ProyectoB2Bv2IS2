@@ -66,13 +66,14 @@ export type Producto = {
   nombre: string;
   precio: number;
   stock_actual: number;
+  unidad_medida: string;
 };
 
 export async function getProductos(tenantId: string): Promise<Producto[]> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("productos")
-    .select("id, sku, nombre, precio, stock_actual")
+    .select("id, sku, nombre, precio, stock_actual, unidad_medida")
     .eq("tenant_id", tenantId)
     .eq("activo", true)
     .order("nombre");

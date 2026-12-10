@@ -6,6 +6,21 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Pedido sugerido: se ofrece, no se carga solo (cliente y vendedor)
+- **Pedido:** el sugerido se autocreaba; que salga arriba como opción "ver
+  pedido sugerido" según el histórico y que solo se añada si se elige, con
+  una interfaz sencilla en el portal y en el pedido del vendedor.
+- **Hecho (rama `feat/sugerido-opcional`, en worktree aparte porque otra
+  sesión trabajaba en `feat/cumplimiento-is2`):** el borrador del portal
+  arranca vacío (`BORRADOR_VACIO`). `components/pedido/oferta-sugerido.tsx`:
+  franja "Pedido sugerido · N productos · L total" con "Ver" (despliega la
+  lista) y "Agregar" (`sumarSugerencia`: suma lo que falta y respeta lo ya
+  cargado); después se oculta. En el vendedor, la página calcula el
+  sugerido de mañana (plantilla → historial → último) y la casilla de
+  cantidad pasó a controlada para poder llenarla. Se borró
+  `aviso-sugerencia.tsx`. 80/80 tests; portal probado en el demo local
+  (vendedor sin probar: necesita sesión y base real).
+
 ### Arreglos urgentes de la auditoría de UX (puntos 1–4)
 - **Pedido:** arreglar lo más urgente que encontró la auditoría con agente
   y Chrome: "null" en pantalla, regenerar token sin confirmar, Enter que
