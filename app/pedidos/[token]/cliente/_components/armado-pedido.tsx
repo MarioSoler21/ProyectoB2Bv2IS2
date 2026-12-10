@@ -3,18 +3,18 @@
 import { ShoppingCart } from "lucide-react";
 
 import { CatalogoProductos } from "@/components/pedido/catalogo-productos";
+import { OfertaSugerido, type LineaSugerida } from "@/components/pedido/oferta-sugerido";
 import { agregarUno, fijarCantidad } from "@/lib/portal/borrador";
 import { contar, formatearMoneda } from "@/lib/portal/formato";
 import type { LineaPedido, ProductoPortal } from "@/lib/portal/types";
-
-import { AvisoSugerencia } from "./aviso-sugerencia";
 
 type Props = {
   productos: ProductoPortal[];
   lineas: LineaPedido[];
   total: number;
-  mostrarAviso: boolean;
-  onCerrarAviso: () => void;
+  /** Pedido sugerido del día; vacío si no hay o ya se agregó. */
+  sugerido: LineaSugerida[];
+  onAgregarSugerido: () => void;
   onCambiarLineas: (cambio: (actuales: LineaPedido[]) => LineaPedido[]) => void;
   onVerPedido: () => void;
 };
@@ -27,14 +27,20 @@ export function ArmadoPedido({
   productos,
   lineas,
   total,
-  mostrarAviso,
-  onCerrarAviso,
+  sugerido,
+  onAgregarSugerido,
   onCambiarLineas,
   onVerPedido,
 }: Props) {
   return (
     <div className="space-y-6">
-      {mostrarAviso && <AvisoSugerencia onCerrar={onCerrarAviso} />}
+      {sugerido.length > 0 && (
+        <OfertaSugerido
+          lineas={sugerido}
+          detalle="Según lo que sueles pedir este día."
+          onAgregar={onAgregarSugerido}
+        />
+      )}
 
       <CatalogoProductos
         productos={productos}
