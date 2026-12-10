@@ -55,22 +55,8 @@ export function quitarLinea(lineas: LineaPedido[], productoId: number): LineaPed
   return lineas.filter((l) => l.productoId !== productoId);
 }
 
-/**
- * Punto de partida del borrador de un día: lo que ya está en el carrito para
- * ese día, si no la sugerencia (plantilla / último pedido), si no vacío.
- */
-export function borradorInicial(
-  enCarrito: PedidoNuevo | undefined,
-  sugerencia: LineaPedido[],
-): BorradorPedido {
-  if (enCarrito) {
-    return {
-      lineas: enCarrito.lineas,
-      notas: enCarrito.notas,
-      origen: "carrito",
-      avisoCerrado: true,
-    };
-  }
+/** Punto de partida del borrador de un día: la sugerencia (plantilla / historial), si no vacío. */
+export function borradorInicial(sugerencia: LineaPedido[]): BorradorPedido {
   if (sugerencia.length > 0) {
     return { lineas: sugerencia, notas: "", origen: "sugerencia", avisoCerrado: false };
   }

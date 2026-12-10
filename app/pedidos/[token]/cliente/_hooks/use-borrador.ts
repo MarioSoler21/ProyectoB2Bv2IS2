@@ -4,7 +4,7 @@ import { useCallback } from "react";
 
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import type { BorradorPedido } from "@/lib/portal/borrador";
-import type { FechaISO } from "@/lib/portal/types";
+import type { FechaISO, PedidoNuevo } from "@/lib/portal/types";
 
 /**
  * Borrador del pedido de un día, autoguardado en el navegador: recargar o
@@ -40,4 +40,31 @@ export function limpiarBorradoresVencidos(token: string, hoy: FechaISO): void {
     (clave) => clave.startsWith(prefijo) && clave.slice(prefijo.length) < hoy,
   );
   vencidas.forEach((clave) => localStorage.removeItem(clave));
+}
+
+/**
+ * Antes había un carrito aparte (varios días juntos). Lo que haya quedado ahí
+ * pasa al borrador de su día, si ese día no tiene uno, y el carrito se borra.
+ */
+export function migrarCarritoAntiguo(token: string): void {
+  const claveCarrito = `portal:${token}:carrito`;
+  const crudo = localStorage.getItem(claveCarrito);
+  if (crudo === null) return;
+  try {
+    const pedidos = JSON.parse(crudo) as PedidoNuevo[];
+    for (const p of Array.isArray(pedidos) ? pedidos : []) {
+      const clave = `${prefijoBorrador(token)}${p.fechaEntrega}`;
+      if (localStorage.getItem(clave) !== null || !Array.isArray(p.lineas)) continue;
+      const borrador: BorradorPedido = {
+        lineas: p.lineas,
+        notas: p.notas ?? "",
+        origen: "carrito",
+        avisoCerrado: true,
+      };
+      localStorage.setItem(clave, JSON.stringify(borrador));
+    }
+  } catch {
+    // Carrito ilegible: se descarta.
+  }
+  localStorage.removeItem(claveCarrito);
 }

@@ -6,6 +6,19 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Portal del cliente: carrito en tabla y menos texto
+- **Pedido:** que al tocar el carrito de arriba salga el pedido en tabla,
+  editable, y se envíe desde ahí; más sencillo y con menos texto de ayuda.
+- **Hecho (rama `feat/carrito-tabla`):** el carrito (hoja inferior) muestra
+  el pedido del día elegido en tabla: producto, cantidad (−/+), subtotal y
+  ✕; nota corta, total y "Enviar pedido". Se quitó el paso "Añadir al
+  carrito" y la sección "Tu pedido" de la pantalla: lo del catálogo va
+  directo al pedido y la barra "Ver pedido" abre la tabla. Cada día sigue
+  con su borrador en el navegador; el carrito viejo de varios días se migra
+  solo a los borradores. Textos: "Entrega", ✓ en días enviados (sin
+  leyenda), aviso de sugerido en una línea. 74/74 tests; no se pudo ver en
+  local (el dev server viejo estaba trabado).
+
 ### Sin catálogo, la app lleva al admin a Importar con IA
 - **Pedido:** que si la persona entra y todavía no cargó el catálogo, la app
   la dirija a importarlo con IA.

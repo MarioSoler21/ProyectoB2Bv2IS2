@@ -9,11 +9,11 @@ import type { ClientePortal } from "@/lib/portal/types";
 
 type Props = {
   cliente: ClientePortal;
-  pedidosEnCarrito: number;
+  productosEnPedido: number;
   onAbrirCarrito: () => void;
 };
 
-export function EncabezadoPortal({ cliente, pedidosEnCarrito, onAbrirCarrito }: Props) {
+export function EncabezadoPortal({ cliente, productosEnPedido, onAbrirCarrito }: Props) {
   const { branding } = cliente;
 
   return (
@@ -31,13 +31,13 @@ export function EncabezadoPortal({ cliente, pedidosEnCarrito, onAbrirCarrito }: 
           variant="ghost"
           size="icon-lg"
           className="relative"
-          aria-label={`Abrir carrito (${pedidosEnCarrito} pedidos)`}
+          aria-label={`Ver mi pedido (${productosEnPedido} productos)`}
           onClick={onAbrirCarrito}
         >
           <ShoppingCart className="size-5" />
-          {pedidosEnCarrito > 0 && (
+          {productosEnPedido > 0 && (
             <span className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-              {pedidosEnCarrito}
+              {productosEnPedido}
             </span>
           )}
         </Button>

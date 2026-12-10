@@ -1,10 +1,12 @@
 "use client";
 
 import { useTransition } from "react";
-import { Loader2, Pencil, ShoppingCart, Trash2 } from "lucide-react";
+import { Loader2, Send, ShoppingCart, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { SelectorCantidad } from "@/components/pedido/selector-cantidad";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Sheet,
   SheetContent,
@@ -13,10 +15,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { totalEstimado } from "@/lib/portal/borrador";
-import type { DiaEntrega } from "@/lib/portal/fechas";
-import { contar, formatearCantidad, formatearMoneda } from "@/lib/portal/formato";
-import type { FechaISO, PedidoNuevo, ProductoPortal } from "@/lib/portal/types";
+import { NOTAS_MAX_CARACTERES, totalEstimado } from "@/lib/portal/borrador";
+import { contar, formatearMoneda } from "@/lib/portal/formato";
+import type { FechaISO, LineaPedido, ProductoPortal } from "@/lib/portal/types";
 
 import { enviarCarrito } from "../actions";
 
@@ -24,45 +25,61 @@ type Props = {
   token: string;
   abierto: boolean;
   onAbiertoChange: (abierto: boolean) => void;
-  pedidos: PedidoNuevo[];
-  dias: DiaEntrega[];
+  fecha: FechaISO;
+  /** "Mañana 11 dic.": para qué día es el pedido. */
+  entrega: string;
+  lineas: LineaPedido[];
+  notas: string;
   productosPorId: ReadonlyMap<number, ProductoPortal>;
-  onQuitar: (fecha: FechaISO) => void;
-  onEditar: (fecha: FechaISO) => void;
+  /** El día ya tiene un pedido enviado y no se está armando otro. */
+  yaEnviado: boolean;
+  onCambiarCantidad: (productoId: number, cantidad: number) => void;
+  onQuitar: (productoId: number) => void;
+  onNotas: (notas: string) => void;
+  onHacerOtro: () => void;
   onEnviado: () => void;
   /** Variables de marca del tenant: el Sheet se renderiza fuera del wrapper que las define. */
   style?: React.CSSProperties;
 };
 
-/** Carrito en hoja inferior: revisa los pedidos por día y los envía todos juntos. */
+/** El pedido del día en una tabla editable, con el botón para enviarlo. */
 export function Carrito({
   token,
   abierto,
   onAbiertoChange,
-  pedidos,
-  dias,
+  fecha,
+  entrega,
+  lineas,
+  notas,
   productosPorId,
+  yaEnviado,
+  onCambiarCantidad,
   onQuitar,
-  onEditar,
+  onNotas,
+  onHacerOtro,
   onEnviado,
   style,
 }: Props) {
   const [enviando, iniciarEnvio] = useTransition();
-  const diaPorFecha = new Map(dias.map((d) => [d.fecha, d]));
-  const total = pedidos.reduce((t, p) => t + totalEstimado(p.lineas, productosPorId), 0);
+  const filas = lineas.flatMap((linea) => {
+    const producto = productosPorId.get(linea.productoId);
+    return producto ? [{ linea, producto }] : [];
+  });
+  const total = totalEstimado(lineas, productosPorId);
 
   function enviar() {
     iniciarEnvio(async () => {
-      const resultado = await enviarCarrito(token, pedidos);
+      const pedido = {
+        fechaEntrega: fecha,
+        notas: notas.trim(),
+        lineas: lineas.filter((l) => l.cantidad > 0),
+      };
+      const resultado = await enviarCarrito(token, [pedido]);
       if (!resultado.ok) {
         toast.error(resultado.error);
         return;
       }
-      const numeros = resultado.numeros.map((n) => `#${n}`).join(", ");
-      toast.success(
-        resultado.numeros.length === 1 ? `¡Pedido ${numeros} enviado!` : `¡Pedidos ${numeros} enviados!`,
-        { description: "Ya lo recibimos y lo vamos a preparar." },
-      );
+      toast.success(`¡Pedido #${resultado.numeros[0]} enviado!`);
       onEnviado();
     });
   }
@@ -76,78 +93,102 @@ export function Carrito({
       >
         <SheetHeader className="border-b">
           <SheetTitle className="flex items-center gap-2 text-lg font-bold">
-            <ShoppingCart className="size-5 text-primary" aria-hidden /> Carrito
+            <ShoppingCart className="size-5 text-primary" aria-hidden /> Tu pedido
           </SheetTitle>
-          <SheetDescription>
-            {pedidos.length === 0
-              ? "Arma un pedido y añádelo para enviarlo."
-              : `${contar(pedidos.length, "pedido")} listo${pedidos.length === 1 ? "" : "s"} para enviar.`}
-          </SheetDescription>
+          <SheetDescription>Entrega: {entrega}</SheetDescription>
         </SheetHeader>
 
-        {pedidos.length === 0 ? (
+        {yaEnviado ? (
+          <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
+            <p className="text-sm text-muted-foreground">Ya enviaste el pedido de este día.</p>
+            <Button variant="outline" onClick={onHacerOtro}>
+              Hacer otro pedido
+            </Button>
+          </div>
+        ) : filas.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
             <ShoppingCart className="size-10 text-muted-foreground" aria-hidden />
-            <p className="text-sm text-muted-foreground">El carrito está vacío.</p>
+            <p className="text-sm text-muted-foreground">Tu pedido está vacío.</p>
             <Button variant="outline" onClick={() => onAbiertoChange(false)}>
-              Armar un pedido
+              Ver catálogo
             </Button>
           </div>
         ) : (
           <>
-            <ul className="divide-y overflow-y-auto">
-              {pedidos.map((pedido) => {
-                const dia = diaPorFecha.get(pedido.fechaEntrega);
-                return (
-                  <li key={pedido.fechaEntrega} className="space-y-2 px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <div className="min-w-0 flex-1">
-                        <p className="font-semibold">
-                          Entrega: {dia ? `${dia.etiqueta} ${dia.fechaCorta}` : pedido.fechaEntrega}
+            <div className="overflow-y-auto">
+              <table className="w-full text-sm">
+                <thead className="sticky top-0 z-10 bg-muted/90 text-xs text-muted-foreground backdrop-blur">
+                  <tr>
+                    <th scope="col" className="px-3 py-2 text-left font-medium">
+                      Producto
+                    </th>
+                    <th scope="col" className="px-1 py-2 text-center font-medium">
+                      Cantidad
+                    </th>
+                    <th scope="col" className="hidden px-2 py-2 text-right font-medium sm:table-cell">
+                      Subtotal
+                    </th>
+                    <th scope="col" className="w-10 px-1 py-2">
+                      <span className="sr-only">Quitar</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {filas.map(({ linea, producto }) => (
+                    <tr key={producto.id}>
+                      <td className="max-w-0 px-3 py-2">
+                        <p className="truncate font-semibold" title={producto.nombre}>
+                          {producto.nombre}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {contar(pedido.lineas.length, "producto")} ·{" "}
-                          {formatearMoneda(totalEstimado(pedido.lineas, productosPorId))}
+                          {producto.unidad} · {formatearMoneda(producto.precio)}
+                          <span className="sm:hidden">
+                            {" "}
+                            · {formatearMoneda(linea.cantidad * producto.precio)}
+                          </span>
                         </p>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Editar este pedido"
-                        onClick={() => onEditar(pedido.fechaEntrega)}
-                      >
-                        <Pencil />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="hover:bg-destructive/10 hover:text-destructive"
-                        aria-label="Quitar este pedido del carrito"
-                        onClick={() => onQuitar(pedido.fechaEntrega)}
-                      >
-                        <Trash2 />
-                      </Button>
-                    </div>
-                    <p className="line-clamp-2 text-sm text-muted-foreground">
-                      {pedido.lineas
-                        .map((l) => {
-                          const p = productosPorId.get(l.productoId);
-                          return p ? `${formatearCantidad(l.cantidad)} ${p.unidad} ${p.nombre}` : null;
-                        })
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                    {pedido.notas && (
-                      <p className="text-xs text-muted-foreground italic">“{pedido.notas}”</p>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+                      </td>
+                      <td className="px-1 py-2">
+                        <div className="flex justify-center">
+                          <SelectorCantidad
+                            cantidad={linea.cantidad}
+                            producto={producto.nombre}
+                            onCambiar={(n) => onCambiarCantidad(producto.id, n)}
+                          />
+                        </div>
+                      </td>
+                      <td className="hidden px-2 py-2 text-right font-semibold tabular-nums sm:table-cell">
+                        {formatearMoneda(linea.cantidad * producto.precio)}
+                      </td>
+                      <td className="px-1 py-2">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          aria-label={`Quitar ${producto.nombre}`}
+                          onClick={() => onQuitar(producto.id)}
+                        >
+                          <X />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-            <SheetFooter className="border-t">
+            <SheetFooter className="gap-3 border-t">
+              <Input
+                aria-label="Nota para la entrega (opcional)"
+                placeholder="Nota (opcional)"
+                maxLength={NOTAS_MAX_CARACTERES}
+                value={notas}
+                onChange={(e) => onNotas(e.target.value)}
+                className="h-10 rounded-xl"
+              />
               <p className="flex justify-between text-sm text-muted-foreground">
-                <span>Total estimado</span>
+                <span>Total · {contar(filas.length, "producto")}</span>
                 <span className="text-base font-bold text-foreground tabular-nums">
                   {formatearMoneda(total)}
                 </span>
@@ -163,7 +204,9 @@ export function Carrito({
                     <Loader2 className="animate-spin" /> Enviando…
                   </>
                 ) : (
-                  `Enviar ${contar(pedidos.length, "pedido")}`
+                  <>
+                    <Send /> Enviar pedido
+                  </>
                 )}
               </Button>
             </SheetFooter>
