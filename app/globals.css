@@ -344,3 +344,17 @@
     var(--azul-pedidly)
   );
 }
+
+/* -------------------------------------------------------------------------
+ * Tablas del panel en el celular: la última columna (acciones) queda fija a
+ * la derecha mientras el resto se desliza, así editar siempre está a mano.
+ * ------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  .tabla-movil tr > :last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--card);
+    box-shadow: -8px 0 12px -10px color-mix(in oklab, var(--foreground) 40%, transparent);
+  }
+}

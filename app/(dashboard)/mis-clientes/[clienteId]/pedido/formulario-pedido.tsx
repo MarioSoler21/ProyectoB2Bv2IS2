@@ -156,8 +156,8 @@ export function FormularioPedido({
             <TableHeader>
               <TableRow>
                 <TableHead>Producto</TableHead>
-                <TableHead>Precio</TableHead>
-                <TableHead>Stock</TableHead>
+                <TableHead className="hidden sm:table-cell">Precio</TableHead>
+                <TableHead className="hidden sm:table-cell">Stock</TableHead>
                 <TableHead className="text-right">Cantidad</TableHead>
               </TableRow>
             </TableHeader>
@@ -172,14 +172,23 @@ export function FormularioPedido({
               {/* Las filas que no coinciden se ocultan, no se quitan: así no se pierde lo cargado. */}
               {productos.map((producto) => (
                 <TableRow key={producto.id} hidden={!visibles.has(producto.id)}>
-                  <TableCell>
+                  <TableCell className="whitespace-normal">
                     <p className="font-medium text-foreground">{producto.nombre}</p>
-                    <p className="text-xs text-muted-foreground">{producto.sku}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {producto.sku}
+                      {/* En el celular precio y stock van aquí: no hay ancho para sus columnas. */}
+                      <span className="sm:hidden">
+                        {" · "}
+                        <span className="tabular-nums">{formatoMoneda.format(producto.precio)}</span>
+                        {" · "}
+                        {producto.stock_actual > 0 ? `${producto.stock_actual} en stock` : "Bajo pedido"}
+                      </span>
+                    </p>
                   </TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums">
+                  <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">
                     {formatoMoneda.format(producto.precio)}
                   </TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums">
+                  <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">
                     {producto.stock_actual > 0 ? (
                       producto.stock_actual
                     ) : (
@@ -203,7 +212,7 @@ export function FormularioPedido({
                         const valor = e.target.value;
                         setTextos((actual) => ({ ...actual, [producto.id]: valor }));
                       }}
-                      className="ml-auto w-20 text-right"
+                      className="ml-auto h-11 w-20 text-right text-base sm:h-9 sm:text-sm"
                     />
                   </TableCell>
                 </TableRow>
@@ -213,7 +222,7 @@ export function FormularioPedido({
         </CardContent>
       </Card>
 
-      <div className="sticky bottom-0 mt-4 flex items-center justify-between gap-4 rounded-xl border bg-card/95 px-4 py-3 shadow-lg backdrop-blur">
+      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-0 mt-4 flex items-center justify-between gap-4 rounded-xl border bg-card/95 px-4 py-3 shadow-lg backdrop-blur">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {lineas.length === 0 ? (
             "Agrega al menos un producto."

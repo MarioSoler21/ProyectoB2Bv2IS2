@@ -150,7 +150,7 @@ export function EditorCondiciones({
             </span>
           </div>
         </div>
-        <p className="max-w-md flex-1 text-sm text-muted-foreground">
+        <p className="order-last basis-full text-sm text-muted-foreground sm:order-none sm:max-w-md sm:flex-1 sm:basis-auto">
           Se aplica a todo el catálogo de este cliente. Un precio especial en un producto gana sobre el
           descuento.
         </p>
@@ -203,7 +203,66 @@ export function EditorCondiciones({
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+      {/* Celular: una tarjeta por producto. */}
+      <ul className="space-y-2 md:hidden">
+        {visibles.length === 0 && (
+          <li className="rounded-xl border border-dashed py-8 text-center text-sm text-muted-foreground">
+            No hay productos con ese filtro.
+          </li>
+        )}
+        {visibles.map((p) => {
+          const e = filas.get(p.id)!;
+          const paga = precioParaCliente(p.id, p.precio, condiciones);
+          return (
+            <li
+              key={p.id}
+              className={cn("space-y-2 rounded-xl bg-card p-3 ring-1 ring-foreground/10", !e.disponible && "bg-muted/40")}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className={cn("min-w-0", !e.disponible && "text-muted-foreground")}>
+                  <p className={cn("font-medium", !e.disponible && "line-through")}>{p.nombre}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {p.sku} · {p.categoria} · Lista {moneda.format(p.precio)}
+                  </p>
+                </div>
+                <Switch
+                  checked={e.disponible}
+                  onCheckedChange={(v) => cambiar(p.id, { disponible: v })}
+                  aria-label={`${p.nombre} disponible para este cliente`}
+                />
+              </div>
+              {e.disponible ? (
+                <div className="flex items-center justify-between gap-3">
+                  <Input
+                    inputMode="decimal"
+                    aria-label={`Precio especial de ${p.nombre}`}
+                    placeholder={descuentoPct > 0 ? `Especial (${paga.toFixed(2)})` : "Precio especial"}
+                    value={e.especial}
+                    onChange={(ev) => cambiar(p.id, { especial: ev.target.value })}
+                    className="h-10 w-40 text-base tabular-nums"
+                  />
+                  <p className="text-right text-sm">
+                    <span className="block text-xs text-muted-foreground">Paga</span>
+                    <span
+                      className={cn(
+                        "font-semibold tabular-nums",
+                        paga < p.precio && "text-success",
+                        paga > p.precio && "text-amber-600 dark:text-amber-400",
+                      )}
+                    >
+                      {moneda.format(paga)}
+                    </span>
+                  </p>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">Este cliente no lo ve.</p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-xl ring-1 ring-foreground/10 md:block">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground">
             <tr>
@@ -280,7 +339,7 @@ export function EditorCondiciones({
         </table>
       </div>
 
-      <div className="sticky bottom-4 z-10 flex items-center justify-between gap-3 rounded-xl border bg-card/95 px-4 py-3 shadow-lg backdrop-blur">
+      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-4 z-10 flex items-center justify-between gap-3 rounded-xl border bg-card/95 px-4 py-3 shadow-lg backdrop-blur">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {sinGuardar ? "Tienes cambios sin guardar." : "Todo guardado."}
         </p>

@@ -6,6 +6,29 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Foto con cámara, entrada a /home, lema de IA y vista móvil
+- **Pedido:** tomar foto del producto desde el celular para su SKU; mensaje
+  "usa Inteligencia Artificial para impulsar tu negocio"; quitar "Pedidos
+  B2B para distribuidoras" (en login y portada solo el logo); entrar siempre
+  a /home; mejorar todo en el celular.
+- **Hecho (misma rama `feat/precios-por-cliente`):**
+  - Foto: en el formulario de producto, "Tomar foto" (abre la cámara
+    trasera) y "Galería". En la lista de productos, tocar la miniatura
+    abre la cámara y la guarda sola (`cambiarFotoProducto`). Las fotos se
+    achican en el navegador (`lib/imagen/comprimir.ts`, WEBP/JPEG de 1280px)
+    para no pasar el límite de 2 MB.
+  - `PRODUCTO.lema` ahora es el mensaje de IA: insignia de la portada y
+    banner en /home. Subtítulo por defecto de la marca vacío. Login y pie
+    de la portada solo con el logo.
+  - `inicioDeRol` devuelve siempre /home. Se mantienen suscripción,
+    bienvenida e importar catálogo (admin sin productos).
+  - Celular: barra de pestañas abajo (`NavInferior`), barra de arriba fija,
+    márgenes más chicos, pestañas de Admin deslizables con la activa a la
+    vista, tarjetas en vez de tabla en Productos, Clientes y Precios por
+    cliente, columna de acciones fija en Usuarios/Zonas/Categorías
+    (`.tabla-movil`), pedido del vendedor sin columnas cortadas y /home
+    con filas compactas. Revisado a 390 px.
+
 ### Precios y productos por cliente + marco azul en el portal
 - **Pedido:** que la empresa controle, cliente por cliente, qué productos
   tiene disponibles y precios preferenciales; y un marco azul de Pedidly

@@ -19,7 +19,7 @@ export default async function ZonasAdminPage() {
   const zonas = tenant ? await listZonas(tenant.id) : [];
 
   return (
-    <main className="p-6 lg:p-8">
+    <main className="p-4 sm:p-6 lg:p-8">
       <AdminTabs />
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -33,7 +33,7 @@ export default async function ZonasAdminPage() {
         <ZonaDialog />
       </div>
 
-      <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+      <div className="tabla-movil overflow-hidden rounded-xl ring-1 ring-foreground/10">
         <Table>
           <TableHeader>
             <TableRow>

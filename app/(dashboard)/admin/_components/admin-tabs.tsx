@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -18,8 +19,20 @@ const TABS = [
 
 export function AdminTabs() {
   const pathname = usePathname();
+  const barra = useRef<HTMLDivElement>(null);
+
+  // En el celular las pestañas no entran: que la activa quede a la vista.
+  useEffect(() => {
+    barra.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [pathname]);
+
   return (
-    <div className="mb-6 -mx-6 overflow-x-auto border-b px-6 lg:-mx-8 lg:px-8">
+    <div
+      ref={barra}
+      className="mb-5 -mx-4 overflow-x-auto border-b px-4 [scrollbar-width:none] sm:-mx-6 sm:mb-6 sm:px-6 lg:-mx-8 lg:px-8 [&::-webkit-scrollbar]:hidden"
+    >
       <nav className="flex gap-1">
         {TABS.map((t) => {
           const active =
@@ -30,8 +43,9 @@ export function AdminTabs() {
             <Link
               key={t.href}
               href={t.href}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors",
+                "-mb-px shrink-0 border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors",
                 active
                   ? "border-primary text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground",

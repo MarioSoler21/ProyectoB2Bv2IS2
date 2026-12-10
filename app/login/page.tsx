@@ -8,7 +8,6 @@ import { proveedoresActivos } from "@/lib/auth/oauth";
 import { getSession } from "@/lib/session";
 import { destinoDeSesion } from "@/lib/auth/acceso";
 import { LogoPedidly } from "@/components/logo-pedidly";
-import { PRODUCTO } from "@/lib/branding";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -43,7 +42,6 @@ export default async function LoginPage({
           <h1>
             <LogoPedidly priority className="h-12" />
           </h1>
-          <p className="text-sm text-muted-foreground">{PRODUCTO.lema}</p>
         </div>
         <LoginForm
           credencialesDemo={FAKE_LOGIN_ENABLED ? CREDENCIALES_FAKE : undefined}

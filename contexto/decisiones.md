@@ -5,6 +5,16 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Todos entran a /home; en el celular, pestañas abajo — 2026-12-10
+- Al entrar se va siempre a /home (antes, a la primera sección del rol).
+  Siguen antes los pasos obligatorios: suscripción, bienvenida e importar
+  catálogo si es admin sin productos.
+- En pantallas chicas las listas largas del panel son tarjetas y la
+  navegación principal es una barra fija abajo; el menú de arriba queda
+  para cuenta y cerrar sesión.
+- **Por qué:** la app se usa sobre todo desde el celular (vendedores en
+  ruta, bodega).
+
 ### Precio por cliente: especial > descuento general > lista — 2026-12-10
 - Cada cliente puede tener un descuento general y, por producto, un precio
   especial o el producto oculto. Se guardan solo las excepciones.

@@ -44,7 +44,7 @@ export default async function NuevoPedidoPage({
         : "Su último pedido.";
 
   return (
-    <main className="p-6 lg:p-8">
+    <main className="p-4 sm:p-6 lg:p-8">
       <div className="mb-6">
         <h1 className="font-heading text-2xl font-semibold text-foreground">
           Nuevo pedido

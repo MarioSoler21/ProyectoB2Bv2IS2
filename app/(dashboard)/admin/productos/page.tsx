@@ -11,9 +11,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { FotoProducto } from "@/components/producto/foto-producto";
 import { AdminTabs } from "../_components/admin-tabs";
 import { ActivoToggle } from "../_components/activo-toggle";
+import { FotoRapida } from "./foto-rapida";
 import { ProductoDialog } from "./producto-dialog";
 import { setActivoProducto } from "./actions";
 import { MovimientoStockDialog } from "./movimiento-stock-dialog";
@@ -39,7 +39,7 @@ export default async function ProductosAdminPage({
   );
 
   return (
-    <main className="p-6 lg:p-8">
+    <main className="p-4 sm:p-6 lg:p-8">
       <AdminTabs />
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -59,7 +59,54 @@ export default async function ProductosAdminPage({
         className="mb-4"
       />
 
-      <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+      {/* Celular: tarjetas. Tocar la foto abre la cámara y la guarda en el producto. */}
+      <ul className="space-y-2 md:hidden">
+        {productos.length === 0 && (
+          <li className="rounded-xl border border-dashed py-8 text-center text-sm text-muted-foreground">
+            {q ? `Ningún producto coincide con «${q}».` : "Sin productos todavía."}
+          </li>
+        )}
+        {productos.map((p) => {
+          const bajo = p.stock_actual <= p.stock_minimo;
+          return (
+            <li
+              key={p.id}
+              className={`flex items-center gap-3 rounded-xl bg-card p-3 ring-1 ring-foreground/10 ${p.activo ? "" : "opacity-55"}`}
+            >
+              <FotoRapida
+                id={p.id}
+                url={p.imagen_url}
+                nombre={p.nombre}
+                categoria={p.categoria_id ? catNombre.get(p.categoria_id) : null}
+                className="size-16"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium text-foreground">{p.nombre}</p>
+                <p className="truncate font-mono text-xs text-muted-foreground">
+                  {p.sku}
+                  {p.categoria_id && catNombre.get(p.categoria_id) ? ` · ${catNombre.get(p.categoria_id)}` : ""}
+                </p>
+                <div className="mt-1 flex items-center gap-3 text-sm">
+                  <span className="font-semibold tabular-nums">{money.format(p.precio)}</span>
+                  <span className="inline-flex items-center gap-0.5 text-muted-foreground tabular-nums">
+                    <span className={bajo ? "font-medium text-destructive" : undefined}>
+                      {p.stock_actual}
+                    </span>
+                    <span className="text-xs">en stock</span>
+                    <MovimientoStockDialog producto={p} />
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-col items-end gap-2">
+                <ProductoDialog producto={p} categorias={categorias} />
+                <ActivoToggle id={p.id} activo={p.activo} action={setActivoProducto} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-xl ring-1 ring-foreground/10 md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -89,11 +136,12 @@ export default async function ProductosAdminPage({
             {productos.map((p) => (
               <TableRow key={p.id} className={p.activo ? "" : "opacity-55"}>
                 <TableCell className="py-1.5">
-                  <FotoProducto
+                  <FotoRapida
+                    id={p.id}
                     url={p.imagen_url}
                     nombre={p.nombre}
                     categoria={p.categoria_id ? catNombre.get(p.categoria_id) : null}
-                    className="size-10" />
+                  />
                 </TableCell>
                 <TableCell className="font-mono text-xs text-muted-foreground">
                   {p.sku}

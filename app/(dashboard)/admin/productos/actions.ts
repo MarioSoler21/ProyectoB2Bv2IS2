@@ -138,3 +138,39 @@ export async function registrarMovimientoStock(
   revalidatePath("/dashboard");
   return { ok: true };
 }
+
+export type ResultadoFoto = { ok: true } | { ok: false; error: string };
+
+/**
+ * Foto rápida desde la lista (pensada para el celular): toca la miniatura,
+ * toma la foto y queda guardada en ese producto, sin abrir el formulario.
+ */
+export async function cambiarFotoProducto(formData: FormData): Promise<ResultadoFoto> {
+  const tenant = await requireAdmin();
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id) || id <= 0) return { ok: false, error: "Producto inválido." };
+
+  const supabase = createAdminClient();
+  const { data: producto, error: errorLeer } = await supabase
+    .from("productos")
+    .select("id")
+    .eq("id", id)
+    .eq("tenant_id", tenant.id)
+    .maybeSingle();
+  if (errorLeer) return { ok: false, error: "No pudimos guardar la foto. Intenta de nuevo." };
+  if (!producto) return { ok: false, error: "El producto ya no existe." };
+
+  const imagen = await cambioImagen(tenant.id, formData);
+  if ("error" in imagen) return { ok: false, error: imagen.error };
+  if (imagen.imagen_url === undefined) return { ok: false, error: "No llegó ninguna foto." };
+
+  const { error } = await supabase
+    .from("productos")
+    .update({ imagen_url: imagen.imagen_url })
+    .eq("id", id)
+    .eq("tenant_id", tenant.id);
+  if (error) return { ok: false, error: "No pudimos guardar la foto. Intenta de nuevo." };
+
+  revalidate();
+  return { ok: true };
+}

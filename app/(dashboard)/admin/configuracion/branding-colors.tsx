@@ -82,7 +82,7 @@ export function BrandingSection({
           <Input
             id="subtitulo_app"
             name="subtitulo_app"
-            placeholder={BRANDING_DEFAULTS.subtituloApp}
+            placeholder="Opcional"
             value={subtitulo}
             onChange={(e) => setSubtitulo(e.target.value)}
           />

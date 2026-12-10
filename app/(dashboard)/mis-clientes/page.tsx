@@ -29,7 +29,7 @@ export default async function MisClientesPage({
   const veTodos = puede(tenant.rol, "ver_todos_los_clientes");
 
   return (
-    <main className="p-6 lg:p-8">
+    <main className="p-4 sm:p-6 lg:p-8">
       <div className="mb-6">
         <h1 className="font-heading text-2xl font-semibold text-foreground">
           Mis clientes
