@@ -1,5 +1,6 @@
 "use server";
 
+import { log } from "@/lib/observabilidad/log";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -133,7 +134,7 @@ async function crearEmpresa(datos: {
     });
     if (!error) tenantId = Number(data);
     else if (error.code !== "23505") {
-      console.error("[registro]", error);
+      log.error("registro.crear_empresa", { error });
       break;
     }
   }
@@ -142,7 +143,7 @@ async function crearEmpresa(datos: {
   const { error } = await admin.auth.admin.updateUserById(datos.authUserId, {
     app_metadata: { tenant_id: tenantId },
   });
-  if (error) console.error("[registro] app_metadata", error);
+  if (error) log.error("registro.app_metadata", { error });
   return tenantId;
 }
 

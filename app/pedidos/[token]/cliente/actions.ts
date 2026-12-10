@@ -1,5 +1,6 @@
 "use server";
 
+import { medir } from "@/lib/observabilidad/log";
 import { revalidatePath } from "next/cache";
 
 import { enviarPedidos } from "@/lib/data/portal";
@@ -15,11 +16,11 @@ export async function enviarCarrito(token: unknown, pedidos: unknown): Promise<R
   }
 
   try {
-    const resultado = await enviarPedidos(token, pedidos);
+    // medir deja el log con duración y, si falla, el error.
+    const resultado = await medir("portal.enviar_carrito", () => enviarPedidos(token, pedidos));
     if (resultado.ok) revalidatePath(`/pedidos/${encodeURIComponent(token)}/cliente`);
     return resultado;
-  } catch (error) {
-    console.error("[portal] No se pudo registrar el carrito", error);
+  } catch {
     return { ok: false, error: "No pudimos enviar tu pedido. Intenta de nuevo en un momento." };
   }
 }

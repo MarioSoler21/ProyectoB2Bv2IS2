@@ -1,5 +1,6 @@
 "use server";
 
+import { log } from "@/lib/observabilidad/log";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 
@@ -28,7 +29,7 @@ function plural(n: number, uno: string, varios: string) {
 function fallo(e: unknown): ResultadoImportacion {
   if (e instanceof SinPermiso) return { ok: false, error: e.message };
   const err = e as { code?: string; message?: string };
-  console.error("[importacion]", e);
+  log.error("importacion.guardar", { error: e });
   if (err?.code === "PGRST202") {
     // La función de la base no existe: falta aplicar la migración 20261130100001.
     return { ok: false, error: "La importación todavía no está habilitada en el servidor. Avísale al equipo de Pedidly." };

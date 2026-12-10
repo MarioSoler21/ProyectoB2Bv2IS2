@@ -1,5 +1,6 @@
 "use server";
 
+import { log } from "@/lib/observabilidad/log";
 import { revalidatePath } from "next/cache";
 
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -26,7 +27,7 @@ async function cambioImagen(tenantId: string, formData: FormData): Promise<Cambi
     try {
       return { imagen_url: await subirImagenProducto(tenantId, archivo, archivo.type) };
     } catch (e) {
-      console.error("[productos] subir foto", e);
+      log.error("productos.subir_foto", { error: e });
       return { error: "No pudimos subir la foto. Intenta de nuevo." };
     }
   }

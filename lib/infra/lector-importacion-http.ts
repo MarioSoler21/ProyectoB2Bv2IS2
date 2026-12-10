@@ -6,6 +6,7 @@
  * compartido para que nadie más pueda usarlo. Solo código de servidor.
  */
 
+import { log } from "@/lib/observabilidad/log";
 import { z } from "zod";
 
 import {
@@ -55,18 +56,18 @@ export function lectorImportacionHttp(
           cache: "no-store",
         });
       } catch (e) {
-        console.error("[importacion-ia] el servicio no responde", e);
+        log.error("importacion_ia.no_responde", { error: e });
         return { ok: false, error: NO_RESPONDE };
       }
 
       if (respuesta.status === 401) {
-        console.error("[importacion-ia] token rechazado: revisar IMPORTACION_IA_TOKEN en la app y en el servicio");
+        log.error("importacion_ia.token_rechazado", { ayuda: "revisar IMPORTACION_IA_TOKEN en la app y en el servicio" });
         return { ok: false, error: MENSAJE_NO_CONFIGURADA };
       }
 
       const cuerpo = respuestaSchema.safeParse(await respuesta.json().catch(() => null));
       if (!cuerpo.success) {
-        console.error("[importacion-ia] respuesta inesperada", respuesta.status);
+        log.error("importacion_ia.respuesta_inesperada", { status: respuesta.status });
         return { ok: false, error: NO_RESPONDE };
       }
       return cuerpo.data;

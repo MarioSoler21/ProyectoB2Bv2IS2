@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedidly · Presentación del proyecto</title>
+<meta name="description" content="Presentación del proyecto final de Ingeniería de Software II: Pedidly, pedidos B2B para distribuidoras.">
+<style>
+  :root { --marca:#001c6b; --marca-2:#1d4ed8; --suave:#eef2ff; --texto:#0f172a; --gris:#475569; --borde:#cbd5e1; --ok:#15803d; --pend:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--texto); background:#f8fafc; }
+  header.portada { background:var(--marca); color:#fff; padding:56px 24px 48px; }
+  header.portada .caja { max-width:960px; margin:0 auto; }
+  header.portada h1 { font-size:44px; margin:0 0 8px; letter-spacing:-.02em; }
+  header.portada p { margin:0; font-size:20px; opacity:.9; }
+  header.portada .meta { margin-top:20px; font-size:14px; opacity:.75; }
+  nav.indice { position:sticky; top:0; z-index:2; background:#fff; border-bottom:1px solid var(--borde); }
+  nav.indice ol { max-width:960px; margin:0 auto; padding:10px 24px; list-style:none; display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; counter-reset:n; }
+  nav.indice li { counter-increment:n; }
+  nav.indice li::before { content:counter(n) ". "; color:var(--gris); }
+  nav.indice a { color:var(--marca-2); text-decoration:none; }
+  main { max-width:960px; margin:0 auto; padding:8px 24px 64px; }
+  section { background:#fff; border:1px solid var(--borde); border-radius:14px; padding:28px 32px; margin:28px 0; }
+  h2 { color:var(--marca); margin:0 0 12px; font-size:26px; }
+  h2 small { display:block; font-size:13px; font-weight:600; color:var(--gris); text-transform:uppercase; letter-spacing:.08em; }
+  h3 { margin:20px 0 6px; font-size:18px; }
+  .grilla { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
+  .tarjeta { background:var(--suave); border-radius:10px; padding:14px 16px; }
+  .tarjeta b { color:var(--marca); }
+  table { width:100%; border-collapse:collapse; font-size:15px; margin-top:8px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--borde); vertical-align:top; }
+  th { background:var(--suave); color:var(--marca); }
+  figure { margin:18px 0 6px; }
+  figcaption { font-size:13px; color:var(--gris); text-align:center; margin-top:6px; }
+  svg { width:100%; height:auto; display:block; }
+  .pasos { counter-reset:p; list-style:none; padding:0; }
+  .pasos li { counter-increment:p; position:relative; padding:10px 0 10px 52px; border-bottom:1px dashed var(--borde); }
+  .pasos li::before { content:counter(p); position:absolute; left:0; top:10px; width:36px; height:36px; border-radius:50%; background:var(--marca); color:#fff; display:grid; place-items:center; font-weight:700; }
+  code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:.92em; }
+  a { color:var(--marca-2); }
+  .pendiente { background:#fef3c7; color:var(--pend); border:1px dashed var(--pend); border-radius:6px; padding:1px 6px; font-weight:600; }
+  .cifras { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:14px; }
+  .cifra { border:1px solid var(--borde); border-radius:10px; padding:12px; text-align:center; }
+  .cifra b { display:block; font-size:28px; color:var(--marca); }
+  .cifra span { font-size:13px; color:var(--gris); }
+  footer { text-align:center; color:var(--gris); font-size:13px; padding:24px; }
+  @media print { nav.indice { display:none; } section { break-inside:avoid; } body { background:#fff; } }
+</style>
+</head>
+<body>
+
+<header class="portada">
+  <div class="caja">
+    <h1>Pedidly</h1>
+    <p>Pedidos B2B para distribuidoras: catálogo, pedidos de clientes y vendedores, despacho e inventario en un solo lugar.</p>
+    <p class="meta">Proyecto final · Ingeniería de Software II · <a href="https://www.pedidly.app" style="color:#fff">www.pedidly.app</a></p>
+  </div>
+</header>
+
+<nav class="indice" aria-label="Secciones">
+  <ol>
+    <li><a href="#problema">Problema</a></li>
+    <li><a href="#solucion">Solución</a></li>
+    <li><a href="#funcionalidades">Funcionalidades</a></li>
+    <li><a href="#arquitectura">Arquitectura</a></li>
+    <li><a href="#tecnologias">Tecnologías</a></li>
+    <li><a href="#manual">Manual de uso</a></li>
+    <li><a href="#cliente">Cliente</a></li>
+    <li><a href="#autor">Autor</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="problema">
+  <h2><small>1 · Problema</small>Los pedidos de una distribuidora viven en WhatsApp y en cuadernos</h2>
+  <p>Una distribuidora mediana (ferretería, alimentos, abarrotes) atiende a cientos de clientes que piden todas las semanas. Hoy esos pedidos llegan por WhatsApp, llamadas, fotos de una lista escrita a mano o el cuaderno del vendedor. Alguien en la oficina los vuelve a escribir en una hoja de Excel, bodega los arma y nadie sabe con certeza qué se despachó, qué falta o cuánto vendió cada vendedor.</p>
+  <p>Eso trae errores de digitación (cantidades y productos equivocados), pedidos que se pierden, precios que cambian sin control y cero visibilidad para el dueño. Los sistemas grandes (ERP) resuelven parte del problema, pero son caros, tardan meses en implementarse y piden que el cliente final aprenda una herramienta nueva.</p>
+  <p><b>La pregunta del proyecto:</b> ¿cómo logra una distribuidora pequeña ordenar sus pedidos en un día, sin capacitar a sus clientes y sin volver a cargar su catálogo a mano?</p>
+</section>
+
+<section id="solucion">
+  <h2><small>2 · Solución</small>Un SaaS multiempresa con un portal sin contraseña para el cliente</h2>
+  <p>Pedidly es una aplicación web (también instalable como PWA en el celular) donde cada distribuidora tiene su propio espacio aislado. La solución se apoya en tres ideas:</p>
+  <div class="grilla">
+    <div class="tarjeta"><b>Carga inicial con IA.</b> La empresa sube su catálogo, su lista de clientes y su equipo tal como los tiene (PDF, Word, Excel o CSV). Un microservicio con Gemini los lee, los ordena en tablas, saca las fotos de los productos y muestra todo para revisar antes de guardar.</div>
+    <div class="tarjeta"><b>Portal del cliente por enlace.</b> Cada cliente recibe un link único. Lo abre en el celular, ve el catálogo con fotos, recibe un pedido sugerido según el día y envía su pedido sin crear cuenta ni recordar contraseñas.</div>
+    <div class="tarjeta"><b>Un solo flujo para todo el equipo.</b> Vendedores, bodega y administración trabajan sobre el mismo pedido: creado, despachado y entregado. El stock baja solo y todo queda en el historial.</div>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 170" role="img" aria-labelledby="flujo-t">
+      <title id="flujo-t">Ciclo de vida de un pedido en Pedidly</title>
+      <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#001c6b"/></marker></defs>
+      <g font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">
+        <rect x="10" y="45" width="160" height="64" rx="12" fill="#eef2ff" stroke="#001c6b"/><text x="90" y="73" font-weight="700" fill="#001c6b">Cliente o vendedor</text><text x="90" y="94" fill="#475569">arma el pedido</text>
+        <rect x="245" y="45" width="140" height="64" rx="12" fill="#dbeafe" stroke="#1d4ed8"/><text x="315" y="73" font-weight="700" fill="#1d4ed8">Creado</text><text x="315" y="94" fill="#475569">precio pactado</text>
+        <rect x="460" y="45" width="140" height="64" rx="12" fill="#fef3c7" stroke="#b45309"/><text x="530" y="73" font-weight="700" fill="#b45309">Despachado</text><text x="530" y="94" fill="#475569">baja el stock</text>
+        <rect x="675" y="45" width="140" height="64" rx="12" fill="#dcfce7" stroke="#15803d"/><text x="745" y="73" font-weight="700" fill="#15803d">Entregado</text><text x="745" y="94" fill="#475569">cierra el ciclo</text>
+        <line x1="170" y1="77" x2="240" y2="77" stroke="#001c6b" stroke-width="2" marker-end="url(#f)"/>
+        <line x1="385" y1="77" x2="455" y2="77" stroke="#001c6b" stroke-width="2" marker-end="url(#f)"/>
+        <line x1="600" y1="77" x2="670" y2="77" stroke="#001c6b" stroke-width="2" marker-end="url(#f)"/>
+        <path d="M530,109 C530,150 315,150 315,113" fill="none" stroke="#b45309" stroke-dasharray="5 4" stroke-width="2" marker-end="url(#f)"/>
+        <text x="422" y="160" fill="#b45309" font-size="13">deshacer despacho (15 min)</text>
+        <text x="315" y="30" fill="#475569" font-size="13">se puede editar con historial o anular</text>
+      </g>
+    </svg>
+    <figcaption>Visual 1 · Ciclo de vida del pedido. Cada cambio de estado se valida en el servidor según el rol.</figcaption>
+  </figure>
+</section>
+
+<section id="funcionalidades">
+  <h2><small>3 · Funcionalidades</small>Qué puede hacer hoy cada usuario</h2>
+  <table>
+    <tr><th>Rol</th><th>Funcionalidades</th></tr>
+    <tr><td><b>Administrador</b></td><td>Registro de la empresa, plan y pago (simulado). Importación con IA de catálogo, clientes y equipo. Productos con fotos, categorías, zonas, usuarios y permisos por rol. Plantillas de pedido sugerido por día. Dashboard de ventas con gráficos y descargas en PDF.</td></tr>
+    <tr><td><b>Vendedor</b></td><td>Ve solo su cartera de clientes, crea pedidos a nombre del cliente (la venta queda a su nombre), busca productos con tolerancia a errores de tipeo y revisa el resumen antes de enviar.</td></tr>
+    <tr><td><b>Bodega / despacho</b></td><td>Tablero de despacho por estado, marca pedidos como despachados o entregados, deshace un despacho dentro de 15 minutos y registra entradas y ajustes de inventario.</td></tr>
+    <tr><td><b>Cliente final</b></td><td>Portal por enlace, sin cuenta: catálogo con fotos y categorías, búsqueda ("cemnto" encuentra cemento), pedido sugerido según el día, carrito editable y confirmación con total estimado.</td></tr>
+  </table>
+  <p>Además: login con correo o Google, aplicación instalable (PWA), página de salud <code>/api/health</code>, modo oscuro y la marca de cada distribuidora (logo y nombre) en su panel y en su portal.</p>
+</section>
+
+<section id="arquitectura">
+  <h2><small>4 · Arquitectura</small>Capas limpias y un microservicio para la IA</h2>
+  <p>La aplicación sigue una arquitectura en capas inspirada en la hexagonal. El núcleo del negocio (crear un pedido, validar topes y precios, decidir estados) vive en <code>lib/domain</code> y <code>lib/aplicacion</code> y no conoce a Supabase: recibe un <code>PedidoRepository</code>. En producción ese puerto lo implementa Postgres; en los tests, un repositorio en memoria. La lectura de archivos con IA es un microservicio aparte, con sus propios puertos (<code>ModeloIA</code>, <code>ConversorArchivos</code>, <code>ProcesadorImagenes</code>), que se despliega en Docker sin tocar la app.</p>
+  <figure>
+    <svg viewBox="0 0 900 330" role="img" aria-labelledby="arq-t">
+      <title id="arq-t">Diagrama de contenedores de Pedidly</title>
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+      <g font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">
+        <rect x="20" y="20" width="200" height="60" rx="10" fill="#eef2ff" stroke="#001c6b"/><text x="120" y="46" font-weight="700" fill="#001c6b">Equipo de la distribuidora</text><text x="120" y="66" fill="#475569">admin · vendedor · bodega</text>
+        <rect x="20" y="240" width="200" height="60" rx="10" fill="#eef2ff" stroke="#001c6b"/><text x="120" y="266" font-weight="700" fill="#001c6b">Cliente final</text><text x="120" y="286" fill="#475569">portal por enlace</text>
+        <rect x="300" y="95" width="290" height="140" rx="12" fill="#fff" stroke="#001c6b" stroke-width="2"/>
+        <text x="445" y="122" font-weight="700" fill="#001c6b">App Next.js 16 · Vercel (pdx1)</text>
+        <rect x="320" y="135" width="250" height="26" rx="6" fill="#dbeafe"/><text x="445" y="153" fill="#1d4ed8">UI · Server Components y acciones</text>
+        <rect x="320" y="166" width="250" height="26" rx="6" fill="#dbeafe"/><text x="445" y="184" fill="#1d4ed8">Aplicación + dominio (casos de uso)</text>
+        <rect x="320" y="197" width="250" height="26" rx="6" fill="#dbeafe"/><text x="445" y="215" fill="#1d4ed8">Infra · repositorios y adaptadores</text>
+        <rect x="670" y="40" width="210" height="80" rx="12" fill="#dcfce7" stroke="#15803d"/><text x="775" y="70" font-weight="700" fill="#15803d">Supabase</text><text x="775" y="90" fill="#475569">Postgres + RLS · Auth</text><text x="775" y="108" fill="#475569">Storage (fotos)</text>
+        <rect x="670" y="210" width="210" height="80" rx="12" fill="#fef3c7" stroke="#b45309"/><text x="775" y="240" font-weight="700" fill="#b45309">Microservicio IA</text><text x="775" y="260" fill="#475569">Docker en Render</text><text x="775" y="278" fill="#475569">→ Google Gemini</text>
+        <line x1="220" y1="55" x2="296" y2="120" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+        <line x1="220" y1="268" x2="296" y2="210" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+        <line x1="590" y1="140" x2="666" y2="90" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+        <line x1="590" y1="200" x2="666" y2="245" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+        <text x="650" y="132" fill="#475569" font-size="12">SQL</text>
+        <text x="610" y="252" fill="#475569" font-size="12">HTTP + token</text>
+        <text x="258" y="78" fill="#475569" font-size="12">HTTPS</text>
+        <text x="258" y="252" fill="#475569" font-size="12">HTTPS</text>
+      </g>
+    </svg>
+    <figcaption>Visual 2 · Contenedores (C4 nivel 2). Detalle y decisiones en <code>docs/arquitectura.md</code> y <code>docs/adr/</code>. Diagrama interactivo por recorrido: <a href="/arquitectura.html">arquitectura.html</a>.</figcaption>
+  </figure>
+  <p><b>Multiempresa y seguridad.</b> Las tablas de negocio llevan <code>tenant_id</code> y Row Level Security en Postgres (16 de 17 tablas), así una empresa nunca ve los datos de otra aunque haya un error en la app. Los permisos por rol están en una matriz única y se revisan en el servidor. El sitio envía seis cabeceras de seguridad (CSP, HSTS, X-Frame-Options, entre otras).</p>
+</section>
+
+<section id="tecnologias">
+  <h2><small>5 · Tecnologías</small>Herramientas y por qué se eligieron</h2>
+  <table>
+    <tr><th>Capa</th><th>Tecnología</th><th>Por qué</th></tr>
+    <tr><td>Frontend y servidor</td><td>Next.js 16, React 19, TypeScript, Tailwind, shadcn/ui</td><td>Server Components y acciones de servidor: menos JavaScript en el celular del cliente.</td></tr>
+    <tr><td>Datos y login</td><td>Supabase (Postgres, Auth, Storage)</td><td>RLS nativo para aislar empresas; login con correo y Google.</td></tr>
+    <tr><td>IA</td><td>Google Gemini en un microservicio Node + Docker</td><td>Lee PDF y Excel desordenados; aislarlo permite cambiar de modelo sin tocar la app.</td></tr>
+    <tr><td>Despliegue</td><td>Vercel (app) y Render (microservicio)</td><td>Cada PR tiene su URL de prueba; la app corre en la misma región que la base.</td></tr>
+    <tr><td>Calidad</td><td>GitHub Actions, node:test, lcov, SonarCloud</td><td>Cada PR pasa lint, tipos, tests con cobertura y build antes de entrar a <code>main</code>.</td></tr>
+    <tr><td>Observabilidad</td><td>Logs JSON, Vercel Speed Insights y Analytics, monitor de <code>/api/health</code></td><td>Logs filtrables, métricas reales de usuarios y una alerta si el sitio se cae.</td></tr>
+  </table>
+  <figure>
+    <svg viewBox="0 0 900 250" role="img" aria-labelledby="cal-t">
+      <title id="cal-t">Indicadores de calidad del proyecto</title>
+      <g font-family="system-ui,sans-serif" font-size="14">
+        <text x="20" y="28" font-weight="700" fill="#001c6b">Cobertura de líneas de lib/ frente al mínimo del curso</text>
+        <rect x="20" y="44" width="860" height="30" rx="6" fill="#e2e8f0"/>
+        <rect x="20" y="44" width="825" height="30" rx="6" fill="#15803d"/>
+        <text x="830" y="64" fill="#fff" font-weight="700" text-anchor="end">96 %</text>
+        <line x1="536" y1="38" x2="536" y2="80" stroke="#b45309" stroke-width="3"/>
+        <text x="536" y="98" fill="#b45309" text-anchor="middle">mínimo 60 %</text>
+        <text x="20" y="140" font-weight="700" fill="#001c6b">Tests automáticos</text>
+        <rect x="20" y="152" width="561" height="26" rx="6" fill="#1d4ed8"/><text x="30" y="170" fill="#fff">App: 81</text>
+        <rect x="20" y="186" width="187" height="26" rx="6" fill="#b45309"/><text x="30" y="204" fill="#fff">Microservicio: 27</text>
+        <text x="600" y="170" fill="#475569">28 PRs con CI · 17 tablas · 2 ADRs</text>
+        <text x="600" y="204" fill="#475569">SonarCloud: 0 vulnerabilidades (meta)</text>
+      </g>
+    </svg>
+    <figcaption>Visual 3 · Indicadores de calidad (diciembre de 2026).</figcaption>
+  </figure>
+</section>
+
+<section id="manual">
+  <h2><small>6 · Manual de uso</small>Prueba la demo en 4 pasos</h2>
+  <p>Usuario de prueba (empresa ficticia "Ferretería Arcoíris (prueba)"): <span class="pendiente">correo y contraseña en el formulario de entrega</span>. Las credenciales no se publican en esta página ni en el repositorio.</p>
+  <ol class="pasos">
+    <li><b>Entrar.</b> Abre <a href="https://www.pedidly.app/login">www.pedidly.app/login</a> e inicia sesión con el usuario de prueba. Llegas al panel de inicio con el resumen del día.</li>
+    <li><b>Ver el catálogo cargado con IA.</b> Ve a <a href="https://www.pedidly.app/admin/productos">Admin → Productos</a>: así queda el catálogo después de cargarlo con <a href="https://www.pedidly.app/admin/importar">Admin → Importar</a>. Prueba subir un archivo de <code>catalogos-prueba/</code> y revisa la vista previa antes de guardar.</li>
+    <li><b>Crear un pedido.</b> En <a href="https://www.pedidly.app/mis-clientes">Mis clientes</a> elige un cliente, busca productos (prueba escribir "cemnto"), revisa el resumen y crea el pedido. También puedes abrir el portal del cliente desde Admin → Clientes con el botón de copiar enlace.</li>
+    <li><b>Despacharlo.</b> En <a href="https://www.pedidly.app/despacho">Despacho</a> el pedido aparece como creado: márcalo como despachado (el stock baja) y después como entregado. En <a href="https://www.pedidly.app/dashboard">Dashboard</a> se ve reflejada la venta.</li>
+  </ol>
+</section>
+
+<section id="cliente">
+  <h2><small>7 · Cliente</small>Para quién se construyó</h2>
+  <p>Cliente: <span class="pendiente">nombre de la distribuidora, rubro y ciudad</span>. Contacto: <span class="pendiente">nombre y cargo de la persona que validó el sistema</span>.</p>
+  <p>El sistema se diseñó con distribuidoras de ferretería y de alimentos en mente: catálogos de cientos de productos con códigos propios, clientes que repiten casi el mismo pedido cada semana y vendedores que recorren rutas por zona. Por eso existen el pedido sugerido por día, la búsqueda tolerante a errores de tipeo y el portal sin contraseña.</p>
+  <p>La retroalimentación del uso real cambió el producto: la lectura de "4.500" como cuatro mil quinientos, la importación de varios archivos a la vez, el carrito en forma de tabla y el total estimado en la tarjeta del pedido salieron de probar la app con datos reales.</p>
+</section>
+
+<section id="autor">
+  <h2><small>8 · Autor</small>Quién lo hizo y cómo</h2>
+  <p>Desarrollado por <span class="pendiente">nombre completo, carrera y universidad</span> · GitHub: <a href="https://github.com/MarioSoler21/ProyectoB2Bv2IS2">MarioSoler21/ProyectoB2Bv2IS2</a>.</p>
+  <p>El proyecto se construyó con un asistente de IA (Claude Code) bajo el principio 12 del curso: <i>la IA propone, el ingeniero dispone</i>. Cada cambio pasó por rama, pull request, CI y revisión. La <a href="https://github.com/MarioSoler21/ProyectoB2Bv2IS2/blob/main/docs/bitacora-ia.md">bitácora de IA</a> documenta con commits reales los casos en que lo propuesto por la IA estaba mal y se corrigió.</p>
+  <div class="cifras">
+    <div class="cifra"><b>28</b><span>pull requests fusionados</span></div>
+    <div class="cifra"><b>108</b><span>tests automáticos</span></div>
+    <div class="cifra"><b>96 %</b><span>cobertura de lib/</span></div>
+    <div class="cifra"><b>16</b><span>tablas con RLS por empresa</span></div>
+  </div>
+  <h3>Reflexión final</h3>
+  <p>Lo más valioso no fue escribir código más rápido, sino tener un sistema que atrapa los errores: tests con los casos que fallaron de verdad, un pipeline que no deja pasar código roto y una herramienta externa (SonarCloud) que revisa lo que escribe la IA con los mismos criterios que el código escrito a mano. Lo que sigue: pasarela de pago real, índices para que el sistema no se vuelva lento al crecer y facturación.</p>
+</section>
+
+</main>
+<footer>Pedidly · Ingeniería de Software II · diciembre de 2026</footer>
+</body>
+</html>
