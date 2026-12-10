@@ -6,6 +6,26 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Integración con ERP: SAP Business One, Odoo y Business Central (solo lectura)
+- **Pedido:** cada distribuidora conecta su ERP con sus credenciales y
+  Pedidly trae catálogo y existencias. Solo lectura. Credenciales seguras y
+  aisladas por tenant; no tocar nada ajeno a la integración; verificar las
+  APIs en la documentación oficial.
+- **Hecho (rama `feat/integracion-erp`):**
+  - Migración `20261212100001_integracion_erp.sql`: tabla `erp_conexiones`
+    (una por tenant, RLS forzado sin políticas, solo service_role) y función
+    `sincronizar_productos_erp` (alta/actualización por SKU, stock por ajuste
+    en `movimientos_inventario`, no toca costo/stock mínimo/foto).
+  - Credenciales cifradas con AES-256-GCM (`lib/infra/cifrado.ts`), clave en
+    `ERP_CREDENCIALES_CLAVE`, tenant como dato autenticado.
+  - Dominio `lib/domain/erp.ts`, caso de uso `lib/aplicacion/sincronizar-erp.ts`,
+    conectores `lib/infra/erp/{sap-b1,odoo,business-central}.ts`.
+  - Admin → Integraciones (probar y guardar, sincronizar ahora, desconectar).
+  - `/api/cron/erp` + `.github/workflows/erp.yml` (cada hora, min 35).
+  - `docs/integracion-erp.md` (qué pedir a cada cliente, fuentes oficiales).
+  - 20 tests nuevos (117/117), typecheck y build OK. Sin probar contra ERPs
+    reales ni en navegador.
+
 ### Arreglos urgentes de la auditoría de UX (puntos 1–4)
 - **Pedido:** arreglar lo más urgente que encontró la auditoría con agente
   y Chrome: "null" en pantalla, regenerar token sin confirmar, Enter que
