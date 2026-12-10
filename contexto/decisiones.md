@@ -5,6 +5,13 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Productos sin foto: ilustración en pantalla, no imagen guardada — 2026-12-10
+- Si un producto no tiene foto se dibuja un ícono con color según su tipo
+  (nombre/categoría); no se generan ni suben imágenes a Storage.
+- **Por qué:** cubre a todos los productos, también los que se carguen
+  mañana, sin tocar datos de los clientes ni gastar almacenamiento; cuando
+  suban una foto real, esa gana sola.
+
 ### Pedido sugerido: manual gana, si no el habitual del día, si no el último — 2026-12-09
 Para cada día de entrega el portal sugiere: la plantilla que el admin armó
 para ese día de la semana; si no hay, los productos que el cliente pidió en

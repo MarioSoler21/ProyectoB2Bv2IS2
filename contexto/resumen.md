@@ -5,7 +5,7 @@ sin él) sin leer toda la bitácora. El detalle de cada punto está en
 [`bitacora.md`](bitacora.md), el porqué en [`decisiones.md`](decisiones.md) y
 lo que falta en [`pendientes.md`](pendientes.md).
 
-_Última actualización: 2026-12-09_
+_Última actualización: 2026-12-10_
 
 ---
 
@@ -60,6 +60,7 @@ Variables clave en Vercel (sin valores acá): `NEXT_PUBLIC_SITE_URL`,
 - [x] Cartera por vendedor: el vendedor ve solo sus clientes y la venta queda a su nombre.
 - [x] Tablero de despacho, dashboard con gráficos y descargas en PDF.
 - [x] Fotos de productos: bucket `productos` en Supabase Storage, más miniatura y campo de foto en Admin → Productos.
+- [x] Productos sin foto muestran una ilustración genérica según su tipo (`lib/producto/ilustracion.ts`), así no quedan huecos en blanco.
 
 ### Portal del cliente (`/pedidos/<token>/cliente`)
 - [x] Catálogo a la vista en tarjetas con foto, chips de categoría, botones +/− y barra "Tu pedido".

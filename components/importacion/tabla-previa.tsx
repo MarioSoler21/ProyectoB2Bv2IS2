@@ -49,7 +49,7 @@ const COLUMNAS: { [T in TipoImportacion]: Columna<FilaDe<T>>[] } = {
     {
       clave: "imagen_url",
       titulo: "Foto",
-      celda: (f) => <FotoProducto url={f.imagen_url} nombre={f.nombre} className="size-10" />,
+      celda: (f) => <FotoProducto url={f.imagen_url} nombre={f.nombre} categoria={f.categoria} className="size-10" />,
     },
     { clave: "sku", titulo: "SKU", celda: (f) => <span className="font-mono text-xs text-muted-foreground">{f.sku}</span> },
     { clave: "nombre", titulo: "Nombre", celda: (f) => <span className="font-medium">{f.nombre}</span> },

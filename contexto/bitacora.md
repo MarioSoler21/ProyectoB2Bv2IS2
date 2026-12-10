@@ -4,6 +4,20 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-10
+
+### Imagen genérica para productos sin foto
+- **Pedido:** que todos los productos tengan imagen, aunque sea genérica,
+  para que no haya huecos en blanco.
+- **Hecho (rama `feat/foto-generica-productos`):** `FotoProducto` ya no
+  muestra la cajita gris: si no hay foto, dibuja una ilustración con ícono y
+  color según de qué es el producto (cemento, varilla, tubería, pintura,
+  carne, arroz, bebidas… 35 tipos; si no reconoce nada, una llave inglesa
+  azul). Lógica pura en `lib/producto/ilustracion.ts` (por nombre y, si no
+  alcanza, por categoría; palabras cortas solo sueltas). Se pasa la
+  categoría en el portal, Admin → Productos y la vista previa de
+  importación. No se guarda nada en la base. Test nuevo; 74/74.
+
 ## 2026-12-09
 
 ### Resumen general en `contexto/resumen.md`

@@ -219,7 +219,7 @@ function TarjetaProducto({
         aria-label={`Agregar ${producto.nombre}${sinStock ? ", bajo pedido" : ""}${enPedido ? `, ya tienes ${formatearCantidad(cantidad)}` : ""}`}
         className="relative block aspect-square w-full bg-white p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset dark:bg-muted/40"
       >
-        <FotoProducto url={producto.imagenUrl} nombre={producto.nombre} className="size-full bg-transparent" />
+        <FotoProducto url={producto.imagenUrl} nombre={producto.nombre} categoria={producto.categoria} className="size-full bg-transparent" />
         {sinStock && (
           <span className="absolute top-2 left-2 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 uppercase backdrop-blur-sm dark:text-amber-400">
             Bajo pedido

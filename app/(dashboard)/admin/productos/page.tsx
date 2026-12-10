@@ -70,7 +70,11 @@ export default async function ProductosAdminPage() {
             {productos.map((p) => (
               <TableRow key={p.id} className={p.activo ? "" : "opacity-55"}>
                 <TableCell className="py-1.5">
-                  <FotoProducto url={p.imagen_url} nombre={p.nombre} className="size-10" />
+                  <FotoProducto
+                    url={p.imagen_url}
+                    nombre={p.nombre}
+                    categoria={p.categoria_id ? catNombre.get(p.categoria_id) : null}
+                    className="size-10" />
                 </TableCell>
                 <TableCell className="font-mono text-xs text-muted-foreground">
                   {p.sku}
