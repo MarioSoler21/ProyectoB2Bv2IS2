@@ -147,7 +147,7 @@
         <text x="258" y="252" fill="#475569" font-size="12">HTTPS</text>
       </g>
     </svg>
-    <figcaption>Visual 2 · Contenedores (C4 nivel 2). Detalle y decisiones en <code>docs/arquitectura.md</code> y <code>docs/adr/</code>.</figcaption>
+    <figcaption>Visual 2 · Contenedores (C4 nivel 2). Detalle y decisiones en <code>docs/arquitectura.md</code> y <code>docs/adr/</code>. Diagrama interactivo por recorrido: <a href="/arquitectura.html">arquitectura.html</a>.</figcaption>
   </figure>
   <p><b>Multiempresa y seguridad.</b> Las tablas de negocio llevan <code>tenant_id</code> y Row Level Security en Postgres (16 de 17 tablas), así una empresa nunca ve los datos de otra aunque haya un error en la app. Los permisos por rol están en una matriz única y se revisan en el servidor. El sitio envía seis cabeceras de seguridad (CSP, HSTS, X-Frame-Options, entre otras).</p>
 </section>

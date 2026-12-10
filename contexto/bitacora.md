@@ -36,6 +36,9 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
     `tabIndex={-1}` en el canvas de `zona-cursor`.
   - `docs/bitacora-ia.md` (4 casos con SHA y PR).
   - `public/presentacion.html` → `www.pedidly.app/presentacion.html`.
+  - `public/arquitectura.html` → diagrama interactivo de servicios por
+    recorrido (pedido, login, importar, despacho, vigilancia), enlazado desde
+    la presentación. Sin Google Fonts: la CSP del sitio no los permite.
   - Observabilidad: logger JSON con datos sensibles ocultos, `medir()` en
     `pedido.crear` y `portal.enviar_carrito`, `console.error` del servidor
     pasados al logger, `@vercel/analytics` + `@vercel/speed-insights`,

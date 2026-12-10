@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo funciona Pedidly</title>
+<meta name="description" content="Diagrama de los servicios de Pedidly y de cómo funciona la aplicación, por recorrido.">
+<style>
+/* VOICE: sobrio, técnico, como el plano que deja un arquitecto sobre la mesa.
+   IDEA: un plano de obra; cada recorrido se marca con resaltador amarillo.
+   PICTURE: el diagrama de servicios grande, con las flechas rotuladas.
+   COLOUR and TYPE: blanco, negro, planos de concreto, amarillo de seguridad solo para el recorrido; Hanken Grotesk.
+   LAYOUT: título chico arriba, selector de recorrido, plano a todo el ancho, pasos y tabla debajo. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ececea);--muted:light-dark(#5b5b57,#a9a9a4);--plane:light-dark(#ecece8,#262624);--plane2:light-dark(#d8d8d4,#33332f);--line:light-dark(#111,#ececea);--box:light-dark(#ffffff,#1f1f1d);--hi:#ffe600;--hi-ink:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:500;font-size:clamp(32px,4.5vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-weight:500;font-size:28px;line-height:1.1;margin:0 0 14px}
+.lede{color:var(--muted);max-width:68ch;margin:0}
+.flujos{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 14px}
+.flujos button{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;cursor:pointer}
+.flujos button[aria-pressed=true]{background:var(--hi);color:var(--hi-ink);border-color:var(--hi-ink)}
+.flujos button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.scroll{overflow-x:auto}
+.plano{min-width:780px}
+.plano svg{width:100%;height:auto;display:block}
+svg text{fill:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif}
+.zona{fill:var(--plane)}
+.zona-t{font-size:13px;font-weight:700;fill:var(--muted)}
+.n rect{fill:var(--box);stroke:var(--line);stroke-width:1.5;transition:fill .25s}
+.n .t{font-size:14px;font-weight:700}
+.n .s{font-size:12px;fill:var(--muted)}
+.e .mk{stroke:var(--hi);stroke-width:11;fill:none;stroke-linejoin:round;opacity:0;transition:opacity .25s}
+.e .ln{stroke:var(--line);stroke-width:1.6;fill:none}
+.e text{font-size:12px}
+.e text.fondo{stroke:var(--bg);stroke-width:5;stroke-linejoin:round}
+.n.on rect{fill:var(--hi)}
+.n.on text,.n.on .s{fill:var(--hi-ink)}
+.e.on .mk{opacity:1}
+.atenuar .n:not(.on){opacity:.45}
+.atenuar .e:not(.on){opacity:.3}
+.n,.e{transition:opacity .25s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;margin:22px 0 0;padding:0;list-style:none;counter-reset:p}
+.pasos li{counter-increment:p;padding:12px 0 12px 46px;position:relative;border-top:1.5px solid var(--line)}
+.pasos li::before{content:counter(p);position:absolute;left:0;top:12px;width:32px;height:32px;border-radius:50%;background:var(--hi);color:var(--hi-ink);display:grid;place-items:center;font-weight:700}
+.pasos b{font-weight:700}
+code{font-size:.9em;background:var(--plane);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.gris{background:var(--plane)}
+.gris code{background:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--plane2);vertical-align:top}
+th{font-weight:700;border-bottom:1.5px solid var(--line)}
+.cadena{display:flex;flex-wrap:wrap;margin-top:6px}
+.eslabon{flex:1 1 150px;padding:14px 28px 14px 0;border-top:1.5px solid var(--line);position:relative}
+.eslabon b{display:block;font-weight:700}
+.eslabon span{color:var(--muted);font-size:14px}
+.eslabon:not(:last-child)::after{content:"→";position:absolute;right:8px;top:12px;font-size:18px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap">
+  <h1>Cómo funciona Pedidly</h1>
+  <p class="lede">Cuatro servicios: el navegador, la app Next.js en Vercel, Supabase (base de datos, login y fotos) y el microservicio de IA en Render, que habla con Gemini. Elige un recorrido para ver qué piezas usa y en qué orden. Volver a la <a href="/presentacion.html" style="color:inherit">presentación</a>.</p>
+
+  <div class="flujos" role="group" aria-label="Recorridos">
+    <button type="button" data-f="pedido" aria-pressed="true">Pedido del cliente</button>
+    <button type="button" data-f="login" aria-pressed="false">Iniciar sesión</button>
+    <button type="button" data-f="importar" aria-pressed="false">Importar con IA</button>
+    <button type="button" data-f="despacho" aria-pressed="false">Despacho</button>
+    <button type="button" data-f="vigilar" aria-pressed="false">Vigilancia</button>
+    <button type="button" data-f="todo" aria-pressed="false">Ver todo</button>
+  </div>
+
+  <figure style="margin:0">
+  <div class="scroll"><div class="plano">
+  <svg id="plano" viewBox="0 0 1000 580" role="img" aria-label="Diagrama de servicios de Pedidly: los usuarios llegan a la app en Vercel, que usa Supabase para sesión, datos y fotos, y el microservicio de IA en Render para leer archivos con Gemini.">
+    <defs>
+      <marker id="pt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+    </defs>
+    <g style="color:var(--line)">
+
+    <rect class="zona" x="220" y="20" width="320" height="540" rx="6"/>
+    <text class="zona-t" x="236" y="46">VERCEL · App Next.js 16 (pdx1)</text>
+    <rect class="zona" x="640" y="20" width="210" height="400" rx="6"/>
+    <text class="zona-t" x="656" y="46">SUPABASE (us-west-2)</text>
+    <rect class="zona" x="640" y="440" width="210" height="120" rx="6"/>
+    <text class="zona-t" x="656" y="462">RENDER · Docker</text>
+    <text class="zona-t" x="20" y="46">USUARIOS</text>
+    <text class="zona-t" x="870" y="46">GOOGLE</text>
+
+    <g class="e" id="e1"><path class="mk" d="M180,96 L260,96"/><path class="ln" d="M180,96 L260,96" marker-end="url(#pt)"/><text class="fondo" x="220" y="88" text-anchor="middle">HTTPS</text><text x="220" y="88" text-anchor="middle">HTTPS</text></g>
+    <g class="e" id="e2"><path class="mk" d="M180,392 L205,392 L205,176 L260,176"/><path class="ln" d="M180,392 L205,392 L205,176 L260,176" marker-end="url(#pt)"/></g>
+    <g class="e" id="i1"><path class="mk" d="M380,120 L380,152"/><path class="ln" d="M380,120 L380,152" marker-end="url(#pt)"/></g>
+    <g class="e" id="i2"><path class="mk" d="M380,200 L380,232"/><path class="ln" d="M380,200 L380,232" marker-end="url(#pt)"/></g>
+    <g class="e" id="i3"><path class="mk" d="M380,280 L380,312"/><path class="ln" d="M380,280 L380,312" marker-end="url(#pt)"/></g>
+    <g class="e" id="i4"><path class="mk" d="M380,360 L380,392"/><path class="ln" d="M380,360 L380,392" marker-end="url(#pt)"/></g>
+    <g class="e" id="e3"><path class="mk" d="M500,96 L660,96"/><path class="ln" d="M500,96 L660,96" marker-end="url(#pt)"/><text class="fondo" x="580" y="84" text-anchor="middle">refresca sesión</text><text x="580" y="84" text-anchor="middle">refresca sesión</text></g>
+    <g class="e" id="e8"><path class="mk" d="M830,96 L870,96"/><path class="ln" d="M830,96 L870,96" marker-end="url(#pt)"/></g>
+    <g class="e" id="e6"><path class="mk" d="M500,402 L575,402 L575,226 L660,226"/><path class="ln" d="M500,402 L575,402 L575,226 L660,226" marker-end="url(#pt)"/><text class="fondo" x="618" y="208" text-anchor="middle">SQL · RLS</text><text x="618" y="208" text-anchor="middle">SQL · RLS</text></g>
+    <g class="e" id="e7"><path class="mk" d="M500,420 L605,420 L605,346 L660,346"/><path class="ln" d="M500,420 L605,420 L605,346 L660,346" marker-end="url(#pt)"/><text class="fondo" x="633" y="330" text-anchor="middle">fotos</text><text x="633" y="330" text-anchor="middle">fotos</text></g>
+    <g class="e" id="e4"><path class="mk" d="M500,436 L555,436 L555,500 L660,500"/><path class="ln" d="M500,436 L555,436 L555,500 L660,500" marker-end="url(#pt)"/><text class="fondo" x="600" y="520" text-anchor="middle">HTTP + token</text><text x="600" y="520" text-anchor="middle">HTTP + token</text></g>
+    <g class="e" id="e5"><path class="mk" d="M830,500 L870,500"/><path class="ln" d="M830,500 L870,500" marker-end="url(#pt)"/></g>
+    <g class="e" id="e9"><path class="mk" d="M180,516 L260,516"/><path class="ln" d="M180,516 L260,516" marker-end="url(#pt)"/><text class="fondo" x="220" y="508" text-anchor="middle">GET</text><text x="220" y="508" text-anchor="middle">GET</text></g>
+
+    <g class="n" id="equipo"><rect x="20" y="64" width="160" height="64" rx="8"/><text class="t" x="100" y="91" text-anchor="middle">Equipo</text><text class="s" x="100" y="111" text-anchor="middle">admin · vendedor · bodega</text></g>
+    <g class="n" id="cliente"><rect x="20" y="360" width="160" height="64" rx="8"/><text class="t" x="100" y="387" text-anchor="middle">Cliente final</text><text class="s" x="100" y="407" text-anchor="middle">enlace con token, sin cuenta</text></g>
+    <g class="n" id="monitor"><rect x="20" y="488" width="160" height="56" rx="8"/><text class="t" x="100" y="512" text-anchor="middle">Monitor GitHub</text><text class="s" x="100" y="530" text-anchor="middle">cada 15 minutos</text></g>
+
+    <g class="n" id="proxy"><rect x="260" y="72" width="240" height="48" rx="6"/><text class="t" x="380" y="93" text-anchor="middle">proxy.ts</text><text class="s" x="380" y="111" text-anchor="middle">cookie de sesión al día</text></g>
+    <g class="n" id="paginas"><rect x="260" y="152" width="240" height="48" rx="6"/><text class="t" x="380" y="173" text-anchor="middle">Páginas</text><text class="s" x="380" y="191" text-anchor="middle">Server Components · permisos por rol</text></g>
+    <g class="n" id="acciones"><rect x="260" y="232" width="240" height="48" rx="6"/><text class="t" x="380" y="253" text-anchor="middle">Acciones de servidor</text><text class="s" x="380" y="271" text-anchor="middle">validan todo de nuevo · logs JSON</text></g>
+    <g class="n" id="casos"><rect x="260" y="312" width="240" height="48" rx="6"/><text class="t" x="380" y="333" text-anchor="middle">Casos de uso y dominio</text><text class="s" x="380" y="351" text-anchor="middle">crear pedido · estados · stock</text></g>
+    <g class="n" id="repos"><rect x="260" y="392" width="240" height="56" rx="6"/><text class="t" x="380" y="415" text-anchor="middle">Repositorios y adaptadores</text><text class="s" x="380" y="435" text-anchor="middle">Supabase · cliente HTTP de la IA</text></g>
+    <g class="n" id="health"><rect x="260" y="492" width="240" height="48" rx="6"/><text class="t" x="380" y="513" text-anchor="middle">/api/health</text><text class="s" x="380" y="531" text-anchor="middle">status ok + versión</text></g>
+
+    <g class="n" id="auth"><rect x="660" y="68" width="170" height="56" rx="6"/><text class="t" x="745" y="92" text-anchor="middle">Auth</text><text class="s" x="745" y="111" text-anchor="middle">correo o Google · JWT</text></g>
+    <g class="n" id="postgres"><rect x="660" y="198" width="170" height="56" rx="6"/><text class="t" x="745" y="222" text-anchor="middle">Postgres</text><text class="s" x="745" y="241" text-anchor="middle">RLS por empresa</text></g>
+    <g class="n" id="storage"><rect x="660" y="318" width="170" height="56" rx="6"/><text class="t" x="745" y="342" text-anchor="middle">Storage</text><text class="s" x="745" y="361" text-anchor="middle">bucket productos</text></g>
+    <g class="n" id="ia"><rect x="660" y="472" width="170" height="56" rx="6"/><text class="t" x="745" y="496" text-anchor="middle">importacion-ia</text><text class="s" x="745" y="515" text-anchor="middle">/v1/lecturas · /salud</text></g>
+    <g class="n" id="google"><rect x="870" y="68" width="110" height="56" rx="6"/><text class="t" x="925" y="92" text-anchor="middle">Google</text><text class="s" x="925" y="111" text-anchor="middle">OAuth</text></g>
+    <g class="n" id="gemini"><rect x="870" y="472" width="110" height="56" rx="6"/><text class="t" x="925" y="496" text-anchor="middle">Gemini</text><text class="s" x="925" y="515" text-anchor="middle">lee el archivo</text></g>
+    </g>
+  </svg>
+  </div></div>
+  <figcaption>En amarillo, las piezas y conexiones del recorrido elegido. Los pasos están debajo.</figcaption>
+  </figure>
+
+  <ol class="pasos" id="pasos" aria-live="polite"></ol>
+</div>
+</section>
+
+<section class="band gris">
+<div class="wrap">
+  <h2>Qué hace cada servicio</h2>
+  <table class="stack">
+    <thead><tr><th>Servicio</th><th>Qué hace</th><th>Dónde corre</th><th>Cómo se comunica</th></tr></thead>
+    <tbody>
+      <tr><td><b>App Next.js</b></td><td>Pantallas del panel y del portal, permisos por rol, reglas del pedido, logs y métricas.</td><td>Vercel, región pdx1, dominio www.pedidly.app</td><td>HTTPS con el navegador; SQL con Supabase; HTTP con token al microservicio</td></tr>
+      <tr><td><b>Supabase Auth</b></td><td>Login con correo y contraseña o con Google; entrega el JWT de la sesión.</td><td>Supabase, us-west-2</td><td>Cookie de sesión, que <code>proxy.ts</code> mantiene al día</td></tr>
+      <tr><td><b>Postgres</b></td><td>17 tablas; las de negocio llevan <code>tenant_id</code> y RLS impide ver datos de otra empresa.</td><td>Supabase, us-west-2</td><td>Consultas y funciones SQL (cada importación en una sola transacción)</td></tr>
+      <tr><td><b>Storage</b></td><td>Fotos de productos, en el bucket <code>productos</code>.</td><td>Supabase</td><td>Subida desde el servidor; el navegador carga la URL pública</td></tr>
+      <tr><td><b>importacion-ia</b></td><td>Convierte PDF, Word, Excel o CSV, pide a Gemini las filas y saca las fotos.</td><td>Render, contenedor Docker</td><td><code>POST /v1/lecturas</code> con token; <code>GET /salud</code></td></tr>
+      <tr><td><b>Gemini</b></td><td>Modelo de IA que reconoce productos, clientes y equipo dentro del archivo.</td><td>Google</td><td>API llamada solo desde el microservicio</td></tr>
+      <tr><td><b>GitHub</b></td><td>Código, CI, SonarCloud y el monitor de disponibilidad.</td><td>GitHub Actions</td><td>Cada push dispara el CI; Vercel despliega al fusionar en <code>main</code></td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Del código a producción</h2>
+  <div class="cadena">
+    <div class="eslabon"><b>Rama</b><span>nada directo a main</span></div>
+    <div class="eslabon"><b>Pull request</b><span>preview en Vercel</span></div>
+    <div class="eslabon"><b>CI</b><span>lint, tipos, tests, build</span></div>
+    <div class="eslabon"><b>SonarCloud</b><span>quality gate</span></div>
+    <div class="eslabon"><b>Merge</b><span>despliegue a www.pedidly.app</span></div>
+    <div class="eslabon"><b>Monitor</b><span>/api/health cada 15 min</span></div>
+  </div>
+</div>
+</section>
+
+<script>
+{
+const FLUJOS = {
+  pedido: {
+    n:["cliente","paginas","acciones","casos","repos","postgres"], e:["e2","i2","i3","i4","e6"],
+    p:[
+      "<b>Abre su enlace.</b> El cliente entra a <code>/pedidos/&lt;token&gt;/cliente</code> desde el celular, sin cuenta.",
+      "<b>El servidor arma la página.</b> Busca al cliente por su token y trae catálogo, fotos y el pedido sugerido del día.",
+      "<b>Envía el carrito.</b> La acción <code>enviarCarrito</code> vuelve a validar productos y cantidades.",
+      "<b>Se crea el pedido.</b> El caso de uso lo guarda en estado creado, con el precio pactado.",
+      "<b>Queda en la base y en el log.</b> Postgres lo guarda bajo la empresa (RLS) y el log <code>portal.enviar_carrito</code> registra cuánto tardó."
+    ]},
+  login: {
+    n:["equipo","proxy","auth","google","paginas"], e:["e1","e3","e8","i1"],
+    p:[
+      "<b>Entra a /login.</b> Con correo y contraseña o con el botón de Google.",
+      "<b>Supabase Auth valida.</b> Si es Google, pasa por OAuth y vuelve a <code>/auth/callback</code>.",
+      "<b>Queda la cookie.</b> <code>proxy.ts</code> la refresca en cada visita para que la sesión no se corte.",
+      "<b>Se arma el panel.</b> El JWT se valida en el servidor y el menú sale según el rol: admin, vendedor o bodega."
+    ]},
+  importar: {
+    n:["equipo","paginas","acciones","repos","ia","gemini","postgres","storage"], e:["e1","i1","i2","e4","e5","e6","e7"],
+    p:[
+      "<b>Sube los archivos.</b> En Admin → Importar el admin suelta su catálogo, clientes y equipo: PDF, Word, Excel o CSV.",
+      "<b>Viajan al microservicio.</b> El adaptador HTTP los manda a <code>/v1/lecturas</code> con un token secreto.",
+      "<b>Gemini los lee.</b> El microservicio convierte el archivo, Gemini devuelve las filas y se recortan las fotos.",
+      "<b>Vista previa.</b> Una tarjeta por archivo, con pestañas Equipo, Catálogo y Clientes; las filas con problemas salen en rojo.",
+      "<b>Guardar todo.</b> Todo se guarda en una sola transacción en Postgres y las fotos van al bucket <code>productos</code>."
+    ]},
+  despacho: {
+    n:["equipo","paginas","acciones","casos","repos","postgres"], e:["e1","i1","i2","i3","i4","e6"],
+    p:[
+      "<b>Tablero de despacho.</b> Bodega ve los pedidos por estado.",
+      "<b>Marca despachado.</b> La acción revisa en el servidor que su rol tenga permiso.",
+      "<b>El dominio decide.</b> El pedido pasa a despachado, baja el stock y se puede deshacer durante 15 minutos.",
+      "<b>Entregado.</b> Cierra el ciclo; el dashboard y las descargas en PDF ya lo cuentan."
+    ]},
+  vigilar: {
+    n:["monitor","health","acciones"], e:["e9"],
+    p:[
+      "<b>Monitor.</b> Cada 15 minutos GitHub Actions consulta <code>/api/health</code>.",
+      "<b>Respuesta.</b> La app devuelve <code>status: ok</code> y el commit desplegado.",
+      "<b>Alerta.</b> Si fallan 3 intentos seguidos, el job falla y GitHub manda un correo.",
+      "<b>Logs y métricas.</b> Las acciones escriben logs JSON con duración; Vercel suma Speed Insights y Analytics."
+    ]},
+  todo: { n:[], e:[], p:[
+      "<b>Navegador.</b> El equipo usa el panel con login; el cliente usa su portal con enlace.",
+      "<b>Vercel.</b> La app Next.js arma las páginas en el servidor y aplica las reglas del negocio.",
+      "<b>Supabase.</b> Guarda sesiones, datos con RLS por empresa y fotos.",
+      "<b>Render + Gemini.</b> Leen con IA los archivos que sube el admin."
+    ]}
+};
+const plano = document.getElementById("plano");
+const pasos = document.getElementById("pasos");
+const botones = document.querySelectorAll(".flujos button");
+function mostrar(clave){
+  const f = FLUJOS[clave] || FLUJOS.pedido;
+  plano.classList.toggle("atenuar", f.n.length > 0);
+  plano.querySelectorAll(".n,.e").forEach(el => el.classList.toggle("on", f.n.includes(el.id) || f.e.includes(el.id)));
+  pasos.innerHTML = f.p.map(t => "<li>" + t + "</li>").join("");
+  botones.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === clave)));
+}
+botones.forEach(b => b.addEventListener("click", () => mostrar(b.dataset.f)));
+mostrar("pedido");
+}
+</script>
+</body>
+</html>
