@@ -1,5 +1,5 @@
 import { exigirPermiso } from "@/lib/auth/acceso";
-import { listUsuarios, type UsuarioRow } from "@/lib/data/admin";
+import { listClientes, listUsuarios, type UsuarioRow } from "@/lib/data/admin";
 import { ROL_LABEL } from "@/lib/admin-labels";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -13,11 +13,24 @@ import {
 import { AdminTabs } from "../_components/admin-tabs";
 import { ActivoToggle } from "../_components/activo-toggle";
 import { UsuarioDialog } from "./usuario-dialog";
+import type { ClienteParaAsignar } from "./selector-clientes";
 import { setActivoUsuario } from "./actions";
 
 export default async function UsuariosAdminPage() {
   const tenant = await exigirPermiso("administrar");
-  const usuarios = await listUsuarios(tenant.id);
+  const [usuarios, todosLosClientes] = await Promise.all([
+    listUsuarios(tenant.id),
+    listClientes(tenant.id),
+  ]);
+  const nombres = new Map(usuarios.map((u) => [u.id, u.nombre]));
+  const clientes: ClienteParaAsignar[] = todosLosClientes.map((c) => ({
+    id: c.id,
+    nombre: c.nombre_negocio,
+    contacto: c.nombre_contacto,
+    activo: c.activo,
+    vendedorId: c.vendedor_id,
+    vendedorNombre: c.vendedor_id === null ? null : (nombres.get(c.vendedor_id) ?? null),
+  }));
 
   return (
     <main className="p-4 sm:p-6 lg:p-8">
@@ -31,7 +44,7 @@ export default async function UsuariosAdminPage() {
             {usuarios.length} en {tenant.nombreEmpresa}
           </p>
         </div>
-        <UsuarioDialog />
+        <UsuarioDialog clientes={clientes} />
       </div>
 
       <div className="tabla-movil overflow-hidden rounded-xl ring-1 ring-foreground/10">
@@ -79,7 +92,7 @@ export default async function UsuariosAdminPage() {
                   />
                 </TableCell>
                 <TableCell className="text-right">
-                  <UsuarioDialog usuario={u} />
+                  <UsuarioDialog usuario={u} clientes={clientes} />
                 </TableCell>
               </TableRow>
             ))}
