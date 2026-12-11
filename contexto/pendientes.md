@@ -6,9 +6,9 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 _Última actualización: 2026-12-09_
 
 ## Integración con ERP (rama `feat/integracion-erp`)
-- [ ] Aplicar `20261212100001_integracion_erp.sql` en Supabase.
-- [ ] `ERP_CREDENCIALES_CLAVE`: generada y puesta en `.env.local` (2026-12-10).
-  Falta cargarla en Vercel (no cambiarla después).
+- [x] `20261212100001_integracion_erp.sql` aplicada (el cron de ERP responde OK, 2026-12-10).
+- [ ] `ERP_CREDENCIALES_CLAVE` en `.env.local` y en Vercel (2026-12-10). Se
+  confirma al guardar la primera conexión ERP. No cambiarla después.
 - [ ] Probar con un ERP real de cada tipo (sandbox de Business Central,
   base de prueba de Odoo, SAP B1 con certificado válido).
 - [ ] Confirmar con un SAP real el nombre JSON `ItemPrices` (no figura en
@@ -26,9 +26,9 @@ _Última actualización: 2026-12-09_
 
 ## Recordatorios por SMS (rama `feat/recordatorios-sms`)
 - [ ] Aplicar `20261211100001_recordatorios_sms.sql` en Supabase.
-- [ ] `CRON_SECRET`: ya está en GitHub (Secrets → Actions) y en `.env.local`
-  (2026-12-10). Falta en Vercel con el MISMO valor. El actual es de prueba:
-  cambiarlo por uno al azar antes de tener clientes reales.
+- [x] `CRON_SECRET` en GitHub, Vercel y `.env.local` (verificado 2026-12-10).
+- [ ] El `CRON_SECRET` actual es de prueba: cambiarlo por uno al azar (en los
+  tres lugares a la vez) antes de tener clientes reales.
 - [ ] Probar en modo simulado (Configuración → encender → ver "Simulado").
 - [ ] Cuenta de Twilio + número con SMS; `TWILIO_*` en Vercel.
 - [ ] Opcional: WhatsApp como segundo canal; reintentar los fallidos.
