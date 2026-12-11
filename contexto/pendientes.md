@@ -6,13 +6,12 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 _Última actualización: 2026-12-10_
 
 ## Control de existencias (rama `feat/control-existencias-manual`)
-- [ ] Aplicar `20261215100001_control_existencias.sql` en Supabase.
+- [x] `20261215100001_control_existencias.sql` aplicada (verificado 2026-12-11).
 - [ ] Revisar duplicados en el catálogo ("Lomo de Cerdo" / "LOMO DE CERDO",
   4 "Pintura látex blanca"…) y desactivar los que sobren.
 
 ## Google Sheets (rama `feat/integraciones-logos-y-sheets`)
-- [ ] Aplicar `20261214100001_integracion_sheets.sql` en Supabase (hasta
-  entonces la sección muestra un aviso).
+- [x] `20261214100001_integracion_sheets.sql` aplicada (verificado 2026-12-11).
 - [ ] Probar con una hoja real: activar, pegar el script, ejecutar «instalar».
 
 ## Portada con dispositivos (PR #42, en producción)
@@ -40,21 +39,22 @@ _Última actualización: 2026-12-10_
 - [ ] Opcional: existencias por bodega/almacén específico.
 
 ## Auditoría de UX (2026-12-10)
-- [ ] Aplicar en producción `20261210100001_limpiar_textos_null.sql`.
-- [ ] Aplicar en producción `20261213100001_condiciones_por_cliente.sql`
-  (precios y productos por cliente).
+- [x] `20261210100001_limpiar_textos_null.sql` aplicada (verificado 2026-12-11:
+  no quedan textos "null" en clientes).
+- [x] `20261213100001_condiciones_por_cliente.sql` aplicada (verificado 2026-12-11).
 - [ ] Siguientes de la auditoría: fusionar duplicados (clientes, productos,
   categorías), total y productos en tarjetas de Despacho, carrito móvil
   (nombres en 2 líneas, deshacer ✕), login (sin "Microsoft", recuperar
   contraseña), fechas dd/mm en Descargas, ocultar "Modo de prueba".
 
 ## Recordatorios por SMS (rama `feat/recordatorios-sms`)
-- [ ] Aplicar `20261211100001_recordatorios_sms.sql` en Supabase.
+- [x] `20261211100001_recordatorios_sms.sql` aplicada (verificado 2026-12-11).
 - [x] `CRON_SECRET` en GitHub, Vercel y `.env.local` (verificado 2026-12-10).
 - [ ] El `CRON_SECRET` actual es de prueba: cambiarlo por uno al azar (en los
   tres lugares a la vez) antes de tener clientes reales.
 - [ ] Probar en modo simulado (Configuración → encender → ver "Simulado").
-- [ ] Cuenta de Twilio + número con SMS; `TWILIO_*` en Vercel.
+- [ ] Cuenta de Twilio + número con SMS; `TWILIO_*` en Vercel y `.env.local`
+  (al 2026-12-11 siguen vacías: sin eso no sale ningún SMS).
 - [ ] Opcional: WhatsApp como segundo canal; reintentar los fallidos.
 
 ## Entrega de Ingeniería de Software II (auditoría 2026-12-10)

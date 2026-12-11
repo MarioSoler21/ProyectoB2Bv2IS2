@@ -5,6 +5,13 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Claves nuevas de Supabase (publishable / secret) — 2026-12-11
+- Se usan las claves de formato nuevo en lugar de las JWT anon/service_role.
+  Los nombres de las variables no cambian: `SUPABASE_SERVICE_ROLE_KEY` guarda
+  la clave secreta y las `NEXT_PUBLIC_*_KEY` la publishable.
+- **Por qué:** Supabase las recomienda (se pueden rotar sin cortar las demás)
+  y el SDK actual las acepta tal cual.
+
 ### Existencias: manual por defecto, cantidades con ERP/Sheets — 2026-12-10
 - Las distribuidoras que no llevan inventario en Pedidly veían todo "sin
   existencias". Por defecto el admin marca disponible/agotado.
