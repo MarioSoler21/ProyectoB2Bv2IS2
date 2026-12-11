@@ -6,6 +6,27 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Portada: laptop con Despacho e iPhone con video real (claro/oscuro)
+- **Pedido:** cambiar el dibujo genérico del inicio de la portada por una
+  laptop con capturas de `/despacho` y un iPhone con los videos reales que
+  pasó el usuario (`Video_en_web/`), uno claro y uno oscuro, que cambien con
+  el tema. El resto de la portada, igual.
+- **Hecho (rama `feat/portada-dispositivos`):**
+  - `components/portada/dispositivos.tsx` reemplaza a `maqueta-panel.tsx`
+    (borrado). Laptop dibujada con CSS + iPhone con isla dinámica y botón
+    Pausar/Reproducir; se conserva la tarjeta flotante "Nuevo pedido".
+  - Archivos en `public/portada/`: `despacho-claro.jpg` / `despacho-oscuro.jpg`
+    (1440x900 a 2x) y `celular-claro.mp4` / `celular-oscuro.mp4` con sus
+    pósters (las dos fotos del usuario).
+  - Las capturas se tomaron de `/despacho` en local con el login de prueba
+    (producción pide una cuenta real); es la misma pantalla con datos de prueba.
+  - Revisión de accesibilidad antes de escribir: figure + figcaption sr-only,
+    botón de pausa fuera de `aria-hidden`, sin `autoPlay` (arranca desde el
+    efecto), respeta "reducir movimiento" (no reproduce ni descarga), pausa
+    fuera de pantalla sin pisar la pausa del usuario, `motion-safe:animate-ping`.
+  - Probado con Playwright: claro y oscuro cambian captura y video, el botón
+    pausa con teclado, sin errores en consola. Typecheck, lint y 131/131 tests OK.
+
 ### Cartera del vendedor al crearlo + Mi cuenta (contraseña y Google/Microsoft)
 - **Pedido:** asignar clientes rápido al crear un vendedor; que cada
   vendedor cambie su contraseña y pueda entrar con Google o Microsoft.

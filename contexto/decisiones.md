@@ -5,6 +5,12 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Hero de la portada con capturas y video reales — 2026-12-10
+- Las capturas de la laptop se alternan solo con CSS (`dark:hidden`) para
+  que no parpadeen al cargar; el video se elige con el tema resuelto
+  después de montar, así se descarga uno solo (5 MB oscuro, 8 MB claro).
+- Los videos van tal cual llegaron (384x848, H.264): no se recomprimieron.
+
 ### Cartera desde el formulario del vendedor y Mi cuenta — 2026-12-10
 - Marcar un cliente que era de otro vendedor lo pasa a este (se avisa en
   la fila "Hoy lo atiende …"). La lista solo se guarda si se mostró

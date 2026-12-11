@@ -5,6 +5,13 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-09_
 
+## Portada con dispositivos (rama `feat/portada-dispositivos`)
+- [ ] Recomprimir los videos del iPhone (hoy 5 y 8 MB) a ~1-2 MB.
+- [ ] Opcional: rehacer las capturas de la laptop con datos de una empresa
+  de demostración más vistosa si se quiere.
+- [ ] Ya estaba antes: en 375 px el encabezado desborda 4 px (botón
+  "Crear cuenta").
+
 ## Cartera del vendedor y Mi cuenta (PR #39, en producción)
 - [ ] Supabase → Authentication → Sign In / Providers: activar "Allow
   manual linking" (sin eso, "Conectar Google" muestra un aviso).
