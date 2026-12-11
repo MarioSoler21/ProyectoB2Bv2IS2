@@ -32,8 +32,22 @@ export function ArmadoPedido({
   onCambiarLineas,
   onVerPedido,
 }: Props) {
+  // Productos del borrador que el admin marcó agotados después de agregarlos.
+  const agotados = new Set(productos.filter((p) => p.estado === "agotado").map((p) => p.id));
+  const enBorradorAgotados = lineas.filter((l) => agotados.has(l.productoId)).length;
+
   return (
     <div className="space-y-6">
+      <div role="status">
+        {enBorradorAgotados > 0 && (
+          <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-red-700 dark:text-red-400">
+            {enBorradorAgotados === 1
+              ? "Un producto de tu pedido está agotado. Quítalo para poder enviarlo."
+              : `${enBorradorAgotados} productos de tu pedido están agotados. Quítalos para poder enviarlo.`}
+          </p>
+        )}
+      </div>
+
       {sugerido.length > 0 && (
         <OfertaSugerido
           lineas={sugerido}
@@ -45,7 +59,9 @@ export function ArmadoPedido({
       <CatalogoProductos
         productos={productos}
         lineas={lineas}
-        onAgregar={(id) => onCambiarLineas((ls) => agregarUno(ls, id))}
+        onAgregar={(id) => {
+          if (!agotados.has(id)) onCambiarLineas((ls) => agregarUno(ls, id));
+        }}
         onCambiarCantidad={(id, cantidad) => onCambiarLineas((ls) => fijarCantidad(ls, id, cantidad))}
       />
 

@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { OfertaSugerido } from "@/components/pedido/oferta-sugerido";
+import { InsigniaAgotado } from "@/components/producto/insignia-agotado";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -36,13 +37,19 @@ export type ProductoPedido = {
   nombre: string;
   sku: string;
   precio: number;
-  stock_actual: number;
+  /** null en control manual: el número no se lleva, solo disponible/agotado. */
+  stock_actual: number | null;
   unidad_medida: string;
+  /** Marcado agotado (control manual): no se puede pedir. */
+  agotado: boolean;
+  /** Control por cantidades: en 0 o menos se pide "bajo pedido". */
+  bajoPedido: boolean;
 };
 
 /**
  * Pedido del vendedor/admin para un cliente de la cartera. Se puede pedir sin
- * stock ("bajo pedido", decisión 2026-12-01): la existencia solo se muestra.
+ * stock ("bajo pedido", decisión 2026-12-01); lo marcado agotado no (el
+ * servidor también lo rechaza).
  * Enter en una cantidad no envía nada: el pedido se crea solo desde el
  * resumen, después de revisarlo.
  */
@@ -181,7 +188,13 @@ export function FormularioPedido({
                         {" · "}
                         <span className="tabular-nums">{formatoMoneda.format(producto.precio)}</span>
                         {" · "}
-                        {producto.stock_actual > 0 ? `${producto.stock_actual} en stock` : "Bajo pedido"}
+                        {producto.agotado
+                          ? "Agotado"
+                          : producto.bajoPedido
+                            ? "Bajo pedido"
+                            : producto.stock_actual === null
+                              ? "Disponible"
+                              : `${producto.stock_actual} en stock`}
                       </span>
                     </p>
                   </TableCell>
@@ -189,8 +202,10 @@ export function FormularioPedido({
                     {formatoMoneda.format(producto.precio)}
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">
-                    {producto.stock_actual > 0 ? (
-                      producto.stock_actual
+                    {producto.agotado ? (
+                      <InsigniaAgotado />
+                    ) : !producto.bajoPedido ? (
+                      (producto.stock_actual ?? "Disponible")
                     ) : (
                       <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700 dark:text-amber-400">
                         Bajo pedido
@@ -202,7 +217,8 @@ export function FormularioPedido({
                       type="number"
                       inputMode="decimal"
                       name={`cantidad_${producto.id}`}
-                      aria-label={`Cantidad de ${producto.nombre}`}
+                      aria-label={`Cantidad de ${producto.nombre}${producto.agotado ? ", agotado" : ""}`}
+                      disabled={producto.agotado}
                       min={0}
                       max={CANTIDAD_MAXIMA}
                       placeholder="0"

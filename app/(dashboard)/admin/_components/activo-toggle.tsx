@@ -16,9 +16,12 @@ export function ActivoToggle({
   id,
   activo,
   action,
+  nombre,
 }: {
   id: number;
   activo: boolean;
+  /** Para el nombre accesible del switch ("Activo: …"); sin él, el genérico. */
+  nombre?: string;
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
 }) {
   const [state, formAction] = useActionState(action, initial);
@@ -35,7 +38,7 @@ export function ActivoToggle({
       <Switch
         checked={activo}
         onCheckedChange={() => formRef.current?.requestSubmit()}
-        aria-label={activo ? "Desactivar" : "Activar"}
+        aria-label={nombre ? `Activo: ${nombre}` : activo ? "Desactivar" : "Activar"}
       />
     </form>
   );

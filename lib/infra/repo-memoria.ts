@@ -34,7 +34,7 @@ export function repoMemoria(productos: ProductoEnMemoria[] = []): RepoMemoria {
     async catalogoActivo(tenantId) {
       return productos
         .filter((p) => p.tenantId === tenantId && p.activo !== false)
-        .map(({ id, precio }) => ({ id, precio }));
+        .map(({ id, precio, agotado, nombre }) => ({ id, precio, agotado, nombre }));
     },
 
     async guardar(pedido) {

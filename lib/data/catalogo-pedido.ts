@@ -1,5 +1,7 @@
 import "server-only";
 
+import { estadosDeEmpresa } from "@/lib/data/existencias";
+import type { EstadoProducto } from "@/lib/domain/existencias";
 import type { ProductoPortal } from "@/lib/portal/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -25,7 +27,9 @@ export type FilaProducto = {
   categorias_producto: { nombre: string } | null;
 };
 
-export function aProductoPedido(fila: FilaProducto): ProductoPortal {
+/** estado por defecto: por cantidades (productos retirados, demo). */
+export function aProductoPedido(fila: FilaProducto, estado?: EstadoProducto): ProductoPortal {
+  const stock = Number(fila.stock_actual);
   return {
     id: fila.id,
     sku: fila.sku,
@@ -33,19 +37,25 @@ export function aProductoPedido(fila: FilaProducto): ProductoPortal {
     unidad: fila.unidad_medida,
     categoria: fila.categorias_producto?.nombre ?? SIN_CATEGORIA,
     precio: Number(fila.precio),
-    stock: Number(fila.stock_actual),
+    stock,
+    estado: estado ?? (stock > 0 ? "disponible" : "bajo_pedido"),
     imagenUrl: fila.imagen_url,
   };
 }
 
 export async function getCatalogoPedido(tenantId: number | string): Promise<ProductoPortal[]> {
-  const { data, error } = await createAdminClient()
-    .from("productos")
-    .select(COLUMNAS_PRODUCTO)
-    .eq("tenant_id", tenantId)
-    .eq("activo", true)
-    .order("nombre");
+  const [{ data, error }, estadoDe] = await Promise.all([
+    createAdminClient()
+      .from("productos")
+      .select(COLUMNAS_PRODUCTO)
+      .eq("tenant_id", tenantId)
+      .eq("activo", true)
+      .order("nombre"),
+    estadosDeEmpresa(tenantId),
+  ]);
 
   if (error) throw error;
-  return (data as unknown as FilaProducto[]).map(aProductoPedido);
+  return (data as unknown as FilaProducto[]).map((fila) =>
+    aProductoPedido(fila, estadoDe({ id: fila.id, stock: Number(fila.stock_actual) })),
+  );
 }

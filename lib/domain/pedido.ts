@@ -36,7 +36,13 @@ export function estadoInicial(origen: OrigenPedido): EstadoPedido {
 /** Tope por producto en un pedido (el mismo que usa el portal). */
 export const CANTIDAD_MAXIMA = 9999;
 
-export type ProductoCatalogo = { id: number; precio: number };
+export type ProductoCatalogo = {
+  id: number;
+  precio: number;
+  /** Marcado agotado (control manual): está en el catálogo pero no se puede pedir. */
+  agotado?: boolean;
+  nombre?: string;
+};
 
 export type LineaPedido = {
   productoId: number;

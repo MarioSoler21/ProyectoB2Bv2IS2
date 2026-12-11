@@ -6,6 +6,8 @@
  */
 
 import { condicionesCliente } from "@/lib/data/condiciones-cliente";
+import { estadosDeEmpresa } from "@/lib/data/existencias";
+import { sePuedePedir } from "@/lib/domain/existencias";
 import { aplicarCondiciones } from "@/lib/domain/condiciones-cliente";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ProductoCatalogo } from "@/lib/domain/pedido";
@@ -20,12 +22,22 @@ export function repoSupabase(): PedidoRepository {
 
   return {
     async catalogoActivo(tenantId: string, clienteId: number): Promise<ProductoCatalogo[]> {
-      const [{ data, error }, condiciones] = await Promise.all([
-        supabase.from("productos").select("id, precio").eq("tenant_id", tenantId).eq("activo", true),
+      const [{ data, error }, condiciones, estadoDe] = await Promise.all([
+        supabase
+          .from("productos")
+          .select("id, precio, nombre, stock_actual")
+          .eq("tenant_id", tenantId)
+          .eq("activo", true),
         condicionesCliente(tenantId, clienteId),
+        estadosDeEmpresa(tenantId),
       ]);
       if (error) throw error;
-      const lista = (data ?? []).map((p) => ({ id: Number(p.id), precio: Number(p.precio) }));
+      const lista = (data ?? []).map((p) => ({
+        id: Number(p.id),
+        precio: Number(p.precio),
+        nombre: String(p.nombre),
+        agotado: !sePuedePedir(estadoDe({ id: Number(p.id), stock: Number(p.stock_actual) })),
+      }));
       return aplicarCondiciones(lista, condiciones);
     },
 

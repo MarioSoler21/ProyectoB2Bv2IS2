@@ -6,6 +6,25 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Control de existencias manual (disponible / agotado)
+- **Pedido:** el panel "Stock bajo" del dashboard mostraba casi todo en 0 o
+  negativo porque la empresa no lleva inventario en Pedidly. Si no hay SAP u
+  otro sistema conectado, que la empresa marque cada producto como
+  disponible o agotado.
+- **Hecho (rama `feat/control-existencias-manual`):**
+  - Admin → Configuración → "Control de existencias": **Manual** (por
+    defecto) o **Por cantidades**. Con ERP o Google Sheets conectado se usa
+    siempre el stock del sistema.
+  - Manual: en Admin → Productos un interruptor Disponible/Agotado por
+    producto. Agotado se ve en el portal y en el pedido del vendedor pero no
+    se puede pedir; despacho sí puede agregarlo. El servidor rechaza pedidos
+    con agotados (portal y vendedor) y las sugerencias los omiten.
+  - Dashboard: en manual la tarjeta pasa a "Agotados"; en ambos modos se
+    muestran 10 con enlace a Productos.
+  - Migración `20261215100001_control_existencias.sql` (`tenants.control_existencias`,
+    `productos.disponible`). Sin la migración todo sigue como antes.
+  - Tests: `tests/existencias.test.ts`.
+
 ### Integraciones: logos de los ERP + Google Sheets (catálogo e inventario)
 - **Pedido:** logos de SAP Business One, Odoo y Business Central para que se
   vea mejor; conectar Google Sheets (catálogo + inventario) con un ejemplo de

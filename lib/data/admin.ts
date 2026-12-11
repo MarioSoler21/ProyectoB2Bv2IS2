@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { faltaMigracion } from "@/lib/infra/repo-recordatorios-supabase";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { toBranding, type TenantBranding } from "@/lib/branding";
 
@@ -49,6 +50,8 @@ export type ProductoRow = {
   stock_minimo: number;
   activo: boolean;
   imagen_url: string | null;
+  /** Control manual: false = agotado. true si falta la migración. */
+  disponible: boolean;
 };
 
 export type ZonaRow = {
@@ -120,18 +123,25 @@ export async function listClientes(tenantId: string): Promise<ClienteRow[]> {
   return data as ClienteRow[];
 }
 
+const COLUMNAS_PRODUCTO_ADMIN =
+  "id, sku, nombre, categoria_id, unidad_medida, precio, costo, stock_actual, stock_minimo, activo, imagen_url";
+
 export async function listProductos(tenantId: string): Promise<ProductoRow[]> {
-  const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("productos")
-    .select(
-      "id, sku, nombre, categoria_id, unidad_medida, precio, costo, stock_actual, stock_minimo, activo, imagen_url",
-    )
-    .eq("tenant_id", tenantId)
-    .order("activo", { ascending: false })
-    .order("nombre");
-  if (error) throw error;
-  return data as ProductoRow[];
+  const consulta = (columnas: string) =>
+    createAdminClient()
+      .from("productos")
+      .select(columnas)
+      .eq("tenant_id", tenantId)
+      .order("activo", { ascending: false })
+      .order("nombre");
+
+  const { data, error } = await consulta(`${COLUMNAS_PRODUCTO_ADMIN}, disponible`);
+  if (!error) return data as unknown as ProductoRow[];
+  if (!faltaMigracion(error)) throw error;
+  // Sin la migración de existencias: todo disponible, como antes.
+  const viejo = await consulta(COLUMNAS_PRODUCTO_ADMIN);
+  if (viejo.error) throw viejo.error;
+  return (viejo.data as unknown as Omit<ProductoRow, "disponible">[]).map((p) => ({ ...p, disponible: true }));
 }
 
 export async function listZonas(tenantId: string): Promise<ZonaRow[]> {

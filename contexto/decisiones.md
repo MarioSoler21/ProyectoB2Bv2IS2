@@ -5,6 +5,14 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Existencias: manual por defecto, cantidades con ERP/Sheets — 2026-12-10
+- Las distribuidoras que no llevan inventario en Pedidly veían todo "sin
+  existencias". Por defecto el admin marca disponible/agotado.
+- Agotado: visible pero no se puede pedir (cliente y vendedor); despacho sí
+  lo puede agregar. Se valida en el servidor, no solo en la pantalla.
+- Por cantidades sigue igual: en 0 se pide "bajo pedido" (decisión
+  2026-12-01). Con ERP o Sheets conectado se fuerza este modo.
+
 ### Google Sheets: la hoja empuja, Pedidly solo recibe — 2026-12-10
 - Apps Script dentro de la hoja en vez de leer un enlace público: la hoja
   puede seguir privada, no hace falta OAuth de Google y Pedidly nunca puede

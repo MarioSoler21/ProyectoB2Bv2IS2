@@ -12,6 +12,7 @@ const producto = (id: number, sku: string, nombre: string, categoria: string): P
   unidad: "unidad",
   precio: 10,
   stock: 5,
+  estado: "disponible",
   imagenUrl: null,
 });
 

@@ -17,6 +17,7 @@ import type {
   ProductoPortal,
   ResultadoEnvio,
 } from "@/lib/portal/types";
+import { errorAgotados, sePuedePedir } from "@/lib/domain/existencias";
 import { sugerenciaDelDia } from "@/lib/portal/sugerencias";
 import { envioCarritoSchema } from "@/lib/portal/validacion";
 
@@ -47,6 +48,12 @@ function repositorioPara(token: string): PortalRepositorio {
   return demoHabilitada() && token === DEMO_TOKEN
     ? demoPortalRepositorio
     : supabasePortalRepositorio;
+}
+
+/** Sugerencias: solo lo que de verdad se puede pedir hoy (no agotados). */
+function sePuedePedirId(catalogo: Map<number, ProductoPortal>, id: number): boolean {
+  const producto = catalogo.get(id);
+  return producto !== undefined && sePuedePedir(producto.estado);
 }
 
 function indexarPorId(productos: ProductoPortal[]): Map<number, ProductoPortal> {
@@ -83,7 +90,7 @@ export async function getPortalData(token: string): Promise<PortalData | null> {
     sugerencias: Object.fromEntries(
       dias.map((d) => [
         d.fecha,
-        sugerenciaDelDia(diaSemana(d.fecha), plantillas, historial, (id) => catalogoPorId.has(id))
+        sugerenciaDelDia(diaSemana(d.fecha), plantillas, historial, (id) => sePuedePedirId(catalogoPorId, id))
           .lineas,
       ]),
     ),
@@ -127,6 +134,13 @@ export async function enviarPedidos(
   );
   if (productoInexistente) {
     return { ok: false, error: "Algún producto ya no está disponible. Revisa el carrito." };
+  }
+
+  const agotados = [
+    ...new Set(envio.data.flatMap((p) => p.lineas.map((l) => catalogoPorId.get(l.productoId)!))),
+  ].filter((p) => !sePuedePedir(p.estado));
+  if (agotados.length > 0) {
+    return { ok: false, error: errorAgotados(agotados.map((p) => p.nombre)) };
   }
 
   const numeros = await repo.crearPedidos(cliente, envio.data, catalogoPorId);

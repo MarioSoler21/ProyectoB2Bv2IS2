@@ -1,5 +1,6 @@
 import { exigirPermiso } from "@/lib/auth/acceso";
 import { getTenant } from "@/lib/data/admin";
+import { getModoExistencias } from "@/lib/data/existencias";
 import {
   getConfigRecordatorios,
   proveedorSmsConfigurado,
@@ -8,6 +9,7 @@ import {
 import { toBranding } from "@/lib/branding";
 import { AdminTabs } from "../_components/admin-tabs";
 import { ConfigForm } from "./config-form";
+import { ExistenciasForm } from "./existencias-form";
 import { LogoUploader } from "./logo-uploader";
 import { RecordatoriosForm } from "./recordatorios-form";
 
@@ -28,13 +30,14 @@ const formatoMomento = new Intl.DateTimeFormat("es", {
 
 export default async function ConfiguracionAdminPage() {
   const tenant = await exigirPermiso("administrar");
-  const [row, recordatorios, envios] = tenant
+  const [row, recordatorios, envios, existencias] = tenant
     ? await Promise.all([
         getTenant(tenant.id),
         getConfigRecordatorios(tenant.id),
         ultimosRecordatorios(tenant.id),
+        getModoExistencias(tenant.id),
       ])
-    : [null, null, []];
+    : [null, null, [], null];
   const branding = toBranding(row);
 
   return (
@@ -62,6 +65,8 @@ export default async function ConfiguracionAdminPage() {
             </p>
           </div>
           <ConfigForm tenant={row} />
+
+          {existencias && <ExistenciasForm modo={existencias} />}
 
           {recordatorios ? (
             <RecordatoriosForm

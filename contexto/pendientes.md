@@ -3,7 +3,12 @@
 Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 `bitacora.md`.
 
-_Última actualización: 2026-12-09_
+_Última actualización: 2026-12-10_
+
+## Control de existencias (rama `feat/control-existencias-manual`)
+- [ ] Aplicar `20261215100001_control_existencias.sql` en Supabase.
+- [ ] Revisar duplicados en el catálogo ("Lomo de Cerdo" / "LOMO DE CERDO",
+  4 "Pintura látex blanca"…) y desactivar los que sobren.
 
 ## Google Sheets (rama `feat/integraciones-logos-y-sheets`)
 - [ ] Aplicar `20261214100001_integracion_sheets.sql` en Supabase (hasta

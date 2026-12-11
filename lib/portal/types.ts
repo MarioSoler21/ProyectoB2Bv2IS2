@@ -1,3 +1,5 @@
+import type { EstadoProducto } from "@/lib/domain/existencias";
+
 import type { TenantBranding } from "@/lib/branding";
 import type { EstadoPedido } from "@/lib/data/pedidos";
 
@@ -18,6 +20,8 @@ export type ProductoPortal = {
   categoria: string;
   precio: number;
   stock: number;
+  /** Si se puede pedir (ver lib/domain/existencias). "agotado" no se puede. */
+  estado: EstadoProducto;
   /** Foto del producto (URL pública); null = sin foto. */
   imagenUrl: string | null;
 };

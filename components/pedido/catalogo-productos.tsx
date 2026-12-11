@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Minus, Plus, Search, X } from "lucide-react";
 
 import { FotoProducto } from "@/components/producto/foto-producto";
+import { InsigniaAgotado } from "@/components/producto/insignia-agotado";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { agruparPorCategoria, cantidadDe } from "@/lib/portal/borrador";
@@ -47,7 +48,10 @@ export function CatalogoProductos({ productos, lineas, onAgregar, onCambiarCanti
       : [...productos].sort(
           (a, b) => a.categoria.localeCompare(b.categoria, "es") || a.nombre.localeCompare(b.nombre, "es"),
         );
-    return categoria === TODAS ? base : base.filter((p) => p.categoria === categoria);
+    const filtrados = categoria === TODAS ? base : base.filter((p) => p.categoria === categoria);
+    // Agotados al final (sort estable). Solo depende del catálogo y los filtros,
+    // no del carrito: el foco nunca salta al agregar.
+    return filtrados.sort((a, b) => Number(a.estado === "agotado") - Number(b.estado === "agotado"));
   }, [productos, consulta, hayConsulta, categoria]);
 
   const visibles = resultados.slice(0, mostrados);
@@ -202,8 +206,10 @@ function TarjetaProducto({
   onAgregar: () => void;
   onCambiar: (cantidad: number) => void;
 }) {
-  // Sin stock no bloquea: se pide "bajo pedido" y despacho lo confirma (decisión 2026-12-01).
-  const sinStock = producto.stock <= 0;
+  // Bajo pedido (por cantidades, en 0) se puede pedir y despacho lo confirma
+  // (decisión 2026-12-01). Agotado (marcado por el admin) no.
+  const agotado = producto.estado === "agotado";
+  const sinStock = producto.estado === "bajo_pedido";
   const enPedido = cantidad > 0;
 
   return (
@@ -213,24 +219,42 @@ function TarjetaProducto({
         enPedido && "border-success/50 ring-1 ring-success/30",
       )}
     >
-      <button
-        type="button"
-        onClick={onAgregar}
-        aria-label={`Agregar ${producto.nombre}${sinStock ? ", bajo pedido" : ""}${enPedido ? `, ya tienes ${formatearCantidad(cantidad)}` : ""}`}
-        className="relative block aspect-square w-full bg-white p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset dark:bg-muted/40"
-      >
-        <FotoProducto url={producto.imagenUrl} nombre={producto.nombre} categoria={producto.categoria} className="size-full bg-transparent" />
-        {sinStock && (
-          <span className="absolute top-2 left-2 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 uppercase backdrop-blur-sm dark:text-amber-400">
-            Bajo pedido
-          </span>
-        )}
-        {enPedido && (
-          <span className="absolute top-2 right-2 flex min-w-7 items-center justify-center rounded-full bg-success px-1.5 py-0.5 text-xs font-bold text-white tabular-nums shadow-sm">
-            {formatearCantidad(cantidad)}
-          </span>
-        )}
-      </button>
+      {agotado ? (
+        // Agotado: la foto no es un botón (no deja un tabstop que no hace nada).
+        <div className="relative block aspect-square w-full bg-white p-2 dark:bg-muted/40">
+          <FotoProducto
+            url={producto.imagenUrl}
+            nombre={producto.nombre}
+            categoria={producto.categoria}
+            className="size-full bg-transparent opacity-60"
+          />
+          <InsigniaAgotado solida className="absolute top-2 left-2" />
+          {enPedido && (
+            <span className="absolute top-2 right-2 flex min-w-7 items-center justify-center rounded-full bg-success px-1.5 py-0.5 text-xs font-bold text-white tabular-nums shadow-sm">
+              {formatearCantidad(cantidad)}
+            </span>
+          )}
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={onAgregar}
+          aria-label={`Agregar ${producto.nombre}${sinStock ? ", bajo pedido" : ""}${enPedido ? `, ya tienes ${formatearCantidad(cantidad)}` : ""}`}
+          className="relative block aspect-square w-full bg-white p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset dark:bg-muted/40"
+        >
+          <FotoProducto url={producto.imagenUrl} nombre={producto.nombre} categoria={producto.categoria} className="size-full bg-transparent" />
+          {sinStock && (
+            <span className="absolute top-2 left-2 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 uppercase backdrop-blur-sm dark:text-amber-400">
+              Bajo pedido
+            </span>
+          )}
+          {enPedido && (
+            <span className="absolute top-2 right-2 flex min-w-7 items-center justify-center rounded-full bg-success px-1.5 py-0.5 text-xs font-bold text-white tabular-nums shadow-sm">
+              {formatearCantidad(cantidad)}
+            </span>
+          )}
+        </button>
+      )}
 
       <div className="flex flex-1 flex-col gap-1 p-2.5">
         <p className="line-clamp-2 text-sm leading-snug font-semibold">{producto.nombre}</p>
@@ -253,16 +277,22 @@ function TarjetaProducto({
               >
                 <Minus />
               </Button>
-              <Button
-                type="button"
-                size="icon"
-                className="size-8 rounded-full"
-                aria-label={`Agregar uno de ${producto.nombre}`}
-                onClick={onAgregar}
-              >
-                <Plus />
-              </Button>
+              {agotado ? (
+                <BotonAgotado nombre={producto.nombre} />
+              ) : (
+                <Button
+                  type="button"
+                  size="icon"
+                  className="size-8 rounded-full"
+                  aria-label={`Agregar uno de ${producto.nombre}`}
+                  onClick={onAgregar}
+                >
+                  <Plus />
+                </Button>
+              )}
             </div>
+          ) : agotado ? (
+            <BotonAgotado nombre={producto.nombre} />
           ) : (
             <Button
               type="button"
@@ -277,5 +307,24 @@ function TarjetaProducto({
         </div>
       </div>
     </li>
+  );
+}
+
+/**
+ * "+" de un agotado: aria-disabled (no disabled) para que con teclado se
+ * encuentre y se escuche por qué no se puede pedir.
+ */
+function BotonAgotado({ nombre }: { nombre: string }) {
+  return (
+    <Button
+      type="button"
+      size="icon"
+      aria-disabled="true"
+      className="size-8 cursor-not-allowed rounded-full opacity-50"
+      aria-label={`${nombre}: agotado, no se puede pedir`}
+      onClick={(e) => e.preventDefault()}
+    >
+      <Plus />
+    </Button>
   );
 }
