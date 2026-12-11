@@ -1,15 +1,15 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Loader2, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { precioParaCliente, type CondicionesCliente } from "@/lib/domain/condiciones-cliente";
 import { coincideConsulta } from "@/lib/filtro-texto";
 import { cn } from "@/lib/utils";
+import { BarraGuardar, ChipsFiltro, moneda, numeroOpcional } from "@/components/condiciones/piezas";
 
 import { guardarCondicionesCliente } from "./actions";
 
@@ -24,13 +24,7 @@ export type ProductoCondicion = {
 type Estado = { disponible: boolean; especial: string };
 type Filtro = "todos" | "cambios" | "ocultos";
 
-const moneda = new Intl.NumberFormat("es-HN", { style: "currency", currency: "HNL" });
 
-function numeroOpcional(texto: string): number | null {
-  if (texto.trim() === "") return null;
-  const n = Number(texto.replace(",", "."));
-  return Number.isFinite(n) && n >= 0 ? n : null;
-}
 
 /**
  * Qué productos ve este cliente y a qué precio: un descuento general y, por
@@ -181,26 +175,15 @@ export function EditorCondiciones({
             className="pl-9"
           />
         </div>
-        {(
-          [
+        <ChipsFiltro
+          opciones={[
             ["todos", "Todos"],
             ["cambios", "Con cambios"],
             ["ocultos", "Ocultos"],
-          ] as const
-        ).map(([valor, texto]) => (
-          <button
-            key={valor}
-            type="button"
-            aria-pressed={filtro === valor}
-            onClick={() => setFiltro(valor)}
-            className={cn(
-              "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-              filtro === valor ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-accent",
-            )}
-          >
-            {texto}
-          </button>
-        ))}
+          ] as const}
+          valor={filtro}
+          onCambiar={setFiltro}
+        />
       </div>
 
       {/* Celular: una tarjeta por producto. */}
@@ -339,28 +322,16 @@ export function EditorCondiciones({
         </table>
       </div>
 
-      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-4 z-10 flex items-center justify-between gap-3 rounded-xl border bg-card/95 px-4 py-3 shadow-lg backdrop-blur">
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {sinGuardar ? "Tienes cambios sin guardar." : "Todo guardado."}
-        </p>
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={!sinGuardar || guardando}
-            onClick={() => {
-              setDescuento(estadoInicial.descuento);
-              setFilas(estadoInicial.filas);
-            }}
-          >
-            Descartar
-          </Button>
-          <Button type="button" disabled={!sinGuardar || guardando} onClick={guardar}>
-            {guardando && <Loader2 className="animate-spin" />}
-            Guardar
-          </Button>
-        </div>
-      </div>
+      <BarraGuardar
+        mensaje={sinGuardar ? "Tienes cambios sin guardar." : "Todo guardado."}
+        hayCambios={sinGuardar}
+        guardando={guardando}
+        onDescartar={() => {
+          setDescuento(estadoInicial.descuento);
+          setFilas(estadoInicial.filas);
+        }}
+        onGuardar={guardar}
+      />
     </div>
   );
 }

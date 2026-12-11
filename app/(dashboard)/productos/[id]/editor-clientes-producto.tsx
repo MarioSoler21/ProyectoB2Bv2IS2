@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Loader2, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { precioParaCliente } from "@/lib/domain/condiciones-cliente";
 import { coincideConsulta } from "@/lib/filtro-texto";
 import { cn } from "@/lib/utils";
+import { BarraGuardar, ChipsFiltro, moneda, numeroOpcional } from "@/components/condiciones/piezas";
 
 import { guardarClientesDeProducto } from "../actions";
 
@@ -17,13 +18,7 @@ export type ClienteProducto = { id: number; nombre: string; contacto: string; de
 type Estado = { disponible: boolean; especial: string };
 type Filtro = "todos" | "cambios" | "ocultos";
 
-const moneda = new Intl.NumberFormat("es-HN", { style: "currency", currency: "HNL" });
 
-function numeroOpcional(texto: string): number | null {
-  if (texto.trim() === "") return null;
-  const n = Number(texto.replace(",", "."));
-  return Number.isFinite(n) && n >= 0 ? n : null;
-}
 
 /** Un producto, todos los clientes: interruptor «lo ve» y precio especial opcional. */
 export function EditorClientesProducto({
@@ -135,26 +130,15 @@ export function EditorClientesProducto({
             className="pl-9"
           />
         </div>
-        {(
-          [
+        <ChipsFiltro
+          opciones={[
             ["todos", "Todos"],
             ["cambios", "Con precio especial u ocultos"],
             ["ocultos", "No lo ven"],
-          ] as const
-        ).map(([valor, texto]) => (
-          <button
-            key={valor}
-            type="button"
-            aria-pressed={filtro === valor}
-            onClick={() => setFiltro(valor)}
-            className={cn(
-              "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-              filtro === valor ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-accent",
-            )}
-          >
-            {texto}
-          </button>
-        ))}
+          ] as const}
+          valor={filtro}
+          onCambiar={setFiltro}
+        />
         <div className="ml-auto flex gap-1.5">
           <Button type="button" variant="outline" size="sm" onClick={() => todos(true)}>
             Mostrar a todos
@@ -225,22 +209,17 @@ export function EditorClientesProducto({
         })}
       </ul>
 
-      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-3 rounded-xl border bg-card/95 px-4 py-3 shadow-lg backdrop-blur md:bottom-4">
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {modificados.length > 0
+      <BarraGuardar
+        mensaje={
+          modificados.length > 0
             ? `${modificados.length} ${modificados.length === 1 ? "cliente cambiado" : "clientes cambiados"} sin guardar.`
-            : "Todo guardado."}
-        </p>
-        <div className="flex gap-2">
-          <Button type="button" variant="ghost" disabled={modificados.length === 0 || guardando} onClick={() => setFilas(estadoInicial)}>
-            Descartar
-          </Button>
-          <Button type="button" disabled={modificados.length === 0 || guardando} onClick={guardar}>
-            {guardando && <Loader2 className="animate-spin" />}
-            Guardar
-          </Button>
-        </div>
-      </div>
+            : "Todo guardado."
+        }
+        hayCambios={modificados.length > 0}
+        guardando={guardando}
+        onDescartar={() => setFilas(estadoInicial)}
+        onGuardar={guardar}
+      />
     </div>
   );
 }
