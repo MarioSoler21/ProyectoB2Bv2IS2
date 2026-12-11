@@ -36,8 +36,11 @@ C4Context
 
   System(pedidly, "Pedidly", "Pedidos B2B multi-empresa: catálogo, cartera, despacho, inventario y reportes")
 
-  System_Ext(supabase, "Supabase", "Postgres administrado y autenticación")
+  System_Ext(supabase, "Supabase", "Postgres administrado, autenticación y almacenamiento de fotos")
   System_Ext(gemini, "Google Gemini", "Modelo de IA que lee catálogos en PDF, Word o Excel")
+  System_Ext(twilio, "Twilio", "Envía SMS de recordatorio a los clientes")
+  System_Ext(erp, "ERP de la distribuidora", "SAP Business One, Odoo o Business Central")
+  System_Ext(github, "GitHub Actions", "Dispara las tareas programadas y el monitor de salud")
 
   Rel(admin, pedidly, "Administra", "HTTPS")
   Rel(vendedor, pedidly, "Carga pedidos", "HTTPS")
@@ -45,6 +48,9 @@ C4Context
   Rel(cliente, pedidly, "Hace pedidos", "HTTPS")
   Rel(pedidly, supabase, "Guarda datos y autentica", "HTTPS")
   Rel(pedidly, gemini, "Pide leer archivos", "HTTPS")
+  Rel(pedidly, twilio, "Envía recordatorios", "HTTPS")
+  Rel(pedidly, erp, "Lee productos, precios y existencias", "HTTPS")
+  Rel(github, pedidly, "Dispara tareas cada hora y consulta la salud", "HTTPS")
 ```
 
 ## C4 · Nivel 2: Contenedores
@@ -57,21 +63,35 @@ C4Container
   Person(cliente, "Cliente de la distribuidora", "Entra por /pedidos/[token]")
 
   System_Boundary(pedidly, "Pedidly") {
-    Container(navegador, "Interfaz web", "React 19, Tailwind, shadcn/ui", "Componentes cliente: carrito, tablero de despacho, vista previa de importación")
-    Container(app, "Aplicación Next.js", "Next.js 16 App Router en Vercel", "Server Components, Server Actions, permisos por rol, validación zod")
+    Container(navegador, "Interfaz web (PWA)", "React 19, Tailwind, shadcn/ui, service worker", "Carrito, tablero de despacho, vista previa de importación")
+    Container(app, "Aplicación Next.js", "Next.js 16 App Router en Vercel (pdx1)", "Server Components, Server Actions, permisos por rol, rutas /api/health y /api/cron/*")
+    Container(ia, "Microservicio importacion-ia", "Node + Docker en Render", "Reparte cada archivo entre equipo, catálogo y clientes; extrae fotos")
+    Container(tareas, "Tareas programadas", "GitHub Actions (cron)", "recordatorios.yml, erp.yml y monitor.yml")
     ContainerDb(db, "Base de datos", "Supabase Postgres", "Esquema único con tenant_id y RLS; funciones para estado, stock e importación")
   }
 
-  System_Ext(auth, "Supabase Auth", "Usuarios, sesiones y JWT con tenant_id en app_metadata")
+  System_Ext(auth, "Supabase Auth y Storage", "Usuarios, JWT con tenant_id en app_metadata; fotos de productos")
   System_Ext(gemini, "Google Gemini", "Convierte PDF, Word o Excel en filas de la plantilla")
+  System_Ext(twilio, "Twilio", "SMS")
+  System_Ext(erp, "ERP de la distribuidora", "SAP Business One, Odoo o Business Central (solo lectura)")
 
   Rel(equipo, navegador, "Usa", "HTTPS")
   Rel(cliente, navegador, "Usa", "HTTPS")
   Rel(navegador, app, "Pide páginas y ejecuta Server Actions", "HTTPS")
   Rel(app, db, "Lee y escribe; llama funciones RPC", "PostgREST")
-  Rel(app, auth, "Inicia sesión y refresca la sesión", "HTTPS")
-  Rel(app, gemini, "Envía el archivo y recibe CSV", "HTTPS")
+  Rel(app, auth, "Inicia sesión; sube fotos", "HTTPS")
+  Rel(app, ia, "Envía el archivo con token de servicio", "HTTPS")
+  Rel(ia, gemini, "Pide leer el archivo", "HTTPS")
+  Rel(tareas, app, "Llama /api/cron/* con CRON_SECRET y consulta /api/health", "HTTPS")
+  Rel(app, twilio, "Envía recordatorios", "HTTPS")
+  Rel(app, erp, "Sincroniza catálogo y existencias", "HTTPS")
 ```
+
+Desde el diagrama original se agregaron tres piezas, cada una por un motivo:
+la lectura con IA salió a un **microservicio** porque es lenta y pesada (y así
+la app no depende de Gemini); los **recordatorios por SMS** y la
+**sincronización con ERP** corren fuera del camino crítico, disparados por
+tareas programadas.
 
 ## Decisiones de arquitectura (ADR)
 
