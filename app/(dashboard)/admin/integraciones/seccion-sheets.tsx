@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { CircleAlert, CircleCheck, Copy } from "lucide-react";
+import { useMemo, useState } from "react";
+import Image from "next/image";
+import { CircleAlert, CircleCheck, Copy, Maximize2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import type { EstadoIntegracionSheets } from "@/lib/data/sheets";
-import { ENCABEZADOS_EJEMPLO } from "@/lib/domain/sheets";
 import { LOGO_SHEETS } from "@/lib/integraciones/logos";
+import { tokenizarJs, type TipoToken } from "@/lib/integraciones/resaltar-js";
+import { cn } from "@/lib/utils";
 import type { FormState } from "@/lib/validation/admin";
 import { SubmitButton } from "../_components/submit-button";
 import { enfocarTitulo } from "./integracion-erp-form";
@@ -45,7 +47,7 @@ export function SeccionSheets({
   return (
     <section
       aria-labelledby={ID_TITULO}
-      className="max-w-3xl space-y-4 rounded-xl p-4 ring-1 ring-foreground/10"
+      className="max-w-5xl space-y-5 rounded-xl p-4 ring-1 ring-foreground/10 sm:p-5"
     >
       <div className="flex items-start gap-3">
         <LogoChip src={LOGO_SHEETS} />
@@ -59,6 +61,8 @@ export function SeccionSheets({
           </p>
         </div>
       </div>
+
+      <HojaEjemplo />
 
       {estado ? <Activa estado={estado} /> : <SinActivar cifradoListo={cifradoListo} />}
     </section>
@@ -100,21 +104,6 @@ function Activa({ estado }: { estado: EstadoIntegracionSheets }) {
         </p>
       )}
 
-      <div>
-        <h3 className="text-xs font-semibold text-foreground">Encabezados de la primera fila</h3>
-        <p className="mb-1.5 text-xs text-muted-foreground">
-          Código y Nombre son obligatorios; el resto es opcional. Precio vacío = se conserva el de Pedidly.
-        </p>
-        <ul className="flex flex-wrap gap-1.5">
-          {ENCABEZADOS_EJEMPLO.map((e) => (
-            <li key={e}>
-              <code translate="no" className="rounded bg-muted px-1.5 py-0.5 text-xs">
-                {e}
-              </code>
-            </li>
-          ))}
-        </ul>
-      </div>
 
       <div className="flex flex-wrap gap-2 border-t pt-4">
         <ConfirmarInline
@@ -212,23 +201,114 @@ function Script({ codigo }: { codigo: string }) {
           {copiado ? "Copiado" : "Copiar código"}
         </Button>
       </div>
-      {/* Textarea de solo lectura: se enfoca y se desplaza con el teclado, y se puede seleccionar. */}
-      <textarea
-        readOnly
-        value={codigo}
-        aria-label="Código de Apps Script"
-        translate="no"
-        spellCheck={false}
-        wrap="off"
-        rows={16}
-        className="w-full resize-y rounded-lg bg-muted/60 p-3 font-mono text-xs leading-relaxed ring-1 ring-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      />
+      <CodigoResaltado codigo={codigo} />
       <ol className="list-decimal space-y-1 pl-5 text-xs text-muted-foreground">
         <li>En tu hoja de Google: Extensiones → Apps Script.</li>
         <li>Borra lo que haya, pega este código y guarda.</li>
         <li>Arriba elige la función «instalar», toca Ejecutar y acepta los permisos.</li>
         <li>Para probar cuando quieras: menú Pedidly → Enviar ahora (en la hoja).</li>
       </ol>
+    </div>
+  );
+}
+
+/** Así tiene que verse la hoja: captura de una hoja de ejemplo que funciona tal cual. */
+function HojaEjemplo() {
+  return (
+    <figure className="space-y-2">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <figcaption>
+          <h3 className="text-sm font-semibold text-foreground">Así tiene que verse tu hoja</h3>
+          <p className="text-xs text-muted-foreground">
+            Primera fila con los encabezados y un producto por fila. <strong>Código</strong> y{" "}
+            <strong>Nombre</strong> son obligatorios; Categoría, Unidad, Precio, Existencias y Activo son
+            opcionales. Precio vacío = se conserva el de Pedidly. Activo «No» = no se muestra.
+          </p>
+        </figcaption>
+        <a
+          href="/integraciones/sheets-ejemplo.png"
+          target="_blank"
+          rel="noopener"
+          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+        >
+          <Maximize2 aria-hidden="true" className="size-3.5" />
+          Ver en grande
+        </a>
+      </div>
+      <div className="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-foreground/10">
+        <Image
+          src="/integraciones/sheets-ejemplo.png"
+          alt="Hoja de Google de ejemplo con las columnas Código, Nombre, Categoría, Unidad, Precio, Existencias y Activo, y quince productos (rodamientos, chumaceras, bandas, retenes y lubricantes)."
+          width={1440}
+          height={490}
+          sizes="(min-width: 1024px) 64rem, 100vw"
+          className="h-auto w-full min-w-[40rem]"
+        />
+      </div>
+    </figure>
+  );
+}
+
+/** Colores del código (fondo oscuro fijo, igual en tema claro y oscuro). */
+const COLOR: Record<TipoToken, string> = {
+  comentario: "text-[#8b949e] italic",
+  texto: "text-[#a5d6ff]",
+  numero: "text-[#79c0ff]",
+  clave: "text-[#ff7b72]",
+  funcion: "text-[#d2a8ff]",
+  servicio: "text-[#ffa657]",
+  constante: "font-semibold text-[#f2cc60]",
+  plano: "",
+};
+
+const LEYENDA: [TipoToken, string][] = [
+  ["comentario", "Explicación (no se ejecuta)"],
+  ["constante", "Tus datos de conexión"],
+  ["funcion", "Pasos del script"],
+  ["servicio", "Servicios de Google"],
+  ["texto", "Textos"],
+];
+
+/** Código con colores; se puede enfocar y desplazar con el teclado, y seleccionar para copiar. */
+function CodigoResaltado({ codigo }: { codigo: string }) {
+  const tokens = useMemo(() => tokenizarJs(codigo), [codigo]);
+  return (
+    <div className="overflow-hidden rounded-xl bg-[#0d1117] ring-1 ring-foreground/10">
+      <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2">
+        <span aria-hidden="true" className="size-2.5 rounded-full bg-[#ff5f57]" />
+        <span aria-hidden="true" className="size-2.5 rounded-full bg-[#febc2e]" />
+        <span aria-hidden="true" className="size-2.5 rounded-full bg-[#28c840]" />
+        <span className="ml-2 font-mono text-xs text-[#8b949e]">Código.gs</span>
+      </div>
+      <pre
+        tabIndex={0}
+        role="region"
+        aria-label="Código de Apps Script"
+        translate="no"
+        className="max-h-[32rem] overflow-auto p-4 font-mono text-[12.5px] leading-relaxed text-[#e6edf3] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        <code>
+          {tokens.map((t, i) =>
+            t.tipo === "plano" ? (
+              t.valor
+            ) : (
+              <span key={i} className={COLOR[t.tipo]}>
+                {t.valor}
+              </span>
+            ),
+          )}
+        </code>
+      </pre>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-white/10 px-4 py-2 text-[11px] text-[#c9d1d9]">
+        {LEYENDA.map(([tipo, texto]) => (
+          <li key={tipo} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className={cn("font-mono font-bold", COLOR[tipo])}>
+              ■
+            </span>
+            {texto}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
