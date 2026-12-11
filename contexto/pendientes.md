@@ -7,7 +7,8 @@ _Última actualización: 2026-12-09_
 
 ## Integración con ERP (rama `feat/integracion-erp`)
 - [ ] Aplicar `20261212100001_integracion_erp.sql` en Supabase.
-- [ ] Generar `ERP_CREDENCIALES_CLAVE` y cargarla en Vercel (no cambiarla).
+- [ ] `ERP_CREDENCIALES_CLAVE`: generada y puesta en `.env.local` (2026-12-10).
+  Falta cargarla en Vercel (no cambiarla después).
 - [ ] Probar con un ERP real de cada tipo (sandbox de Business Central,
   base de prueba de Odoo, SAP B1 con certificado válido).
 - [ ] Confirmar con un SAP real el nombre JSON `ItemPrices` (no figura en
@@ -25,7 +26,9 @@ _Última actualización: 2026-12-09_
 
 ## Recordatorios por SMS (rama `feat/recordatorios-sms`)
 - [ ] Aplicar `20261211100001_recordatorios_sms.sql` en Supabase.
-- [ ] `CRON_SECRET` en Vercel y en GitHub (Secrets → Actions).
+- [ ] `CRON_SECRET`: ya está en GitHub (Secrets → Actions) y en `.env.local`
+  (2026-12-10). Falta en Vercel con el MISMO valor. El actual es de prueba:
+  cambiarlo por uno al azar antes de tener clientes reales.
 - [ ] Probar en modo simulado (Configuración → encender → ver "Simulado").
 - [ ] Cuenta de Twilio + número con SMS; `TWILIO_*` en Vercel.
 - [ ] Opcional: WhatsApp como segundo canal; reintentar los fallidos.
@@ -46,6 +49,13 @@ _Última actualización: 2026-12-09_
   pedidos, Speed Insights + Analytics y `monitor.yml` (ver `docs/observabilidad.md`).
 - [ ] Activar Speed Insights y Analytics en el panel de Vercel, y las
   notificaciones de Actions en GitHub para recibir la alerta.
+- [ ] Escribir `docs/evidencias.md` (CI verde, Sonar, cobertura, health,
+  cabeceras, PWA y branch protection) y la reflexión final. Se detectó en el
+  informe del 2026-12-10.
+- [ ] Los próximos 2 o más commits que corrijan algo propuesto por la IA deben
+  decir "IA" en el mensaje, porque la plataforma busca con `git log --grep="IA"`.
+- [ ] Actualizar el C4 nivel 2 (microservicio en Render, Twilio, ERP y tareas
+  programadas) y sacar a una sección "Opciones consideradas" en cada ADR.
 - [ ] Opcional: E2E con Playwright; renombrar ADRs a `ADR-001-…`; regenerar
   `db-export.json` si se entrega después del 17/01/2027.
 
