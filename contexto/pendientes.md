@@ -5,7 +5,7 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-09_
 
-## Cartera del vendedor y Mi cuenta (rama `feat/vendedor-clientes-y-cuenta`)
+## Cartera del vendedor y Mi cuenta (PR #39, en producción)
 - [ ] Supabase → Authentication → Sign In / Providers: activar "Allow
   manual linking" (sin eso, "Conectar Google" muestra un aviso).
 - [ ] Activar Microsoft (azure) en Supabase si se quiere ese botón (hoy

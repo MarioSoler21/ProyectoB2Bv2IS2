@@ -27,6 +27,9 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
     prueba (selector, buscador, cambio de rol, aviso). La contraseña y la
     conexión con Google no se pudieron probar de punta a punta (piden un
     usuario real).
+- **Cómo quedó:** mezclado por PR #39 y en producción (deploy de Vercel OK,
+  `/cuenta` y `/auth/vincular` responden). `main` ahora está protegida: todo
+  cambio entra por PR con el check "Lint, tipos, tests y build".
 
 ### Integración con ERP mezclada a main (PR #34)
 - **Pedido:** traer la rama `feat/integracion-erp` al día con `main`,
