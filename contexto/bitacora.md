@@ -4,6 +4,21 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-11
+
+### Claves nuevas de Supabase y migraciones verificadas
+- **Pedido:** el usuario cambió el `.env.local` (claves nuevas de Supabase)
+  y pidió entender qué pasó.
+- **Hecho:** el `.env.local` usa el formato nuevo de claves de Supabase
+  (publishable / secret) en `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`; el código y
+  `@supabase/supabase-js` 2.114 funcionan con ellas sin cambios. Se verificó
+  con lecturas que las 5 migraciones pendientes ya están aplicadas
+  (limpiar_textos_null, recordatorios_sms, condiciones_por_cliente,
+  integracion_sheets, control_existencias) y que producción responde con lo
+  que tiene Vercel. Twilio sigue sin configurar.
+- La carpeta principal quedó en `main` (la rama del ERP ya estaba mergeada).
+
 ## 2026-12-10
 
 ### Control de existencias manual (disponible / agotado)
