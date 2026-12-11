@@ -117,6 +117,6 @@ export function productosDesdeHoja(cuerpo: unknown): ResultadoHoja {
     });
   }
 
-  const columnas = (Object.keys(mapa) as ColumnaSheets[]).sort();
+  const columnas = (Object.keys(mapa) as ColumnaSheets[]).sort((a, b) => a.localeCompare(b));
   return { ok: true, productos, columnas };
 }

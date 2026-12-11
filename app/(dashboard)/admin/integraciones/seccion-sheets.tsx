@@ -212,16 +212,17 @@ function Script({ codigo }: { codigo: string }) {
           {copiado ? "Copiado" : "Copiar código"}
         </Button>
       </div>
-      <div
-        role="region"
+      {/* Textarea de solo lectura: se enfoca y se desplaza con el teclado, y se puede seleccionar. */}
+      <textarea
+        readOnly
+        value={codigo}
         aria-label="Código de Apps Script"
-        tabIndex={0}
-        className="max-h-80 overflow-auto rounded-lg bg-muted/60 ring-1 ring-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        <pre translate="no" className="p-3 text-xs leading-relaxed">
-          <code>{codigo}</code>
-        </pre>
-      </div>
+        translate="no"
+        spellCheck={false}
+        wrap="off"
+        rows={16}
+        className="w-full resize-y rounded-lg bg-muted/60 p-3 font-mono text-xs leading-relaxed ring-1 ring-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      />
       <ol className="list-decimal space-y-1 pl-5 text-xs text-muted-foreground">
         <li>En tu hoja de Google: Extensiones → Apps Script.</li>
         <li>Borra lo que haya, pega este código y guarda.</li>
