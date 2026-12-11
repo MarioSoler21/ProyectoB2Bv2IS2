@@ -5,7 +5,7 @@ import { LogoPedidly } from "@/components/logo-pedidly";
 import { Audiencias } from "@/components/portada/audiencias";
 import { DATOS_CLAVE, FUNCIONES, PASOS, PREGUNTAS } from "@/components/portada/contenido";
 import { Aparecer, SeguirBrillo } from "@/components/portada/efectos";
-import { MaquetaPanel } from "@/components/portada/maqueta-panel";
+import { Dispositivos } from "@/components/portada/dispositivos";
 import { Rubros } from "@/components/portada/rubros";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -141,7 +141,7 @@ export default function Portada() {
                 ))}
               </ul>
             </div>
-            <MaquetaPanel />
+            <Dispositivos />
           </section>
         </ZonaCursor>
 
