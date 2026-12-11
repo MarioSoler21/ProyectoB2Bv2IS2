@@ -32,8 +32,11 @@ export type NuevoPedido = {
 export type PedidoGuardado = { id: number; numeroPedido: number };
 
 export interface PedidoRepository {
-  /** Productos ACTIVOS del tenant, con su precio vigente. */
-  catalogoActivo(tenantId: string): Promise<ProductoCatalogo[]>;
+  /**
+   * Productos ACTIVOS del tenant que el cliente puede pedir, con SU precio
+   * (precio especial o descuento del cliente; si no, el de lista).
+   */
+  catalogoActivo(tenantId: string, clienteId: number): Promise<ProductoCatalogo[]>;
   /**
    * Persiste pedido + líneas + historial y devuelve id y número correlativo.
    * Si las líneas no se pueden guardar, no debe quedar un pedido vivo sin

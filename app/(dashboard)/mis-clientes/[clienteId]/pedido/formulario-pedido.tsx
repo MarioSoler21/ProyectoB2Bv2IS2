@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { OfertaSugerido } from "@/components/pedido/oferta-sugerido";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,7 @@ import {
 } from "@/components/ui/table";
 import { CANTIDAD_MAXIMA } from "@/lib/domain/pedido";
 import { coincideConsulta } from "@/lib/filtro-texto";
+import type { LineaPedido } from "@/lib/portal/types";
 import { crearPedido } from "../../actions";
 
 const formatoMoneda = new Intl.NumberFormat("es-HN", { style: "currency", currency: "HNL" });
@@ -35,6 +37,7 @@ export type ProductoPedido = {
   sku: string;
   precio: number;
   stock_actual: number;
+  unidad_medida: string;
 };
 
 /**
@@ -46,12 +49,45 @@ export type ProductoPedido = {
 export function FormularioPedido({
   clienteId,
   productos,
+  sugerencia,
+  detalleSugerencia,
 }: {
   clienteId: number;
   productos: ProductoPedido[];
+  /** Pedido sugerido para este cliente: se ofrece arriba, no se carga solo. */
+  sugerencia: LineaPedido[];
+  detalleSugerencia: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [cantidades, setCantidades] = useState<Record<number, number>>({});
+  // Lo que está escrito en cada casilla ("" = nada); la cantidad sale de ahí.
+  const [textos, setTextos] = useState<Record<number, string>>({});
+  const [sugeridoAgregado, setSugeridoAgregado] = useState(false);
+  const cantidades: Record<number, number> = {};
+  for (const [id, texto] of Object.entries(textos)) {
+    const n = Number(texto);
+    if (Number.isFinite(n) && n > 0) cantidades[Number(id)] = n;
+  }
+  const porId = new Map(productos.map((p) => [p.id, p]));
+  const sugerido = sugeridoAgregado
+    ? []
+    : sugerencia.flatMap((l) => {
+        const p = porId.get(l.productoId);
+        return p
+          ? [{ id: p.id, nombre: p.nombre, cantidad: l.cantidad, unidad: p.unidad_medida, subtotal: l.cantidad * p.precio }]
+          : [];
+      });
+
+  function agregarSugerido() {
+    // Lo que el vendedor ya cargó se respeta; el resto entra con lo sugerido.
+    setTextos((actual) => {
+      const siguiente = { ...actual };
+      for (const l of sugerencia) {
+        if (!(Number(siguiente[l.productoId]) > 0)) siguiente[l.productoId] = String(l.cantidad);
+      }
+      return siguiente;
+    });
+    setSugeridoAgregado(true);
+  }
   const [consulta, setConsulta] = useState("");
   const [revisando, setRevisando] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -79,7 +115,15 @@ export function FormularioPedido({
     >
       <input type="hidden" name="clienteId" value={clienteId} />
 
-      <div className="relative mb-3">
+      {sugerido.length > 0 && (
+        <OfertaSugerido
+          lineas={sugerido}
+          detalle={detalleSugerencia}
+          onAgregar={agregarSugerido}
+        />
+      )}
+
+      <div className="relative my-3">
         <Search
           className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden
@@ -112,8 +156,8 @@ export function FormularioPedido({
             <TableHeader>
               <TableRow>
                 <TableHead>Producto</TableHead>
-                <TableHead>Precio</TableHead>
-                <TableHead>Stock</TableHead>
+                <TableHead className="hidden sm:table-cell">Precio</TableHead>
+                <TableHead className="hidden sm:table-cell">Stock</TableHead>
                 <TableHead className="text-right">Cantidad</TableHead>
               </TableRow>
             </TableHeader>
@@ -128,14 +172,23 @@ export function FormularioPedido({
               {/* Las filas que no coinciden se ocultan, no se quitan: así no se pierde lo cargado. */}
               {productos.map((producto) => (
                 <TableRow key={producto.id} hidden={!visibles.has(producto.id)}>
-                  <TableCell>
+                  <TableCell className="whitespace-normal">
                     <p className="font-medium text-foreground">{producto.nombre}</p>
-                    <p className="text-xs text-muted-foreground">{producto.sku}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {producto.sku}
+                      {/* En el celular precio y stock van aquí: no hay ancho para sus columnas. */}
+                      <span className="sm:hidden">
+                        {" · "}
+                        <span className="tabular-nums">{formatoMoneda.format(producto.precio)}</span>
+                        {" · "}
+                        {producto.stock_actual > 0 ? `${producto.stock_actual} en stock` : "Bajo pedido"}
+                      </span>
+                    </p>
                   </TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums">
+                  <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">
                     {formatoMoneda.format(producto.precio)}
                   </TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums">
+                  <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">
                     {producto.stock_actual > 0 ? (
                       producto.stock_actual
                     ) : (
@@ -152,16 +205,14 @@ export function FormularioPedido({
                       aria-label={`Cantidad de ${producto.nombre}`}
                       min={0}
                       max={CANTIDAD_MAXIMA}
-                      defaultValue={0}
+                      placeholder="0"
+                      value={textos[producto.id] ?? ""}
                       onFocus={(e) => e.target.select()}
                       onChange={(e) => {
-                        const n = Number(e.target.value);
-                        setCantidades((actual) => ({
-                          ...actual,
-                          [producto.id]: Number.isFinite(n) && n > 0 ? n : 0,
-                        }));
+                        const valor = e.target.value;
+                        setTextos((actual) => ({ ...actual, [producto.id]: valor }));
                       }}
-                      className="ml-auto w-20 text-right"
+                      className="ml-auto h-11 w-20 text-right text-base sm:h-9 sm:text-sm"
                     />
                   </TableCell>
                 </TableRow>
@@ -171,7 +222,7 @@ export function FormularioPedido({
         </CardContent>
       </Card>
 
-      <div className="sticky bottom-0 mt-4 flex items-center justify-between gap-4 rounded-xl border bg-card/95 px-4 py-3 shadow-lg backdrop-blur">
+      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-0 mt-4 flex items-center justify-between gap-4 rounded-xl border bg-card/95 px-4 py-3 shadow-lg backdrop-blur">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {lineas.length === 0 ? (
             "Agrega al menos un producto."

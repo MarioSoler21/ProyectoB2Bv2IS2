@@ -42,7 +42,7 @@ export function BrandLogo({
           <p className="font-heading text-sm font-semibold text-foreground">
             {label}
           </p>
-          <p className="text-xs text-muted-foreground">{sub}</p>
+          {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
         </div>
       )}
     </div>

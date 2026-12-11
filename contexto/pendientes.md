@@ -5,8 +5,19 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-09_
 
+## Integración con ERP (rama `feat/integracion-erp`)
+- [ ] Aplicar `20261212100001_integracion_erp.sql` en Supabase.
+- [ ] Generar `ERP_CREDENCIALES_CLAVE` y cargarla en Vercel (no cambiarla).
+- [ ] Probar con un ERP real de cada tipo (sandbox de Business Central,
+  base de prueba de Odoo, SAP B1 con certificado válido).
+- [ ] Confirmar con un SAP real el nombre JSON `ItemPrices` (no figura en
+  las páginas oficiales leídas).
+- [ ] Opcional: existencias por bodega/almacén específico.
+
 ## Auditoría de UX (2026-12-10)
 - [ ] Aplicar en producción `20261210100001_limpiar_textos_null.sql`.
+- [ ] Aplicar en producción `20261213100001_condiciones_por_cliente.sql`
+  (precios y productos por cliente).
 - [ ] Siguientes de la auditoría: fusionar duplicados (clientes, productos,
   categorías), total y productos en tarjetas de Despacho, carrito móvil
   (nombres en 2 líneas, deshacer ✕), login (sin "Microsoft", recuperar

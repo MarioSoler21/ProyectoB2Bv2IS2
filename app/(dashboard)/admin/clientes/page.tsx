@@ -5,7 +5,7 @@ import { TIPO_CLIENTE_LABEL } from "@/lib/admin-labels";
 import { coincideConsulta } from "@/lib/filtro-texto";
 import { BuscadorUrl } from "@/components/buscador-url";
 import Link from "next/link";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Tags } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -53,8 +53,35 @@ export default async function ClientesAdminPage({
   );
   const sinVendedor = todos.filter((c) => c.activo && c.vendedor_id === null).length;
 
+  const acciones = (c: (typeof clientes)[number]) => (
+    <div className="flex justify-end gap-1">
+      <Link
+        href={`/admin/clientes/${c.id}/sugerido`}
+        title="Pedido sugerido por día"
+        aria-label={`Pedido sugerido de ${c.nombre_negocio}`}
+        className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+      >
+        <CalendarDays />
+      </Link>
+      <Link
+        href={`/admin/clientes/${c.id}/condiciones`}
+        title="Precios y productos de este cliente"
+        aria-label={`Precios y productos de ${c.nombre_negocio}`}
+        className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+      >
+        <Tags />
+      </Link>
+      <ClienteDialog
+        cliente={c}
+        zonas={zonas}
+        vendedores={vendedores}
+        recibeRecordatorios={sinRecordatorios ? !sinRecordatorios.has(c.id) : undefined}
+      />
+    </div>
+  );
+
   return (
-    <main className="p-6 lg:p-8">
+    <main className="p-4 sm:p-6 lg:p-8">
       <AdminTabs />
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -75,7 +102,43 @@ export default async function ClientesAdminPage({
         className="mb-4"
       />
 
-      <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+      {/* Celular: una tarjeta por cliente con todo a la vista. */}
+      <ul className="space-y-2 md:hidden">
+        {clientes.length === 0 && (
+          <li className="rounded-xl border border-dashed py-8 text-center text-sm text-muted-foreground">
+            {q ? `Ningún cliente coincide con «${q}».` : "Sin clientes todavía."}
+          </li>
+        )}
+        {clientes.map((c) => (
+          <li
+            key={c.id}
+            className={`space-y-2 rounded-xl bg-card p-3 ring-1 ring-foreground/10 ${c.activo ? "" : "opacity-55"}`}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-medium text-foreground">{c.nombre_negocio}</p>
+                <p className="text-sm text-muted-foreground">
+                  {c.nombre_contacto ?? "Sin contacto"}
+                  {c.telefono ? ` · ${c.telefono}` : ""}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {c.zona_id ? (zonaNombre.get(c.zona_id) ?? "Sin zona") : "Sin zona"} ·{" "}
+                  {c.vendedor_id
+                    ? (vendedorNombre.get(c.vendedor_id) ?? "Vendedor inactivo")
+                    : "Sin vendedor"}
+                </p>
+              </div>
+              <ActivoToggle id={c.id} activo={c.activo} action={setActivoCliente} />
+            </div>
+            <div className="flex items-center justify-between gap-2 border-t pt-2">
+              <TokenCell id={c.id} token={c.token_unico} nombre={c.nombre_negocio} />
+              {acciones(c)}
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-xl ring-1 ring-foreground/10 md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -86,7 +149,7 @@ export default async function ClientesAdminPage({
               <TableHead>Tipo</TableHead>
               <TableHead>Portal</TableHead>
               <TableHead className="w-20">Activo</TableHead>
-              <TableHead className="w-24 text-right">Acciones</TableHead>
+              <TableHead className="w-32 text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -139,22 +202,7 @@ export default async function ClientesAdminPage({
                   />
                 </TableCell>
                 <TableCell className="text-right">
-                  <div className="flex justify-end gap-1">
-                    <Link
-                      href={`/admin/clientes/${c.id}/sugerido`}
-                      title="Pedido sugerido por día"
-                      aria-label={`Pedido sugerido de ${c.nombre_negocio}`}
-                      className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-                    >
-                      <CalendarDays />
-                    </Link>
-                    <ClienteDialog
-                      cliente={c}
-                      zonas={zonas}
-                      vendedores={vendedores}
-                      recibeRecordatorios={sinRecordatorios ? !sinRecordatorios.has(c.id) : undefined}
-                    />
-                  </div>
+                  {acciones(c)}
                 </TableCell>
               </TableRow>
             ))}

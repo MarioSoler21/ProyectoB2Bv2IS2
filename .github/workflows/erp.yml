@@ -1,0 +1,35 @@
+name: Sincronizar ERP
+
+# Cada hora (minuto 35) le pide a la app que traiga catálogo y existencias de
+# los ERP que conectó cada empresa (SAP Business One, Odoo, Business Central).
+# Solo lectura. Usa el mismo secreto CRON_SECRET que los recordatorios.
+on:
+  schedule:
+    - cron: "35 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sincronizar:
+    name: Sincronizar ERP
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Llamar /api/cron/erp
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          URL_CRON: https://www.pedidly.app/api/cron/erp
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::warning title=Falta CRON_SECRET::Configura el secreto CRON_SECRET para activar la sincronización con ERP."
+            exit 0
+          fi
+          respuesta=$(curl -sS --max-time 90 -w "\n%{http_code}" -H "Authorization: Bearer $CRON_SECRET" "$URL_CRON")
+          codigo=$(echo "$respuesta" | tail -n1)
+          echo "$respuesta" | head -n -1
+          if [ "$codigo" != "200" ]; then
+            echo "::error title=Sincronización ERP falló::La app respondió $codigo"
+            exit 1
+          fi

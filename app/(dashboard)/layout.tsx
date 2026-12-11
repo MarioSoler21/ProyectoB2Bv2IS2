@@ -1,5 +1,5 @@
 import { BrandLogo } from "@/components/brand-logo";
-import { DashboardNav } from "@/components/dashboard-nav";
+import { DashboardNav, NavInferior } from "@/components/dashboard-nav";
 import { ConTecnologiaPedidly } from "@/components/logo-pedidly";
 import { MarcaDeAgua } from "@/components/marca-de-agua";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -45,8 +45,9 @@ export default async function DashboardLayout({
         <ContenidoLateral logo={logo} tenant={tenant} branding={branding} />
       </aside>
 
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between border-b bg-sidebar px-3 py-2 text-sidebar-foreground md:hidden">
+      {/* pb: en el celular, espacio para la barra de pestañas de abajo. */}
+      <div className="min-w-0 flex-1 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
+        <div className="sticky top-0 z-30 flex items-center justify-between border-b bg-sidebar/95 px-3 py-2 text-sidebar-foreground backdrop-blur md:hidden">
           {logo}
           <MenuMovil>
             <ContenidoLateral logo={logo} tenant={tenant} branding={branding} />
@@ -57,6 +58,7 @@ export default async function DashboardLayout({
         )}
         {children}
       </div>
+      <NavInferior permitidas={seccionesPermitidas(tenant.rol)} />
     </div>
   );
 }

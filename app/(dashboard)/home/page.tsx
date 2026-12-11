@@ -37,7 +37,7 @@ export default async function HomePage() {
   const secciones = seccionesPermitidas(sesion.rol);
 
   return (
-    <main className="p-6 lg:p-8">
+    <main className="p-4 sm:p-6 lg:p-8">
       <div className="mb-6">
         <h1 className="font-heading text-2xl font-semibold text-foreground">
           Hola, {sesion.usuarioNombre}
@@ -53,21 +53,24 @@ export default async function HomePage() {
           habla con el administrador de tu empresa.
         </p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {secciones.map((href) => {
             const { label, desc, icon: Icon } = ACCESOS[href];
             return (
               <Link key={href} href={href} className="group block">
-                <Card className="h-full transition-colors group-hover:bg-muted/50">
-                  <CardHeader>
-                    <div className="mb-1 flex size-9 items-center justify-center rounded-lg bg-muted text-muted-foreground ring-1 ring-foreground/10">
+                {/* En el celular, fila compacta (ícono al lado); en pantallas grandes, tarjeta. */}
+                <Card className="h-full py-3 transition-colors group-hover:bg-muted/50 sm:py-6">
+                  <CardHeader className="flex items-center gap-3 px-4 sm:block sm:px-6">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground ring-1 ring-foreground/10 sm:mb-1 sm:size-9">
                       <Icon className="size-4.5" aria-hidden />
                     </div>
-                    <CardTitle className="flex items-center justify-between">
-                      {label}
-                      <ArrowRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                    </CardTitle>
-                    <CardDescription>{desc}</CardDescription>
+                    <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1.5">
+                      <CardTitle className="flex items-center justify-between">
+                        {label}
+                        <ArrowRight className="size-4 text-muted-foreground transition-opacity sm:opacity-0 sm:group-hover:opacity-100" />
+                      </CardTitle>
+                      <CardDescription>{desc}</CardDescription>
+                    </div>
                   </CardHeader>
                 </Card>
               </Link>

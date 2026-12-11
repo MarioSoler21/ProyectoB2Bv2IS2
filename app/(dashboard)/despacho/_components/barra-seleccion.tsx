@@ -28,7 +28,7 @@ export function BarraSeleccion({ cantidad, elegibles, ocupado, onAvanzar, onPdf,
     <div
       role="region"
       aria-label="Acciones sobre la selección"
-      className="sticky bottom-4 z-20 mx-auto mt-6 flex w-fit max-w-full flex-wrap items-center gap-2 rounded-2xl border bg-popover/95 p-2 pl-4 shadow-2xl backdrop-blur"
+      className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-4 z-20 mx-auto mt-6 flex w-fit max-w-full flex-wrap items-center gap-2 rounded-2xl border bg-popover/95 p-2 pl-4 shadow-2xl backdrop-blur"
     >
       <span className="text-sm font-semibold tabular-nums" aria-live="polite">
         {cantidad} {cantidad === 1 ? "seleccionado" : "seleccionados"}
