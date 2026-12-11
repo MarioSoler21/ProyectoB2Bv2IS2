@@ -6,6 +6,24 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-11
 
+### Google Sheets: hoja de ejemplo y código con colores
+- **Pedido:** armar una hoja de inventario de ejemplo que funcione con la
+  app, ponerle captura grande en Integraciones → Google Sheets y que el
+  código de Apps Script tenga colores y se entienda.
+- **Hecho (rama `feat/sheets-ejemplo-y-codigo`):**
+  - Hoja de Google del usuario llenada con 15 productos de ejemplo
+    (encabezados Código, Nombre, Categoría, Unidad, Precio, Existencias,
+    Activo; colores alternos, fila 1 fija). Captura en
+    `public/integraciones/sheets-ejemplo.png`, mostrada grande en la sección
+    con «Ver en grande».
+  - Código con resaltado de sintaxis propio (`lib/integraciones/resaltar-js.ts`,
+    sin dependencias) en un bloque oscuro con leyenda de colores; reemplaza al
+    textarea (sigue enfocable y desplazable con teclado, y se copia igual).
+  - El script ahora tiene secciones numeradas (1. tus datos … 5. menú).
+  - Tests: `tests/resaltar-js.test.ts`.
+  - Falta: en la hoja real, pegar el script con el token de la empresa y
+    ejecutar «instalar» (pide permisos de Google al dueño de la hoja).
+
 ### Claves nuevas de Supabase y migraciones verificadas
 - **Pedido:** el usuario cambió el `.env.local` (claves nuevas de Supabase)
   y pidió entender qué pasó.

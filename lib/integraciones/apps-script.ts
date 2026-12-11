@@ -23,10 +23,16 @@ export function scriptAppsScript(urlRecepcion: string, token: string): string {
  * (Código y Nombre son obligatorios; el resto es opcional.)
  */
 
+// ─────────────────────────────────────────────────────────────
+// 1. TUS DATOS DE CONEXIÓN (ya vienen listos: no los cambies)
+// ─────────────────────────────────────────────────────────────
 const PEDIDLY_URL = ${JSON.stringify(urlRecepcion)};
 const PEDIDLY_TOKEN = ${JSON.stringify(token)}; // Secreto: no compartas este script.
 const PESTANA = ""; // Nombre de la pestaña con los productos. Vacío = la primera.
 
+// ─────────────────────────────────────────────────────────────
+// 2. ENVIAR LA HOJA A PEDIDLY
+// ─────────────────────────────────────────────────────────────
 /** Manda toda la hoja a Pedidly y muestra el resultado en el registro. */
 function enviarAPedidly() {
   const libro = SpreadsheetApp.getActiveSpreadsheet();
@@ -58,6 +64,9 @@ function enviarAPedidly() {
   Logger.log(respuesta.getContentText());
 }
 
+// ─────────────────────────────────────────────────────────────
+// 3. ENVÍOS AUTOMÁTICOS (cuando editas y cada hora)
+// ─────────────────────────────────────────────────────────────
 /** Al editar: solo marca que hay cambios (el envío lo hace revisarCambios). */
 function marcarCambios() {
   PropertiesService.getScriptProperties().setProperty("pendiente", "1");
@@ -71,6 +80,9 @@ function revisarCambios() {
   if (props.getProperty("pendiente") || pasoUnaHora) enviarAPedidly();
 }
 
+// ─────────────────────────────────────────────────────────────
+// 4. INSTALAR: ejecuta esta función UNA sola vez
+// ─────────────────────────────────────────────────────────────
 /** Ejecutar UNA vez: crea los disparadores y hace el primer envío. */
 function instalar() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
@@ -80,6 +92,9 @@ function instalar() {
   enviarAPedidly();
 }
 
+// ─────────────────────────────────────────────────────────────
+// 5. MENÚ «Pedidly» EN LA HOJA (para enviar a mano)
+// ─────────────────────────────────────────────────────────────
 /** Menú en la hoja para enviar a mano. */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu("Pedidly").addItem("Enviar ahora", "enviarAPedidly").addToUi();
