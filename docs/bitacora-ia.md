@@ -103,3 +103,9 @@ inventada da 404 y `/v1/lecturas` sin token da 401.
   los mismos criterios que el código escrito a mano (caso 4).
 - **Probar la app, no solo los tests.** Los casos 1 a 3 aparecieron usando
   la app con datos de verdad; los tests que había escrito la IA pasaban.
+- **El commit dice cuándo se corrigió a la IA.** Los mensajes de los casos 1
+  a 3 describen el error pero no dicen que venía de la IA; el vínculo está en
+  esta tabla. Desde el 10-dic-2026, cada commit que corrige o rechaza algo
+  propuesto por la IA lo dice en el mensaje (por ejemplo
+  `fix(x): la IA proponía …; se corrige a …`), para que aparezca con
+  `git log --grep="IA"`.

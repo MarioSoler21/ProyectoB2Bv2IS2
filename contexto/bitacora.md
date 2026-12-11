@@ -52,6 +52,22 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
   `/cuenta` y `/auth/vincular` responden). `main` ahora está protegida: todo
   cambio entra por PR con el check "Lint, tipos, tests y build".
 
+### Entrega IS2: informe de cumplimiento y correcciones (rama `docs/entrega-is2`)
+- **Pedido:** leer la "Guía completa de repaso" de IS2, hacer un PDF de qué
+  cumple Pedidly y qué no, corregir lo posible y rehacer el diagnóstico.
+- **Hecho:** README real, C4 nivel 1 y 2 al día (microservicio, Twilio, ERP,
+  tareas programadas), `docs/evidencias.md`, borrador de
+  `docs/reflexion-final.md`, autor en la presentación (CEUTEC) y regla en la
+  bitácora de IA. Usuario demo `demo@pedidly.app` (admin) creado en producción
+  en la empresa de prueba (tenant 8); login verificado. La contraseña no se
+  guarda en el repo.
+- **Cómo quedó:** informe v2 en `Claude outputs/Informe-cumplimiento-IS2-Pedidly-v2.pdf`:
+  13 de 18 entregables cumplen y 5 en parte (86 %, antes 69 %). Después,
+  con Chrome: `main` protegida (PR + check de CI, sin aprobaciones, sin
+  bypass), Web Analytics activado en Vercel (plan incluido; Speed Insights ya
+  estaba) y Monitor ejecutado a mano en verde. Falta: cliente real, reflexión
+  propia y 2 correcciones a la IA que lo digan en el commit.
+
 ### Integración con ERP mezclada a main (PR #34)
 - **Pedido:** traer la rama `feat/integracion-erp` al día con `main`,
   resolver conflictos y subirla a `main`.
