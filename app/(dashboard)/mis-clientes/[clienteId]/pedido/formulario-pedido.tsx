@@ -13,7 +13,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { OfertaSugerido } from "@/components/pedido/oferta-sugerido";
-import { InsigniaAgotado } from "@/components/producto/insignia-agotado";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -164,14 +163,13 @@ export function FormularioPedido({
               <TableRow>
                 <TableHead>Producto</TableHead>
                 <TableHead className="hidden sm:table-cell">Precio</TableHead>
-                <TableHead className="hidden sm:table-cell">Stock</TableHead>
                 <TableHead className="text-right">Cantidad</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {visibles.size === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="py-8 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={3} className="py-8 text-center text-sm text-muted-foreground">
                     Ningún producto coincide con «{consulta.trim()}».
                   </TableCell>
                 </TableRow>
@@ -183,34 +181,15 @@ export function FormularioPedido({
                     <p className="font-medium text-foreground">{producto.nombre}</p>
                     <p className="text-xs text-muted-foreground">
                       {producto.sku}
-                      {/* En el celular precio y stock van aquí: no hay ancho para sus columnas. */}
+                      {/* En el celular el precio va aquí: no hay ancho para su columna. */}
                       <span className="sm:hidden">
                         {" · "}
                         <span className="tabular-nums">{formatoMoneda.format(producto.precio)}</span>
-                        {" · "}
-                        {producto.agotado
-                          ? "Agotado"
-                          : producto.bajoPedido
-                            ? "Bajo pedido"
-                            : producto.stock_actual === null
-                              ? "Disponible"
-                              : `${producto.stock_actual} en stock`}
                       </span>
                     </p>
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">
                     {formatoMoneda.format(producto.precio)}
-                  </TableCell>
-                  <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">
-                    {producto.agotado ? (
-                      <InsigniaAgotado />
-                    ) : !producto.bajoPedido ? (
-                      (producto.stock_actual ?? "Disponible")
-                    ) : (
-                      <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700 dark:text-amber-400">
-                        Bajo pedido
-                      </span>
-                    )}
                   </TableCell>
                   <TableCell className="text-right">
                     <Input

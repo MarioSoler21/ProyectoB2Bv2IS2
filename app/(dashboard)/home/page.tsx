@@ -6,6 +6,7 @@ import {
   Settings,
   BarChart3,
   Download,
+  Package,
   ArrowRight,
   type LucideIcon,
 } from "lucide-react";
@@ -22,8 +23,9 @@ import { destinoDeSesion, exigirSesion, RUTA_IMPORTAR } from "@/lib/auth/acceso"
 
 const ACCESOS: Record<HrefSeccion, { label: string; desc: string; icon: LucideIcon }> = {
   "/mis-clientes": { label: "Mis clientes", desc: "Tu cartera y nuevo pedido", icon: Users },
+  "/productos": { label: "Productos", desc: "Qué clientes ven cada producto y a qué precio", icon: Package },
   "/despacho": { label: "Despacho", desc: "Confirmar, preparar, despachar y entregar", icon: Truck },
-  "/admin": { label: "Admin", desc: "Usuarios, clientes, catálogo y stock", icon: Settings },
+  "/admin": { label: "Admin", desc: "Usuarios, clientes, catálogo y precios", icon: Settings },
   "/dashboard": { label: "Dashboard", desc: "Cómo va el negocio", icon: BarChart3 },
   "/descargas": { label: "Descargas", desc: "Reportes de pedidos en PDF o CSV", icon: Download },
 };
@@ -34,7 +36,9 @@ export default async function HomePage() {
   // el admin de una empresa sin productos va primero a cargar el catálogo.
   if (destinoDeSesion(sesion) === RUTA_IMPORTAR) redirect(RUTA_IMPORTAR);
 
-  const secciones = seccionesPermitidas(sesion.rol);
+  // El admin entra a Productos por Admin (allí cada producto tiene «Clientes y precios»).
+  const todas = seccionesPermitidas(sesion.rol);
+  const secciones = todas.includes("/admin") ? todas.filter((s) => s !== "/productos") : todas;
 
   return (
     <main className="p-4 sm:p-6 lg:p-8">

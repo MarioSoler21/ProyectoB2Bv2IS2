@@ -1,6 +1,7 @@
 import "server-only";
 
 import {
+  esExcepcion,
   SIN_CONDICIONES,
   type CondicionesCliente,
   type CondicionProducto,
@@ -106,4 +107,83 @@ export async function guardarCondiciones(
     }
     throw error;
   }
+}
+
+/**
+ * Condiciones de UN producto para varios clientes (pantalla «Clientes y
+ * precios» del producto) junto con el descuento general de cada cliente.
+ * Sin la migración responde vacío: todos lo ven a precio de lista.
+ */
+export async function condicionesDeProducto(
+  tenantId: number | string,
+  productoId: number,
+): Promise<Map<number, CondicionProducto>> {
+  const { data, error } = await createAdminClient()
+    .from("cliente_productos")
+    .select("cliente_id, disponible, precio_especial")
+    .eq("tenant_id", tenantId)
+    .eq("producto_id", productoId);
+  if (error) {
+    if (faltaMigracion(error)) return new Map();
+    throw error;
+  }
+  return new Map(
+    data.map((f) => [
+      Number(f.cliente_id),
+      { disponible: f.disponible, precioEspecial: f.precio_especial === null ? null : Number(f.precio_especial) },
+    ]),
+  );
+}
+
+export type FilaClienteProducto = { clienteId: number } & CondicionProducto;
+
+/**
+ * Guarda, para un producto, qué ve cada uno de los clientes indicados. Solo
+ * toca esos clientes (un vendedor guarda su cartera sin pisar la de otros).
+ */
+export async function guardarCondicionesDeProducto(
+  tenantId: number | string,
+  productoId: number,
+  filas: FilaClienteProducto[],
+): Promise<void> {
+  const supabase = createAdminClient();
+  const normales = filas.filter((f) => !esExcepcion(f)).map((f) => f.clienteId);
+  const excepciones = filas.filter(esExcepcion);
+
+  if (excepciones.length > 0) {
+    const { error } = await supabase.from("cliente_productos").upsert(
+      excepciones.map((f) => ({
+        tenant_id: tenantId,
+        cliente_id: f.clienteId,
+        producto_id: productoId,
+        disponible: f.disponible,
+        precio_especial: f.precioEspecial,
+        updated_at: new Date().toISOString(),
+      })),
+      { onConflict: "cliente_id,producto_id" },
+    );
+    if (error) throw error;
+  }
+  if (normales.length > 0) {
+    const { error } = await supabase
+      .from("cliente_productos")
+      .delete()
+      .eq("tenant_id", tenantId)
+      .eq("producto_id", productoId)
+      .in("cliente_id", normales);
+    if (error) throw error;
+  }
+}
+
+/** Descuento general de cada cliente de la empresa (0 si falta la migración). */
+export async function descuentosClientes(tenantId: number | string): Promise<Map<number, number>> {
+  const { data, error } = await createAdminClient()
+    .from("clientes")
+    .select("id, descuento_pct")
+    .eq("tenant_id", tenantId);
+  if (error) {
+    if (faltaMigracion(error)) return new Map();
+    throw error;
+  }
+  return new Map(data.map((c) => [Number(c.id), Number(c.descuento_pct ?? 0)]));
 }

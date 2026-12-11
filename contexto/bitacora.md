@@ -6,6 +6,27 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-11
 
+### Portada con integraciones, sin stock y precios por producto/cliente
+- **Pedido:** (1) en la portada, la integración con los ERP con sus logos;
+  (2) quitar stock/unidades/disponible: vale si el producto está activo;
+  (3) desde el producto, que admin o vendedor elijan qué clientes lo ven y a
+  qué precio.
+- **Hecho (rama `feat/portada-integraciones`):**
+  - Portada: sección `#integraciones` (SAP B1, Odoo, Business Central,
+    Google Sheets) en placas blancas + enlace en el menú.
+  - Stock fuera de la app: `estadosDeEmpresa` devuelve siempre «disponible»;
+    se quitaron columna/botones de stock y «disponible» en Admin → Productos,
+    el campo «Stock mín.», la alerta de stock del Dashboard, el bloque
+    «Control de existencias» de Configuración y la columna Stock del pedido
+    del vendedor. Las columnas en la base quedan (sin migración).
+  - Nuevo permiso `precios_por_cliente` (admin, vendedor) y sección
+    `/productos` (en el menú solo del vendedor; el admin entra desde Admin →
+    Productos → «Clientes»). `/productos/[id]`: interruptor «lo ve» y precio
+    especial por cliente; el vendedor solo ve y guarda su cartera. Guarda en
+    `cliente_productos` (la misma tabla de las condiciones por cliente).
+  - Probado en local (vendedor en celular y escritorio, admin en
+    escritorio) sin guardar nada en la base.
+
 ### Google Sheets: hoja de ejemplo y código con colores
 - **Pedido:** armar una hoja de inventario de ejemplo que funcione con la
   app, ponerle captura grande en Integraciones → Google Sheets y que el

@@ -4,11 +4,9 @@ import { log } from "@/lib/observabilidad/log";
 import { revalidatePath } from "next/cache";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { faltaMigracion } from "@/lib/infra/repo-recordatorios-supabase";
 import { problemaImagen, subirImagenProducto } from "@/lib/infra/imagenes-productos";
 import { requireAdmin, parseId, pgErrorState } from "@/lib/admin-action-utils";
 import {
-  movimientoStockSchema,
   parseForm,
   productoSchema,
   type FormState,
@@ -106,64 +104,6 @@ export async function setActivoProducto(
   if (error) return pgErrorState(error);
 
   revalidate();
-  return { ok: true };
-}
-
-/** Control manual de existencias: disponible o agotado (agotado no se puede pedir). */
-export async function setDisponibleProducto(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const tenant = await requireAdmin();
-  const id = parseId(formData);
-  if (!id) return { ok: false, error: "ID inválido." };
-  const disponible = formData.get("disponible") === "true";
-
-  const { error } = await createAdminClient()
-    .from("productos")
-    .update({ disponible })
-    .eq("id", id)
-    .eq("tenant_id", tenant.id);
-  if (error) {
-    if (faltaMigracion(error)) {
-      return { ok: false, error: "Falta aplicar la migración de control de existencias en la base." };
-    }
-    return pgErrorState(error);
-  }
-
-  revalidate();
-  revalidatePath("/dashboard");
-  return { ok: true };
-}
-
-/**
- * Entrada de mercadería o ajuste por conteo. La función de la base bloquea el
- * producto, guarda el movimiento y actualiza el stock en una transacción.
- */
-export async function registrarMovimientoStock(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const tenant = await requireAdmin();
-  const parsed = parseForm(movimientoStockSchema, formData);
-  if (!parsed.ok) return parsed.state;
-  const { producto_id, tipo, cantidad, motivo } = parsed.data;
-  if (tipo === "entrada" && cantidad <= 0) {
-    return { ok: false, fieldErrors: { cantidad: ["Una entrada tiene que ser mayor a cero."] } };
-  }
-
-  const { error } = await createAdminClient().rpc("registrar_movimiento_stock", {
-    p_tenant_id: Number(tenant.id),
-    p_producto_id: producto_id,
-    p_tipo: tipo,
-    p_cantidad: cantidad,
-    p_motivo: motivo ?? (tipo === "entrada" ? "Entrada de mercadería" : "Ajuste por conteo"),
-    p_usuario_id: tenant.usuarioId,
-  });
-  if (error) return pgErrorState(error);
-
-  revalidatePath("/admin/productos");
-  revalidatePath("/dashboard");
   return { ok: true };
 }
 

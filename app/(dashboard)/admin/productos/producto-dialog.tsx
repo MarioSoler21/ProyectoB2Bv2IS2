@@ -96,7 +96,7 @@ export function ProductoDialog({
               defaultValue={producto?.unidad_medida ?? "unidad"}
             />
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <Field label="Precio" name="precio" errors={errors}>
               <Input
                 id="precio"
@@ -115,16 +115,6 @@ export function ProductoDialog({
                 step="0.01"
                 min={0}
                 defaultValue={producto?.costo ?? 0}
-              />
-            </Field>
-            <Field label="Stock mín." name="stock_minimo" errors={errors}>
-              <Input
-                id="stock_minimo"
-                name="stock_minimo"
-                type="number"
-                step="0.01"
-                min={0}
-                defaultValue={producto?.stock_minimo ?? 0}
               />
             </Field>
           </div>

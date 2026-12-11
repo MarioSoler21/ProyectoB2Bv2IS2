@@ -58,3 +58,11 @@ export function aplicarCondiciones<T extends { id: number; precio: number }>(
 export function tieneCondiciones(condiciones: CondicionesCliente): boolean {
   return condiciones.descuentoPct > 0 || condiciones.porProducto.size > 0;
 }
+
+/**
+ * Solo se guarda lo que se aparta de lo normal: un cliente que ve el producto
+ * a precio normal no necesita fila (se borra si la había).
+ */
+export function esExcepcion(condicion: CondicionProducto): boolean {
+  return !condicion.disponible || condicion.precioEspecial !== null;
+}
