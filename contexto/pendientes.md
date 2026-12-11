@@ -5,6 +5,11 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-09_
 
+## Google Sheets (rama `feat/integraciones-logos-y-sheets`)
+- [ ] Aplicar `20261214100001_integracion_sheets.sql` en Supabase (hasta
+  entonces la sección muestra un aviso).
+- [ ] Probar con una hoja real: activar, pegar el script, ejecutar «instalar».
+
 ## Portada con dispositivos (PR #42, en producción)
 - [ ] Recomprimir los videos del iPhone (hoy 5 y 8 MB) a ~1-2 MB.
 - [ ] Opcional: rehacer las capturas de la laptop con datos de una empresa

@@ -6,6 +6,26 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Integraciones: logos de los ERP + Google Sheets (catálogo e inventario)
+- **Pedido:** logos de SAP Business One, Odoo y Business Central para que se
+  vea mejor; conectar Google Sheets (catálogo + inventario) con un ejemplo de
+  Apps Script listo en la app, sin que Pedidly modifique la hoja.
+- **Hecho (rama `feat/integraciones-logos-y-sheets`):**
+  - Logos SVG de Wikimedia Commons en `public/integraciones/` (créditos y
+    licencias en `CREDITOS.md`; Odoo es CC BY 4.0). Fila "Funciona con",
+    tarjetas con logo para elegir el ERP (radios nativos con ✓) y logo en la
+    conexión guardada.
+  - Google Sheets por "push": el Apps Script de la hoja manda
+    `{encabezados, filas}` a `POST /api/integraciones/sheets` con un token
+    por empresa (hash sha256 + copia cifrada). Mismas reglas que el ERP
+    (`sincronizar_productos_erp`). Migración
+    `20261214100001_integracion_sheets.sql`. Doc en `docs/integracion-sheets.md`.
+  - Revisión de accesibilidad antes de la UI: confirmación en línea que
+    devuelve el foco (también arregla el "Desconectar" del ERP), bloque de
+    código desplazable con teclado, estado con ícono además del color.
+  - 138/138 tests, typecheck y lint OK; script generado con sintaxis válida.
+    Probado en local: logos, selector de ERP y aviso de migración pendiente.
+
 ### Portada: laptop con Despacho e iPhone con video real (claro/oscuro)
 - **Pedido:** cambiar el dibujo genérico del inicio de la portada por una
   laptop con capturas de `/despacho` y un iPhone con los videos reales que

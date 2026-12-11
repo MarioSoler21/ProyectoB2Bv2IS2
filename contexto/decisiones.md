@@ -5,6 +5,15 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Google Sheets: la hoja empuja, Pedidly solo recibe — 2026-12-10
+- Apps Script dentro de la hoja en vez de leer un enlace público: la hoja
+  puede seguir privada, no hace falta OAuth de Google y Pedidly nunca puede
+  modificarla. Envía cada 5 min si hubo cambios y cada hora igual.
+- Token por empresa: hash para validar y copia cifrada para volver a
+  mostrar el script completo. "Token nuevo" invalida el anterior.
+- Logos de marcas solo para indicar compatibilidad, sobre fondo blanco para
+  que se vean en modo oscuro.
+
 ### Hero de la portada con capturas y video reales — 2026-12-10
 - Las capturas de la laptop se alternan solo con CSS (`dark:hidden`) para
   que no parpadeen al cargar; el video se elige con el tema resuelto
