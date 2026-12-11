@@ -5,6 +5,7 @@ import { AlertTriangle, Clock, Receipt, Truck, Users } from "lucide-react";
 import { exigirPermiso } from "@/lib/auth/acceso";
 import { contarClientesActivos, getPedidosReporte } from "@/lib/data/reportes";
 import { listProductos } from "@/lib/data/admin";
+import { getModoExistencias } from "@/lib/data/existencias";
 import { FLUJO_ESTADOS, type EstadoPedido } from "@/lib/data/pedidos";
 import { hoyISO, sumarDias } from "@/lib/portal/fechas";
 import type { FechaISO } from "@/lib/portal/types";
@@ -55,6 +56,9 @@ function porcentaje(parte: number, total: number): string {
   return total > 0 ? `${Math.round((parte / total) * 100)} %` : "—";
 }
 
+/** Productos que se listan en la alerta de stock; el resto, con enlace. */
+const MAX_ALERTA_STOCK = 10;
+
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -67,11 +71,13 @@ export default async function DashboardPage({
   const hoy = hoyISO();
   const desde = sumarDias(hoy, -(dias - 1));
 
-  const [pedidos, productos, clientesActivos] = await Promise.all([
+  const [pedidos, productos, clientesActivos, modoExistencias] = await Promise.all([
     getPedidosReporte(sesion.id, { desde: `${desde}T00:00:00${DESFASE_HONDURAS}` }),
     listProductos(sesion.id),
     contarClientesActivos(sesion.id),
+    getModoExistencias(sesion.id),
   ]);
+  const manual = modoExistencias.efectivo === "manual";
 
   const validos = pedidos.filter((p) => p.estado !== "anulado");
   const salieron = validos.filter((p) => SALIERON.has(p.estado));
@@ -130,9 +136,13 @@ export default async function DashboardPage({
     .slice(0, 5);
   const maxProducto = Math.max(1, ...topProductos.map((p) => p.cantidad));
 
-  const stockBajo = productos
-    .filter((p) => p.activo && p.stock_actual <= p.stock_minimo)
-    .sort((a, b) => a.stock_actual - b.stock_actual);
+  // Manual: lo marcado agotado. Por cantidades: en o debajo del mínimo.
+  const alertaStock = manual
+    ? productos.filter((p) => p.activo && !p.disponible)
+    : productos
+        .filter((p) => p.activo && p.stock_actual <= p.stock_minimo)
+        .sort((a, b) => a.stock_actual - b.stock_actual);
+  const stockBajo = alertaStock.slice(0, MAX_ALERTA_STOCK);
 
   const kpis = [
     {
@@ -356,29 +366,56 @@ export default async function DashboardPage({
               <CardHeader>
                 <CardTitle role="heading" aria-level={2} className="flex items-center gap-2">
                   <AlertTriangle className="size-4 text-amber-500" aria-hidden />
-                  Stock bajo
+                  {manual ? "Agotados" : "Stock bajo"}
                 </CardTitle>
                 <CardDescription>
-                  En o debajo del mínimo. Baja sola al despachar; las entradas se cargan en Admin → Productos.
+                  {manual
+                    ? "Marcados como agotados: el cliente y el vendedor no los pueden pedir. Se cambian en Admin → Productos."
+                    : "En o debajo del mínimo. Baja sola al despachar; las entradas se cargan en Admin → Productos."}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-2">
                 {stockBajo.length === 0 && (
-                  <p className="text-sm text-muted-foreground">Ningún producto está en o debajo del mínimo.</p>
+                  <p className="text-sm text-muted-foreground">
+                    {manual ? "No hay productos marcados como agotados." : "Ningún producto está en o debajo del mínimo."}
+                  </p>
                 )}
-                {stockBajo.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between gap-2 text-sm">
+                {stockBajo.length > 0 && (
+                  <ul className="space-y-2">
+                    {stockBajo.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-2 text-sm">
                     <span className="truncate text-foreground">{p.nombre}</span>
                     <span
                       className={cn(
                         "shrink-0 tabular-nums",
-                        p.stock_actual <= 0 ? "font-semibold text-destructive" : "text-amber-600 dark:text-amber-400",
+                        manual || p.stock_actual <= 0
+                          ? "font-semibold text-red-700 dark:text-red-400"
+                          : "text-amber-700 dark:text-amber-400",
                       )}
                     >
-                      {p.stock_actual <= 0 ? `Sin existencias (${p.stock_actual})` : `${p.stock_actual} / mín. ${p.stock_minimo}`}
+                      {manual
+                        ? "Agotado"
+                        : p.stock_actual <= 0
+                          ? `Sin existencias (${p.stock_actual})`
+                          : `${p.stock_actual} / mín. ${p.stock_minimo}`}
                     </span>
-                  </div>
+                  </li>
                 ))}
+                </ul>
+                )}
+                {alertaStock.length > MAX_ALERTA_STOCK && (
+                  <p className="pt-1 text-sm text-muted-foreground">
+                    Mostrando {MAX_ALERTA_STOCK} de {alertaStock.length}.{" "}
+                    <Link
+                      href={manual ? "/admin/productos?estado=agotado" : "/admin/productos"}
+                      className="font-medium text-primary underline underline-offset-2"
+                    >
+                      {manual
+                        ? `Ver los ${alertaStock.length} productos agotados en Productos`
+                        : `Ver los ${alertaStock.length} productos con stock bajo en Productos`}
+                    </Link>
+                  </p>
+                )}
               </CardContent>
             </Card>
           </div>

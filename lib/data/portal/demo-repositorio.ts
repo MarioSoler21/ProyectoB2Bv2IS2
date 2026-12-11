@@ -67,6 +67,7 @@ const CATALOGO_DEMO: ProductoPortal[] = [
   categoria: String(categoria),
   precio: Number(precio),
   stock: i % 9 === 8 ? 0 : 100,
+  estado: i % 9 === 8 ? ("bajo_pedido" as const) : ("disponible" as const),
   imagenUrl: null,
 }));
 

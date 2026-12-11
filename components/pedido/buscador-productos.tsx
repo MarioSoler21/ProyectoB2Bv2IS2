@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Plus, Search, X } from "lucide-react";
 
 import { FotoProducto } from "@/components/producto/foto-producto";
+import { InsigniaAgotado } from "@/components/producto/insignia-agotado";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { buscarProductos, RESULTADOS_INICIALES } from "@/lib/portal/busqueda";
@@ -127,7 +128,9 @@ function ResultadoProducto({
 }) {
   // Sin stock no bloquea: se puede pedir "bajo pedido" y despacho lo confirma
   // al preparar (el stock se descuenta al despachar). Decisión 2026-12-01.
-  const sinStock = producto.stock <= 0;
+  const sinStock = producto.estado === "bajo_pedido";
+  // Agotado (control manual): despacho igual puede agregarlo si consiguió mercadería.
+  const agotado = producto.estado === "agotado";
   const yaAgregado = enPedido > 0;
 
   return (
@@ -135,7 +138,7 @@ function ResultadoProducto({
       <button
         type="button"
         onClick={onAgregar}
-        aria-label={`Agregar ${producto.nombre}${sinStock ? ", bajo pedido" : ""}${yaAgregado ? `, ya tienes ${formatearCantidad(enPedido)}` : ""}`}
+        aria-label={`Agregar ${producto.nombre}${agotado ? ", agotado" : sinStock ? ", bajo pedido" : ""}${yaAgregado ? `, ya tienes ${formatearCantidad(enPedido)}` : ""}`}
         className={cn(
           "flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors outline-none hover:bg-accent focus-visible:bg-accent disabled:cursor-not-allowed disabled:opacity-50",
           yaAgregado && "bg-success/5",
@@ -150,6 +153,7 @@ function ResultadoProducto({
             <span className="uppercase">{producto.unidad}</span>
             {" · "}
             {formatearMoneda(producto.precio)}
+            {agotado && <InsigniaAgotado className="ml-1.5" />}
             {sinStock && (
               <span className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700 dark:text-amber-400">
                 Bajo pedido

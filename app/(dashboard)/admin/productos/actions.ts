@@ -4,6 +4,7 @@ import { log } from "@/lib/observabilidad/log";
 import { revalidatePath } from "next/cache";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { faltaMigracion } from "@/lib/infra/repo-recordatorios-supabase";
 import { problemaImagen, subirImagenProducto } from "@/lib/infra/imagenes-productos";
 import { requireAdmin, parseId, pgErrorState } from "@/lib/admin-action-utils";
 import {
@@ -105,6 +106,33 @@ export async function setActivoProducto(
   if (error) return pgErrorState(error);
 
   revalidate();
+  return { ok: true };
+}
+
+/** Control manual de existencias: disponible o agotado (agotado no se puede pedir). */
+export async function setDisponibleProducto(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const tenant = await requireAdmin();
+  const id = parseId(formData);
+  if (!id) return { ok: false, error: "ID inválido." };
+  const disponible = formData.get("disponible") === "true";
+
+  const { error } = await createAdminClient()
+    .from("productos")
+    .update({ disponible })
+    .eq("id", id)
+    .eq("tenant_id", tenant.id);
+  if (error) {
+    if (faltaMigracion(error)) {
+      return { ok: false, error: "Falta aplicar la migración de control de existencias en la base." };
+    }
+    return pgErrorState(error);
+  }
+
+  revalidate();
+  revalidatePath("/dashboard");
   return { ok: true };
 }
 

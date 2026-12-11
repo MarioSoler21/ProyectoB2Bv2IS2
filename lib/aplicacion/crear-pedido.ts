@@ -15,6 +15,7 @@ import {
   excedeCantidadMaxima,
   type OrigenPedido,
 } from "@/lib/domain/pedido";
+import { errorAgotados } from "@/lib/domain/existencias";
 import type { PedidoGuardado, PedidoRepository } from "@/lib/domain/puertos";
 
 export type CrearPedidoInput = {
@@ -36,6 +37,10 @@ export async function crearPedido(
   { tenantId, clienteId, zonaId, vendedorId, empleadoId, origen, cantidades }: CrearPedidoInput,
 ): Promise<PedidoGuardado> {
   const catalogo = await repo.catalogoActivo(tenantId, clienteId);
+  const agotados = catalogo.filter((p) => p.agotado && (cantidades.get(p.id) ?? 0) > 0);
+  if (agotados.length > 0) {
+    throw new Error(errorAgotados(agotados.map((p) => p.nombre ?? `Producto ${p.id}`)));
+  }
   const lineas = armarLineas(catalogo, cantidades);
 
   if (lineas.length === 0) throw new Error(ERROR_SIN_LINEAS);
