@@ -52,7 +52,10 @@ export function seccionesPermitidas(rol: string): HrefSeccion[] {
   return SECCIONES.filter((s) => puede(rol, s.permiso)).map((s) => s.href);
 }
 
-/** Dónde aterriza cada rol al entrar: su sección principal, o /home. */
-export function inicioDeRol(rol: string): string {
-  return seccionesPermitidas(rol)[0] ?? "/home";
+/**
+ * Dónde aterriza cada rol al entrar: siempre /home, que muestra los accesos
+ * de su rol. (El parámetro queda por si algún rol necesita otro inicio.)
+ */
+export function inicioDeRol(_rol: string): string {
+  return "/home";
 }

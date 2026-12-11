@@ -17,7 +17,7 @@ export type BorradorPedido = {
   lineas: LineaPedido[];
   notas: string;
   origen: OrigenBorrador;
-  /** El cliente cerró el aviso de "pedido sugerido". */
+  /** Ya agregó el pedido sugerido de este día (no se le vuelve a ofrecer). */
   avisoCerrado: boolean;
 };
 
@@ -55,12 +55,25 @@ export function quitarLinea(lineas: LineaPedido[], productoId: number): LineaPed
   return lineas.filter((l) => l.productoId !== productoId);
 }
 
-/** Punto de partida del borrador de un día: la sugerencia (plantilla / historial), si no vacío. */
-export function borradorInicial(sugerencia: LineaPedido[]): BorradorPedido {
-  if (sugerencia.length > 0) {
-    return { lineas: sugerencia, notas: "", origen: "sugerencia", avisoCerrado: false };
-  }
-  return { lineas: [], notas: "", origen: "vacio", avisoCerrado: true };
+/**
+ * Todo borrador arranca vacío: el pedido sugerido no se carga solo, se ofrece
+ * arriba del catálogo y entra solo si el cliente lo elige (sumarSugerencia).
+ */
+export const BORRADOR_VACIO: BorradorPedido = {
+  lineas: [],
+  notas: "",
+  origen: "vacio",
+  avisoCerrado: false,
+};
+
+/**
+ * Agrega el pedido sugerido a lo que ya hay: los productos que faltan entran
+ * con la cantidad sugerida; los que ya estaban conservan la que puso el cliente.
+ */
+export function sumarSugerencia(lineas: LineaPedido[], sugerencia: LineaPedido[]): LineaPedido[] {
+  const yaEstan = new Set(lineas.map((l) => l.productoId));
+  const nuevas = sugerencia.filter((l) => !yaEstan.has(l.productoId) && normalizarCantidad(l.cantidad) > 0);
+  return [...lineas, ...nuevas.map((l) => ({ ...l, cantidad: normalizarCantidad(l.cantidad) }))];
 }
 
 export function aPedidoNuevo(

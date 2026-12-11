@@ -6,6 +6,90 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Integración con ERP mezclada a main (PR #34)
+- **Pedido:** traer la rama `feat/integracion-erp` al día con `main`,
+  resolver conflictos y subirla a `main`.
+- **Hecho:** merge de `main` en la rama; los únicos conflictos eran
+  `contexto/bitacora.md` y `contexto/decisiones.md` (se conservaron las
+  entradas de ambos lados). Typecheck OK, 125/125 tests, lint sin errores.
+  Rama y `main` subidas.
+- **Cómo quedó:** la integración ERP está en `main`, pero sigue sin probar
+  contra un ERP real; ver la sección ERP en `pendientes.md` (migración,
+  `ERP_CREDENCIALES_CLAVE`, pruebas con sandbox).
+
+### Lema de IA: fuera de /home, sección propia en la portada
+- **Pedido:** el aviso de IA no va dentro de /home sino en la página web
+  informativa, y mejor diseñado.
+- **Hecho (rama `feat/ia-en-portada`):** se quitó el aviso de /home. En la
+  portada, sección `#ia` (tarjeta marino con el lema como título y tres
+  puntos: pedido sugerido, catálogo con IA y recordatorios por SMS), enlace
+  "Con IA" en el menú y la insignia del inicio ("IA · Pedidos sugeridos y
+  catálogo automático") lleva a esa sección. Se corrigió el texto: el
+  importador acepta Excel, PDF, Word y CSV, no fotos.
+
+### Foto con cámara, entrada a /home, lema de IA y vista móvil
+- **Pedido:** tomar foto del producto desde el celular para su SKU; mensaje
+  "usa Inteligencia Artificial para impulsar tu negocio"; quitar "Pedidos
+  B2B para distribuidoras" (en login y portada solo el logo); entrar siempre
+  a /home; mejorar todo en el celular.
+- **Hecho (misma rama `feat/precios-por-cliente`):**
+  - Foto: en el formulario de producto, "Tomar foto" (abre la cámara
+    trasera) y "Galería". En la lista de productos, tocar la miniatura
+    abre la cámara y la guarda sola (`cambiarFotoProducto`). Las fotos se
+    achican en el navegador (`lib/imagen/comprimir.ts`, WEBP/JPEG de 1280px)
+    para no pasar el límite de 2 MB.
+  - `PRODUCTO.lema` ahora es el mensaje de IA: insignia de la portada y
+    banner en /home. Subtítulo por defecto de la marca vacío. Login y pie
+    de la portada solo con el logo.
+  - `inicioDeRol` devuelve siempre /home. Se mantienen suscripción,
+    bienvenida e importar catálogo (admin sin productos).
+  - Celular: barra de pestañas abajo (`NavInferior`), barra de arriba fija,
+    márgenes más chicos, pestañas de Admin deslizables con la activa a la
+    vista, tarjetas en vez de tabla en Productos, Clientes y Precios por
+    cliente, columna de acciones fija en Usuarios/Zonas/Categorías
+    (`.tabla-movil`), pedido del vendedor sin columnas cortadas y /home
+    con filas compactas. Revisado a 390 px.
+
+### Precios y productos por cliente + marco azul en el portal
+- **Pedido:** que la empresa controle, cliente por cliente, qué productos
+  tiene disponibles y precios preferenciales; y un marco azul de Pedidly
+  arriba del portal `/cliente`, suave y moderno.
+- **Hecho (rama `feat/precios-por-cliente`, worktree aparte):**
+  - Migración `20261213100001_condiciones_por_cliente.sql`:
+    `clientes.descuento_pct` (0–100) y tabla `cliente_productos`
+    (`disponible`, `precio_especial`) con RLS por tenant. **Pendiente de
+    aplicar en producción.** Sin aplicarla todo sigue a precio de lista.
+  - Regla pura en `lib/domain/condiciones-cliente.ts`: precio especial >
+    descuento general > lista; los no disponibles no aparecen.
+  - Se aplica en el servidor en los tres lugares que cobran: portal
+    (`supabase-repositorio.catalogo`), vendedor (`catalogoActivo(tenant,
+    cliente)` y la página del pedido) y despacho al agregar productos a un
+    pedido (lo que ya estaba conserva su precio).
+  - Admin → Clientes → ícono de etiquetas: `/admin/clientes/[id]/condiciones`
+    con descuento general, buscador, filtros (todos / con cambios /
+    ocultos) y por producto: disponible, precio especial y "Paga".
+  - Portal: encabezado dentro de `.marco-pedidly` (borde azul, degradé y
+    franja arriba), mezcla en oklab para que no tire a rosado. Visto en
+    claro y oscuro en el demo local.
+  - 105/105 tests (5 nuevos).
+- **Además:** #31 (SMS) se había mergeado contra `feat/cumplimiento-is2`, no
+  contra main; se llevó a main con #36 (conflicto de `decisiones.md`
+  resuelto conservando ambas entradas).
+
+### Pedido sugerido: se ofrece, no se carga solo (cliente y vendedor)
+- **Pedido:** el sugerido se autocreaba; que salga arriba como opción "ver
+  pedido sugerido" según el histórico y que solo se añada si se elige, con
+  una interfaz sencilla en el portal y en el pedido del vendedor.
+- **Hecho (rama `feat/sugerido-opcional`, en worktree aparte porque otra
+  sesión trabajaba en `feat/cumplimiento-is2`):** el borrador del portal
+  arranca vacío (`BORRADOR_VACIO`). `components/pedido/oferta-sugerido.tsx`:
+  franja "Pedido sugerido · N productos · L total" con "Ver" (despliega la
+  lista) y "Agregar" (`sumarSugerencia`: suma lo que falta y respeta lo ya
+  cargado); después se oculta. En el vendedor, la página calcula el
+  sugerido de mañana (plantilla → historial → último) y la casilla de
+  cantidad pasó a controlada para poder llenarla. Se borró
+  `aviso-sugerencia.tsx`. 80/80 tests; portal probado en el demo local
+  (vendedor sin probar: necesita sesión y base real).
 ### Integración con ERP: SAP Business One, Odoo y Business Central (solo lectura)
 - **Pedido:** cada distribuidora conecta su ERP con sus credenciales y
   Pedidly trae catálogo y existencias. Solo lectura. Credenciales seguras y

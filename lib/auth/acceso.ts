@@ -20,8 +20,8 @@ export const RUTA_IMPORTAR = "/admin/importar";
 
 /**
  * Adónde mandar a alguien que acaba de entrar: a pagar, a la carga inicial, a
- * importar el catálogo (admin de una empresa sin productos) o a su sección
- * principal. Lo de importar solo se aplica al entrar: no bloquea el resto del
+ * importar el catálogo (admin de una empresa sin productos) o a /home. Lo de
+ * importar solo se aplica al entrar: no bloquea el resto del
  * panel, por si prefiere cargar productos a mano.
  */
 export function destinoDeSesion(sesion: Session): string {

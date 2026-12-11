@@ -5,6 +5,24 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Todos entran a /home; en el celular, pestañas abajo — 2026-12-10
+- Al entrar se va siempre a /home (antes, a la primera sección del rol).
+  Siguen antes los pasos obligatorios: suscripción, bienvenida e importar
+  catálogo si es admin sin productos.
+- En pantallas chicas las listas largas del panel son tarjetas y la
+  navegación principal es una barra fija abajo; el menú de arriba queda
+  para cuenta y cerrar sesión.
+- **Por qué:** la app se usa sobre todo desde el celular (vendedores en
+  ruta, bodega).
+
+### Precio por cliente: especial > descuento general > lista — 2026-12-10
+- Cada cliente puede tener un descuento general y, por producto, un precio
+  especial o el producto oculto. Se guardan solo las excepciones.
+- El precio se resuelve en el servidor con la misma regla en portal,
+  vendedor y despacho; un pedido ya hecho conserva el precio pactado.
+- **Por qué:** en distribución B2B cada cliente negocia distinto; con
+  excepciones sobre el catálogo único no hay que mantener listas de precios
+  enteras, y sin la migración todo sigue funcionando a precio de lista.
 ### 2026-12-10 — Integración con ERP de solo lectura
 - El ERP manda: el stock queda igual al del ERP con un "ajuste" en el
   historial (no se edita `stock_actual` directo). Productos que ya no vienen
@@ -28,6 +46,12 @@ borra: se marca como reemplazada y se agrega la nueva.
 - **Por qué:** el plan Hobby de Vercel solo permite cron diario y cada empresa
   elige su hora; el puerto `EnviadorSms` deja cambiar de proveedor (o sumar
   WhatsApp) sin tocar el caso de uso.
+
+### El pedido sugerido se ofrece, no se precarga — 2026-12-10
+- Portal y vendedor arrancan con el pedido vacío; el sugerido aparece arriba
+  del catálogo con "Ver" y "Agregar". Reemplaza el precargado automático.
+- **Por qué:** el cliente sentía que el pedido "se creaba solo"; elegirlo a
+  propósito es más claro y evita mandar cosas que no quería.
 
 ### Portal: un pedido por día, sin carrito multi-día — 2026-12-10
 - El carrito es la tabla del pedido del día elegido; se envía ese día. Ya no
