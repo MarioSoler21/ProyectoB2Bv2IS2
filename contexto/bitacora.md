@@ -26,6 +26,8 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
     fuera de pantalla sin pisar la pausa del usuario, `motion-safe:animate-ping`.
   - Probado con Playwright: claro y oscuro cambian captura y video, el botón
     pausa con teclado, sin errores en consola. Typecheck, lint y 131/131 tests OK.
+- **Cómo quedó:** mezclado por PR #42 y en producción (www.pedidly.app ya
+  sirve las capturas y los videos nuevos).
 
 ### Cartera del vendedor al crearlo + Mi cuenta (contraseña y Google/Microsoft)
 - **Pedido:** asignar clientes rápido al crear un vendedor; que cada

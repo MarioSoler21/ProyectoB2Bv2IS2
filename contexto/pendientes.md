@@ -5,7 +5,7 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-09_
 
-## Portada con dispositivos (rama `feat/portada-dispositivos`)
+## Portada con dispositivos (PR #42, en producción)
 - [ ] Recomprimir los videos del iPhone (hoy 5 y 8 MB) a ~1-2 MB.
 - [ ] Opcional: rehacer las capturas de la laptop con datos de una empresa
   de demostración más vistosa si se quiere.
