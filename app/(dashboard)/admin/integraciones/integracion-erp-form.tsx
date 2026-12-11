@@ -3,13 +3,21 @@
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NOMBRE_ERP, PROVEEDORES_ERP, type ProveedorErp } from "@/lib/domain/erp";
 import type { FormState } from "@/lib/validation/admin";
 import { Field, SwitchField } from "../_components/entity-dialog";
 import { SubmitButton } from "../_components/submit-button";
+import { LOGO_ERP } from "@/lib/integraciones/logos";
 import { desconectarErp, guardarConexionErp, sincronizarErpAhora } from "./actions";
+import { ConfirmarInline, TarjetasOpcion } from "./piezas";
+
+/** Título de la página: recibe el foco cuando desaparece la sección donde estaba. */
+export const ID_TITULO_INTEGRACIONES = "titulo-integraciones";
+
+export function enfocarTitulo(id: string) {
+  requestAnimationFrame(() => document.getElementById(id)?.focus());
+}
 
 const initial: FormState = { ok: false };
 
@@ -80,22 +88,21 @@ export function IntegracionErpForm({
         </p>
       </div>
 
-      <Field label="ERP" name="proveedor" errors={errs}>
-        <input type="hidden" name="proveedor" value={proveedor} />
-        <div className="grid gap-2 sm:grid-cols-3">
-          {PROVEEDORES_ERP.map((p) => (
-            <Button
-              key={p}
-              type="button"
-              variant={p === proveedor ? "default" : "outline"}
-              className="h-auto whitespace-normal py-2 text-xs"
-              onClick={() => setProveedor(p)}
-            >
-              {NOMBRE_ERP[p]}
-            </Button>
-          ))}
-        </div>
-      </Field>
+      <div className="space-y-1">
+        <TarjetasOpcion
+          name="proveedor"
+          leyenda="ERP"
+          opciones={PROVEEDORES_ERP.map((p) => ({ valor: p, etiqueta: NOMBRE_ERP[p], logo: LOGO_ERP[p] }))}
+          valor={proveedor}
+          onCambio={setProveedor}
+          errorId={errs?.proveedor ? "proveedor-error" : undefined}
+        />
+        {errs?.proveedor?.[0] && (
+          <p id="proveedor-error" className="text-xs text-destructive">
+            {errs.proveedor[0]}
+          </p>
+        )}
+      </div>
 
       {proveedor === "sap_b1" && (
         <div key="sap_b1" className="space-y-4">
@@ -124,25 +131,17 @@ export function IntegracionErpForm({
         <div key="odoo" className="space-y-4">
           <Texto name="url" label="Dirección de Odoo" placeholder="https://empresa.odoo.com" errors={errs} defaultValue={valor("url")} />
           <Texto name="baseDatos" label="Base de datos" errors={errs} defaultValue={valor("baseDatos")} />
-          <Field label="Versión / API" name="api" errors={errs}>
-            <input type="hidden" name="api" value={apiOdoo} />
-            <div className="grid gap-2 sm:grid-cols-2">
-              {[
-                { v: "json2", l: "Odoo 19 o superior (JSON-2)" },
-                { v: "jsonrpc", l: "Odoo 17 / 18 (JSON-RPC)" },
-              ].map((o) => (
-                <Button
-                  key={o.v}
-                  type="button"
-                  variant={apiOdoo === o.v ? "default" : "outline"}
-                  className="h-auto whitespace-normal py-2 text-xs"
-                  onClick={() => setApiOdoo(o.v)}
-                >
-                  {o.l}
-                </Button>
-              ))}
-            </div>
-          </Field>
+          <TarjetasOpcion
+            name="api"
+            leyenda="Versión / API"
+            columnas={2}
+            opciones={[
+              { valor: "json2", etiqueta: "Odoo 19 o superior (JSON-2)" },
+              { valor: "jsonrpc", etiqueta: "Odoo 17 / 18 (JSON-RPC)" },
+            ]}
+            valor={apiOdoo}
+            onCambio={setApiOdoo}
+          />
           {apiOdoo === "jsonrpc" && (
             <Texto name="usuario" label="Usuario (login) de Odoo" errors={errs} defaultValue={valor("usuario")} />
           )}
@@ -195,26 +194,22 @@ export function SincronizarAhora() {
 }
 
 export function Desconectar() {
-  const [state, formAction] = useActionState(desconectarErp, initial);
-  const [confirmar, setConfirmar] = useState(false);
-  useEffect(() => {
-    if (state.ok) toast.success("ERP desconectado.");
-    else if (state.error) toast.error(state.error);
-  }, [state]);
-  if (!confirmar) {
-    return (
-      <Button type="button" variant="outline" onClick={() => setConfirmar(true)}>
-        Desconectar
-      </Button>
-    );
+  async function desconectar() {
+    const r = await desconectarErp();
+    if (r.ok) {
+      toast.success("ERP desconectado.");
+      // La sección del ERP conectado desaparece: el foco va al título.
+      enfocarTitulo(ID_TITULO_INTEGRACIONES);
+    } else if (r.error) {
+      toast.error(r.error);
+    }
   }
   return (
-    <form action={formAction} className="flex items-center gap-2">
-      <span className="text-xs text-muted-foreground">Se borran las credenciales; los productos quedan.</span>
-      <Button type="button" variant="ghost" onClick={() => setConfirmar(false)}>
-        Cancelar
-      </Button>
-      <SubmitButton className="bg-destructive text-white hover:bg-destructive/90">Sí, desconectar</SubmitButton>
-    </form>
+    <ConfirmarInline
+      etiqueta="Desconectar"
+      aviso="Se borran las credenciales; los productos quedan."
+      confirmar="Sí, desconectar"
+      action={desconectar}
+    />
   );
 }
