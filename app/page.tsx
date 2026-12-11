@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { ZonaCursor } from "@/components/zona-cursor";
 import { PRODUCTO } from "@/lib/branding";
+import { LOGO_ERP, LOGO_SHEETS } from "@/lib/integraciones/logos";
 import { PLANES } from "@/lib/planes";
 
 /**
@@ -18,12 +19,14 @@ import { PLANES } from "@/lib/planes";
  * Quien ya tiene sesión no la ve: proxy.ts lo manda directo a /home.
  */
 
-const ENLACES = [
+/** soloAncho: se ocultan en pantallas medianas para que el menú quepa en una línea. */
+const ENLACES: { href: string; texto: string; soloAncho?: boolean }[] = [
   { href: "#ia", texto: "Con IA" },
-  { href: "#equipo", texto: "Para tu equipo" },
+  { href: "#equipo", texto: "Para tu equipo", soloAncho: true },
   { href: "#como-funciona", texto: "Cómo funciona" },
-  { href: "#rubros", texto: "Rubros" },
+  { href: "#rubros", texto: "Rubros", soloAncho: true },
   { href: "#funciones", texto: "Funciones" },
+  { href: "#integraciones", texto: "Integraciones" },
   { href: "#planes", texto: "Planes" },
   { href: "#preguntas", texto: "Preguntas" },
 ];
@@ -35,12 +38,12 @@ function Encabezado() {
         <Link href="/" aria-label={`${PRODUCTO.nombre}, inicio`} className="shrink-0">
           <LogoPedidly priority className="h-7 sm:h-8" />
         </Link>
-        <nav aria-label="Secciones" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Secciones" className="hidden items-center gap-0.5 lg:flex">
           {ENLACES.map((e) => (
             <a
               key={e.href}
               href={e.href}
-              className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className={`rounded-md px-2.5 py-2 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground ${e.soloAncho ? "hidden xl:block" : ""}`}
             >
               {e.texto}
             </a>
@@ -69,6 +72,18 @@ function Titulo({ etiqueta, titulo, texto }: { etiqueta: string; titulo: string;
     </div>
   );
 }
+
+/** Sistemas con los que se conecta (sección #integraciones de la portada). */
+const INTEGRACIONES = [
+  { nombre: "SAP Business One", logo: LOGO_ERP.sap_b1, texto: "Productos y precios directo de tu SAP." },
+  { nombre: "Odoo", logo: LOGO_ERP.odoo, alto: "max-h-20", texto: "Tu catálogo de Odoo, sin digitar nada." },
+  {
+    nombre: "Business Central",
+    logo: LOGO_ERP.business_central,
+    texto: "Dynamics 365 Business Central conectado en minutos.",
+  },
+  { nombre: "Google Sheets", logo: LOGO_SHEETS, texto: "¿Llevas tus productos en una hoja? También sirve." },
+];
 
 /** Lo que hace la IA, contado sin tecnicismos (sección #ia de la portada). */
 const IA = [
@@ -294,8 +309,45 @@ export default function Portada() {
             </ul>
           </section>
 
+          {/* Integraciones: ERP y Google Sheets */}
+          <section id="integraciones" className="fondo-entrada scroll-mt-16 border-y px-4 py-20 sm:px-6 lg:py-28">
+            <Titulo
+              etiqueta="Integraciones"
+              titulo="Se conecta con el sistema que ya usas"
+              texto="Pedidly trae tu catálogo y tus precios de tu ERP o de una hoja de Google. Solo lee: tu sistema sigue mandando."
+            />
+            <ul className="mx-auto mt-14 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {INTEGRACIONES.map((s, i) => (
+                <li key={s.nombre}>
+                  <Aparecer retraso={i * 90} className="h-full">
+                    <div className="brillo flex h-full flex-col items-center rounded-2xl border bg-card p-6 text-center shadow-sm transition-transform duration-300 hover:-translate-y-1">
+                      {/* Placa blanca: los logos son de color y en oscuro se perderían. */}
+                      <span className="grid h-20 w-full place-items-center rounded-xl bg-white px-5 ring-1 ring-black/5">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático */}
+                        <img src={s.logo} alt="" className={`${"alto" in s ? s.alto : "max-h-12"} w-auto max-w-full object-contain`} />
+                      </span>
+                      <h3 className="mt-5 font-semibold">{s.nombre}</h3>
+                      <p className="mt-1.5 text-sm text-muted-foreground">{s.texto}</p>
+                    </div>
+                  </Aparecer>
+                </li>
+              ))}
+            </ul>
+            <ul className="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+              {["Sincroniza cada hora", "Precios al día en el portal", "Solo lectura: no cambia tu sistema"].map((t) => (
+                <li key={t} className="inline-flex items-center gap-1.5">
+                  <Check className="size-4 text-green-600 dark:text-green-400" aria-hidden />
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-center text-xs text-muted-foreground/80">
+              Las marcas y logos pertenecen a sus dueños. Logo de Odoo: Odoo S.A., CC BY 4.0.
+            </p>
+          </section>
+
           {/* Antes / después */}
-          <section className="px-4 pb-20 sm:px-6 lg:pb-28">
+          <section className="px-4 py-20 sm:px-6 lg:py-28">
             <Aparecer className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border shadow-sm md:grid-cols-2">
               <div className="bg-muted/50 p-8">
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Sin Pedidly</h2>

@@ -4,7 +4,6 @@ import { cache } from "react";
 
 import {
   esModoExistencias,
-  estadoProducto,
   modoEfectivo,
   type EstadoProducto,
   type ModoExistencias,
@@ -77,14 +76,12 @@ export const getIdsAgotados = cache(async (tenantId: string): Promise<Set<number
 });
 
 /**
- * Calculadora del estado de cada producto para una empresa: resuelve el modo
- * y los agotados una vez y devuelve una función por producto.
+ * Estado de cada producto para una empresa. Decisión 2026-12-11: ya no se
+ * controlan existencias en la app; un producto se puede pedir si está activo
+ * (los inactivos ni llegan al catálogo). Por eso todo sale "disponible".
+ * Se deja la función para no tocar a quienes la usan.
  */
-export async function estadosDeEmpresa(
-  tenantId: string | number,
-): Promise<(producto: { id: number; stock: number }) => EstadoProducto> {
-  const id = String(tenantId);
-  const { efectivo } = await getModoExistencias(id);
-  const agotados = efectivo === "manual" ? await getIdsAgotados(id) : new Set<number>();
-  return (p) => estadoProducto(efectivo, { disponible: !agotados.has(p.id), stock: p.stock });
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- firma estable para quienes la llaman
+export async function estadosDeEmpresa(_tenantId: string | number): Promise<(producto: { id: number; stock: number }) => EstadoProducto> {
+  return () => "disponible";
 }

@@ -5,6 +5,17 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Sin control de existencias en la app — 2026-12-11
+- Un producto se puede pedir si está activo; no se muestran stock, mínimos,
+  «disponible» ni «agotado». Reemplaza el control manual/por cantidades del
+  2026-12-01. Las columnas siguen en la base por si se vuelve atrás.
+- **Por qué:** pedido del dueño del producto: confundía y no lo usan.
+
+### Precios y visibilidad por producto, también para vendedores — 2026-12-11
+- Además de Admin → Clientes → Condiciones, cada producto tiene «Clientes y
+  precios». Admin ve todos los clientes; el vendedor solo su cartera (se
+  valida en el servidor). Usa la misma tabla `cliente_productos`.
+
 ### Claves nuevas de Supabase (publishable / secret) — 2026-12-11
 - Se usan las claves de formato nuevo en lugar de las JWT anon/service_role.
   Los nombres de las variables no cambian: `SUPABASE_SERVICE_ROLE_KEY` guarda

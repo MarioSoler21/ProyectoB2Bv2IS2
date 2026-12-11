@@ -9,6 +9,7 @@ import {
   Settings,
   BarChart3,
   Download,
+  Package,
   type LucideIcon,
 } from "lucide-react";
 
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
 const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/home", label: "Inicio", icon: Home },
   { href: "/mis-clientes", label: "Mis clientes", icon: Users },
+  { href: "/productos", label: "Productos", icon: Package },
   { href: "/despacho", label: "Despacho", icon: Truck },
   { href: "/admin", label: "Admin", icon: Settings },
   { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
@@ -27,7 +29,12 @@ const NOMBRE_CORTO: Record<string, string> = { "/mis-clientes": "Clientes", "/da
 
 function useNavVisible(permitidas: readonly string[]) {
   const pathname = usePathname();
-  const visibles = NAV.filter((item) => item.href === "/home" || permitidas.includes(item.href));
+  // Quien administra llega a Productos por Admin: no se repite en el menú.
+  const conAdmin = permitidas.includes("/admin");
+  const visibles = NAV.filter(
+    (item) =>
+      item.href === "/home" || (permitidas.includes(item.href) && !(conAdmin && item.href === "/productos")),
+  );
   const activo = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   return { visibles, activo };
 }

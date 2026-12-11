@@ -5,7 +5,6 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, pgErrorState } from "@/lib/admin-action-utils";
 import { faltaMigracion } from "@/lib/infra/repo-recordatorios-supabase";
-import { esModoExistencias } from "@/lib/domain/existencias";
 import {
   parseForm,
   recordatoriosSchema,
@@ -116,34 +115,5 @@ export async function actualizarRecordatorios(
   }
 
   revalidatePath("/admin/configuracion");
-  return { ok: true };
-}
-
-/** Manual (disponible/agotado) o por cantidades. Ver lib/domain/existencias. */
-export async function actualizarControlExistencias(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const tenant = await requireAdmin();
-  const modo = formData.get("control_existencias");
-  if (!esModoExistencias(modo)) return { ok: false, error: "Elige una de las dos opciones." };
-
-  const { error } = await createAdminClient()
-    .from("tenants")
-    .update({ control_existencias: modo })
-    .eq("id", tenant.id);
-  if (error) {
-    if (faltaMigracion(error)) {
-      return { ok: false, error: "Falta aplicar la migración de control de existencias en la base." };
-    }
-    return pgErrorState(error);
-  }
-
-  revalidatePath("/admin/configuracion");
-  revalidatePath("/admin/productos");
-  revalidatePath("/dashboard");
-  revalidatePath("/mis-clientes");
-  revalidatePath("/despacho");
-  revalidatePath("/pedidos/[token]/cliente", "page");
   return { ok: true };
 }

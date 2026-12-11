@@ -103,7 +103,6 @@ export const productoSchema = z.object({
   unidad_medida: z.enum(UNIDADES),
   precio: montoNoNegativo,
   costo: montoNoNegativo,
-  stock_minimo: montoNoNegativo,
   activo: booleano,
 });
 

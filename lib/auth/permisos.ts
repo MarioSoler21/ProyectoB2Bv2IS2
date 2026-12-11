@@ -25,6 +25,8 @@ const PERMISOS = {
   despachar: ["admin", "despacho"],
   /** Reportes descargables (PDF/CSV de pedidos). */
   descargar_reportes: ["admin", "despacho"],
+  /** Por producto: qué clientes lo ven y a qué precio (el vendedor, solo su cartera). */
+  precios_por_cliente: ["admin", "vendedor"],
   /** Métricas del negocio. */
   ver_dashboard: ["admin"],
   /** Usuarios, clientes, catálogo, stock, zonas y configuración. */
@@ -40,6 +42,7 @@ export function puede(rol: string, permiso: Permiso): boolean {
 /** Secciones del panel y el permiso que pide cada una (menú y accesos de /home). */
 export const SECCIONES = [
   { href: "/mis-clientes", permiso: "tomar_pedidos" },
+  { href: "/productos", permiso: "precios_por_cliente" },
   { href: "/despacho", permiso: "despachar" },
   { href: "/admin", permiso: "administrar" },
   { href: "/dashboard", permiso: "ver_dashboard" },

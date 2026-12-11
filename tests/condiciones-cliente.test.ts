@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   aplicarCondiciones,
   precioParaCliente,
+  esExcepcion,
   SIN_CONDICIONES,
   tieneCondiciones,
   type CondicionesCliente,
@@ -49,4 +50,10 @@ test("un producto no disponible desaparece del catálogo del cliente", () => {
 test("descuento fuera de rango se acota a 0–100", () => {
   assert.equal(precioParaCliente(1, 200, { descuentoPct: 150, porProducto: new Map() }), 0);
   assert.equal(precioParaCliente(1, 200, { descuentoPct: -5, porProducto: new Map() }), 200);
+});
+
+test("solo es excepción lo que se aparta de lo normal", () => {
+  assert.equal(esExcepcion({ disponible: true, precioEspecial: null }), false);
+  assert.equal(esExcepcion({ disponible: false, precioEspecial: null }), true);
+  assert.equal(esExcepcion({ disponible: true, precioEspecial: 0 }), true);
 });
