@@ -6,6 +6,17 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Integración con ERP mezclada a main (PR #34)
+- **Pedido:** traer la rama `feat/integracion-erp` al día con `main`,
+  resolver conflictos y subirla a `main`.
+- **Hecho:** merge de `main` en la rama; los únicos conflictos eran
+  `contexto/bitacora.md` y `contexto/decisiones.md` (se conservaron las
+  entradas de ambos lados). Typecheck OK, 125/125 tests, lint sin errores.
+  Rama y `main` subidas.
+- **Cómo quedó:** la integración ERP está en `main`, pero sigue sin probar
+  contra un ERP real; ver la sección ERP en `pendientes.md` (migración,
+  `ERP_CREDENCIALES_CLAVE`, pruebas con sandbox).
+
 ### Lema de IA: fuera de /home, sección propia en la portada
 - **Pedido:** el aviso de IA no va dentro de /home sino en la página web
   informativa, y mejor diseñado.
@@ -79,6 +90,25 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
   cantidad pasó a controlada para poder llenarla. Se borró
   `aviso-sugerencia.tsx`. 80/80 tests; portal probado en el demo local
   (vendedor sin probar: necesita sesión y base real).
+### Integración con ERP: SAP Business One, Odoo y Business Central (solo lectura)
+- **Pedido:** cada distribuidora conecta su ERP con sus credenciales y
+  Pedidly trae catálogo y existencias. Solo lectura. Credenciales seguras y
+  aisladas por tenant; no tocar nada ajeno a la integración; verificar las
+  APIs en la documentación oficial.
+- **Hecho (rama `feat/integracion-erp`):**
+  - Migración `20261212100001_integracion_erp.sql`: tabla `erp_conexiones`
+    (una por tenant, RLS forzado sin políticas, solo service_role) y función
+    `sincronizar_productos_erp` (alta/actualización por SKU, stock por ajuste
+    en `movimientos_inventario`, no toca costo/stock mínimo/foto).
+  - Credenciales cifradas con AES-256-GCM (`lib/infra/cifrado.ts`), clave en
+    `ERP_CREDENCIALES_CLAVE`, tenant como dato autenticado.
+  - Dominio `lib/domain/erp.ts`, caso de uso `lib/aplicacion/sincronizar-erp.ts`,
+    conectores `lib/infra/erp/{sap-b1,odoo,business-central}.ts`.
+  - Admin → Integraciones (probar y guardar, sincronizar ahora, desconectar).
+  - `/api/cron/erp` + `.github/workflows/erp.yml` (cada hora, min 35).
+  - `docs/integracion-erp.md` (qué pedir a cada cliente, fuentes oficiales).
+  - 20 tests nuevos (117/117), typecheck y build OK. Sin probar contra ERPs
+    reales ni en navegador.
 
 ### Arreglos urgentes de la auditoría de UX (puntos 1–4)
 - **Pedido:** arreglar lo más urgente que encontró la auditoría con agente

@@ -14,6 +14,7 @@ const TABS = [
   { href: "/admin/zonas", label: "Zonas" },
   { href: "/admin/categorias", label: "Categorías" },
   { href: "/admin/importar", label: "Importar" },
+  { href: "/admin/integraciones", label: "Integraciones" },
   { href: "/admin/configuracion", label: "Configuración" },
 ];
 

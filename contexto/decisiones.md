@@ -23,6 +23,19 @@ borra: se marca como reemplazada y se agrega la nueva.
 - **Por qué:** en distribución B2B cada cliente negocia distinto; con
   excepciones sobre el catálogo único no hay que mantener listas de precios
   enteras, y sin la migración todo sigue funcionando a precio de lista.
+### 2026-12-10 — Integración con ERP de solo lectura
+- El ERP manda: el stock queda igual al del ERP con un "ajuste" en el
+  historial (no se edita `stock_actual` directo). Productos que ya no vienen
+  no se borran (pueden tener pedidos); costo, stock mínimo y foto siguen
+  siendo de Pedidly.
+- Credenciales cifradas en la app (AES-256-GCM, clave fuera de la base,
+  tenant como AAD) en una tabla sin acceso para anon/authenticated. Se prueba
+  la conexión antes de guardar.
+- Odoo: JSON-2 para 19+ y JSON-RPC para 17/18 (se retira en Odoo 22).
+  Business Central: client credentials (API.ReadWrite.All es el único
+  permiso de API; Pedidly solo hace GET). SAP: Service Layer v2.
+- Sincronización cada hora por GitHub Actions (como los recordatorios) y
+  botón manual; URLs solo https públicas (sin IP privadas ni redirecciones).
 
 ### Recordatorios por SMS: Twilio por REST y cron en GitHub Actions — 2026-12-10
 - El SMS sale por la API REST de Twilio con `fetch` (sin SDK) y lo dispara un
