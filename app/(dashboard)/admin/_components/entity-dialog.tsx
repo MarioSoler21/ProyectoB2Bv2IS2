@@ -103,12 +103,32 @@ export function Field({
     <div className="space-y-1.5">
       <Label htmlFor={name}>{label}</Label>
       {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && (
+        <p id={`${name}-ayuda`} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      )}
       {errors?.[name]?.[0] && (
-        <p className="text-xs text-destructive">{errors[name][0]}</p>
+        <p id={`${name}-error`} className="text-xs text-destructive">
+          {errors[name][0]}
+        </p>
       )}
     </div>
   );
+}
+
+/**
+ * Atributos para que el control quede ligado a su ayuda y a su error (ids
+ * que pone Field). Uso: <Input {...campoA11y("email", errors, true)} />.
+ */
+export function campoA11y(name: string, errors: Errores, conAyuda = false) {
+  const conError = Boolean(errors?.[name]?.[0]);
+  const describedBy = [conAyuda && `${name}-ayuda`, conError && `${name}-error`].filter(Boolean).join(" ");
+  return {
+    id: name,
+    "aria-invalid": conError || undefined,
+    "aria-describedby": describedBy || undefined,
+  };
 }
 
 const NONE = "__none__";
@@ -123,6 +143,7 @@ export function SelectField({
   placeholder = "Elegir…",
   includeNone = false,
   noneLabel = "—",
+  onValueChange,
 }: {
   name: string;
   label: string;
@@ -132,6 +153,8 @@ export function SelectField({
   placeholder?: string;
   includeNone?: boolean;
   noneLabel?: string;
+  /** Para que el formulario reaccione al cambio (p. ej. mostrar campos según el rol). */
+  onValueChange?: (value: string) => void;
 }) {
   const [value, setValue] = useState(
     defaultValue === "" && includeNone ? NONE : defaultValue,
@@ -139,8 +162,14 @@ export function SelectField({
   return (
     <Field label={label} name={name} errors={errors}>
       <input type="hidden" name={name} value={value === NONE ? "" : value} />
-      <Select value={value} onValueChange={setValue}>
-        <SelectTrigger className="w-full">
+      <Select
+        value={value}
+        onValueChange={(nuevo) => {
+          setValue(nuevo);
+          onValueChange?.(nuevo === NONE ? "" : nuevo);
+        }}
+      >
+        <SelectTrigger id={name} className="w-full">
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>

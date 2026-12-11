@@ -6,6 +6,28 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Cartera del vendedor al crearlo + Mi cuenta (contraseña y Google/Microsoft)
+- **Pedido:** asignar clientes rápido al crear un vendedor; que cada
+  vendedor cambie su contraseña y pueda entrar con Google o Microsoft.
+- **Hecho (rama `feat/vendedor-clientes-y-cuenta`):**
+  - Admin → Usuarios: con rol Vendedor el formulario muestra "Clientes de
+    este vendedor" (buscador sin tildes, "Marcar los sin vendedor", "Quitar
+    todos"). Al guardar, `guardarCartera` asigna los marcados y deja sin
+    vendedor los desmarcados (lógica pura en `lib/domain/asignacion-clientes.ts`).
+  - Página `/cuenta` (enlace "Mi cuenta" en la barra lateral, todos los
+    roles): cambiar contraseña pidiendo la actual; conectar/desconectar
+    Google o Microsoft con `linkIdentity` (`/auth/vincular`, vuelve por
+    `/auth/callback` con la cookie `vinculo_oauth`). Con login de prueba
+    muestra un aviso y no deja tocar nada.
+  - Revisión de accesibilidad antes de escribir la UI y cambios aplicados:
+    Enter en el buscador no envía, aria-disabled en botones en bloque,
+    errores ligados a los campos (`campoA11y`), aviso del resultado con
+    foco, Label del Select ligado al control.
+  - 131/131 tests, typecheck y lint OK. Probado en local con el login de
+    prueba (selector, buscador, cambio de rol, aviso). La contraseña y la
+    conexión con Google no se pudieron probar de punta a punta (piden un
+    usuario real).
+
 ### Integración con ERP mezclada a main (PR #34)
 - **Pedido:** traer la rama `feat/integracion-erp` al día con `main`,
   resolver conflictos y subirla a `main`.

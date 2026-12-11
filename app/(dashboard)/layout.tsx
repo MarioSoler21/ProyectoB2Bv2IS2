@@ -13,6 +13,7 @@ import { ROL_LABEL } from "@/lib/admin-labels";
 import { puede, seccionesPermitidas } from "@/lib/auth/permisos";
 import { salirDelTenant, cambiarNegocio } from "./actions";
 import { AvisoSinCatalogo } from "./_components/aviso-sin-catalogo";
+import { EnlaceCuenta } from "./_components/enlace-cuenta";
 import { MenuMovil } from "./_components/menu-movil";
 
 export default async function DashboardLayout({
@@ -114,6 +115,7 @@ function ContenidoLateral({
             ))}
           </div>
         )}
+        <EnlaceCuenta />
         <form action={salirDelTenant}>
           <Button
             type="submit"

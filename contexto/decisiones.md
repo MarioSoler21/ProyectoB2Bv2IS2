@@ -5,6 +5,17 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Cartera desde el formulario del vendedor y Mi cuenta — 2026-12-10
+- Marcar un cliente que era de otro vendedor lo pasa a este (se avisa en
+  la fila "Hoy lo atiende …"). La lista solo se guarda si se mostró
+  (`cartera_enviada`), así editar otro rol no toca clientes.
+- Cambiar contraseña pide la actual (una sesión abierta en compu ajena no
+  alcanza). Se hace con la sesión del propio usuario, nunca con service_role.
+- Conectar Google/Microsoft usa vinculación manual de Supabase, así sirve
+  aunque el correo sea distinto al de Pedidly. Con el mismo correo ya
+  funcionaba solo (vinculación automática). No se deja desconectar la única
+  forma de entrar.
+
 ### Todos entran a /home; en el celular, pestañas abajo — 2026-12-10
 - Al entrar se va siempre a /home (antes, a la primera sección del rol).
   Siguen antes los pasos obligatorios: suscripción, bienvenida e importar

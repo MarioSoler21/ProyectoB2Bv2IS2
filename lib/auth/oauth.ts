@@ -20,6 +20,18 @@ export const PROVEEDORES_OAUTH = {
 
 export type ProveedorOAuth = keyof typeof PROVEEDORES_OAUTH;
 
+/**
+ * Cookie de corta vida que marca "esto es conectar una cuenta desde Mi
+ * cuenta", para que /auth/callback vuelva a /cuenta en vez de al panel.
+ */
+export const COOKIE_VINCULO = "vinculo_oauth";
+
+/** Nombre del proveedor tal como lo guarda Supabase ("azure" es Microsoft). */
+export function nombreDeProveedorSupabase(proveedor: string): string | null {
+  const encontrado = Object.values(PROVEEDORES_OAUTH).find((p) => p.supabase === proveedor);
+  return encontrado?.nombre ?? null;
+}
+
 export function esProveedorOAuth(valor: string | null): valor is ProveedorOAuth {
   return valor !== null && Object.hasOwn(PROVEEDORES_OAUTH, valor);
 }

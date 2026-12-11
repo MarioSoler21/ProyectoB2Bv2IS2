@@ -5,6 +5,13 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-09_
 
+## Cartera del vendedor y Mi cuenta (rama `feat/vendedor-clientes-y-cuenta`)
+- [ ] Supabase → Authentication → Sign In / Providers: activar "Allow
+  manual linking" (sin eso, "Conectar Google" muestra un aviso).
+- [ ] Activar Microsoft (azure) en Supabase si se quiere ese botón (hoy
+  solo Google está activo).
+- [ ] Probar con un vendedor real: cambiar contraseña y conectar Google.
+
 ## Integración con ERP (rama `feat/integracion-erp`)
 - [x] `20261212100001_integracion_erp.sql` aplicada (el cron de ERP responde OK, 2026-12-10).
 - [ ] `ERP_CREDENCIALES_CLAVE` en `.env.local` y en Vercel (2026-12-10). Se

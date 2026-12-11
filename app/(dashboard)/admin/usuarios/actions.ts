@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cambiosDeAsignacion, idsDeClientes } from "@/lib/domain/asignacion-clientes";
 import { requireAdmin, parseId, pgErrorState } from "@/lib/admin-action-utils";
 import {
   parseForm,
@@ -19,6 +20,9 @@ import {
  */
 
 const RUTA = "/admin/usuarios";
+
+/** El formulario manda este campo solo cuando muestra la lista de clientes. */
+const CAMPO_CARTERA = "cartera_enviada";
 
 function errorDeCampo(campo: string, mensaje: string): FormState {
   return { ok: false, error: "Revisá los campos marcados.", fieldErrors: { [campo]: [mensaje] } };
@@ -46,6 +50,67 @@ async function crearAcceso(
   });
   if (error) return { ok: false, error: errorDeAcceso(error) };
   return { ok: true, id: data.user.id };
+}
+
+/**
+ * Deja la cartera del vendedor igual a lo marcado en el formulario: asigna
+ * los clientes nuevos (también si eran de otro vendedor) y deja sin vendedor
+ * los que tenía y se desmarcaron. Todo filtrado por tenant, así que un id de
+ * otra empresa no se toca. Solo corre si el formulario mostró la lista.
+ */
+async function guardarCartera(
+  tenantId: string,
+  usuarioId: number,
+  rol: string,
+  formData: FormData,
+): Promise<FormState | null> {
+  if (rol !== "vendedor" || !formData.has(CAMPO_CARTERA)) return null;
+  const elegidos = idsDeClientes(formData.getAll("clientes"));
+
+  const supabase = createAdminClient();
+  const { data: actuales, error: errorActuales } = await supabase
+    .from("clientes")
+    .select("id")
+    .eq("tenant_id", tenantId)
+    .eq("vendedor_id", usuarioId);
+  if (errorActuales) return pgErrorState(errorActuales);
+
+  const { asignar, quitar } = cambiosDeAsignacion(
+    actuales.map((c) => c.id as number),
+    elegidos,
+  );
+  if (asignar.length > 0) {
+    const { error } = await supabase
+      .from("clientes")
+      .update({ vendedor_id: usuarioId })
+      .eq("tenant_id", tenantId)
+      .in("id", asignar);
+    if (error) return pgErrorState(error);
+  }
+  if (quitar.length > 0) {
+    const { error } = await supabase
+      .from("clientes")
+      .update({ vendedor_id: null })
+      .eq("tenant_id", tenantId)
+      .eq("vendedor_id", usuarioId)
+      .in("id", quitar);
+    if (error) return pgErrorState(error);
+  }
+  return null;
+}
+
+/** El usuario ya quedó guardado: si falla la cartera, que se sepa sin repetir el alta. */
+function errorDeCartera(estado: FormState): FormState {
+  return {
+    ok: false,
+    error: `El usuario se guardó, pero no se pudieron asignar sus clientes (${estado.error ?? "error"}). Edítalo para intentarlo de nuevo.`,
+  };
+}
+
+function revalidarUsuarioYClientes() {
+  revalidatePath(RUTA);
+  revalidatePath("/admin/clientes");
+  revalidatePath("/mis-clientes");
 }
 
 async function fijarPin(tenantId: string, usuarioId: number, pin: string) {
@@ -125,7 +190,9 @@ export async function crearUsuario(
     if (errorPin) return errorPin;
   }
 
-  revalidatePath(RUTA);
+  const errorCartera = await guardarCartera(tenant.id, creado.id, datos.rol, formData);
+  revalidarUsuarioYClientes();
+  if (errorCartera) return errorDeCartera(errorCartera);
   return { ok: true };
 }
 
@@ -186,7 +253,9 @@ export async function actualizarUsuario(
     if (errorPin) return errorPin;
   }
 
-  revalidatePath(RUTA);
+  const errorCartera = await guardarCartera(tenant.id, id, datos.rol, formData);
+  revalidarUsuarioYClientes();
+  if (errorCartera) return errorDeCartera(errorCartera);
   return { ok: true };
 }
 
