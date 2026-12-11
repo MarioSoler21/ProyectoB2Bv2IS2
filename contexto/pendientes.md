@@ -47,22 +47,24 @@ _Última actualización: 2026-12-09_
 - [x] `docs/bitacora-ia.md` con SHAs `550576b`, `10cd9f2`, `e467aff` + caso SSRF.
 - [x] Presentación HTML en `public/presentacion.html` (8 secciones, ~1350
   palabras, 3 SVG, demo en 4 pasos).
-- [ ] Completar en la presentación lo marcado en amarillo: cliente real,
-  contacto, nombre/carrera/universidad del autor. Crear el usuario demo y
-  pasar sus credenciales solo en el formulario de entrega (nunca al repo).
-- [ ] README real (hoy es la plantilla de create-next-app).
-- [ ] Branch protection en `main` exigiendo el check de CI.
+- [ ] Mergear el PR de `docs/entrega-is2` (README, C4, evidencias, reflexión).
+- [ ] Presentación: llenar cliente real y contacto (autor ya está). Las
+  credenciales del usuario demo (`demo@pedidly.app`) van solo en el formulario.
+- [ ] Reescribir `docs/reflexion-final.md` con palabras propias (hoy borrador).
+- [x] Branch protection en `main` (2026-12-10): PR obligatorio + check
+  "Lint, tipos, tests y build", sin aprobaciones y sin bypass. Las notas de
+  `contexto/` también van por rama y PR.
 - [x] Observabilidad: logs JSON (`lib/observabilidad/log.ts`), `medir()` en
   pedidos, Speed Insights + Analytics y `monitor.yml` (ver `docs/observabilidad.md`).
-- [ ] Activar Speed Insights y Analytics en el panel de Vercel, y las
-  notificaciones de Actions en GitHub para recibir la alerta.
-- [ ] Escribir `docs/evidencias.md` (CI verde, Sonar, cobertura, health,
-  cabeceras, PWA y branch protection) y la reflexión final. Se detectó en el
-  informe del 2026-12-10.
+- [x] Speed Insights (ya estaba) y Web Analytics activados en Vercel; Monitor
+  ejecutado a mano en verde (2026-12-10).
+- [ ] Activar avisos de workflows que fallan en GitHub (Settings →
+  Notifications → Actions) para recibir la alerta del Monitor.
 - [ ] Los próximos 2 o más commits que corrijan algo propuesto por la IA deben
-  decir "IA" en el mensaje, porque la plataforma busca con `git log --grep="IA"`.
-- [ ] Actualizar el C4 nivel 2 (microservicio en Render, Twilio, ERP y tareas
-  programadas) y sacar a una sección "Opciones consideradas" en cada ADR.
+  decir "IA" en el mensaje (la plataforma busca con `git log --grep="IA"`).
+- [ ] Separar "Opciones consideradas" en cada ADR.
+- [ ] La suscripción de la empresa demo (tenant 8) vence el 9-ene-2027:
+  extenderla si se evalúa después.
 - [ ] Opcional: E2E con Playwright; renombrar ADRs a `ADR-001-…`; regenerar
   `db-export.json` si se entrega después del 17/01/2027.
 
