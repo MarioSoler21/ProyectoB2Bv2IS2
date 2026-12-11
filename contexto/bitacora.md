@@ -6,6 +6,31 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-10
 
+### Cartera del vendedor al crearlo + Mi cuenta (contraseña y Google/Microsoft)
+- **Pedido:** asignar clientes rápido al crear un vendedor; que cada
+  vendedor cambie su contraseña y pueda entrar con Google o Microsoft.
+- **Hecho (rama `feat/vendedor-clientes-y-cuenta`):**
+  - Admin → Usuarios: con rol Vendedor el formulario muestra "Clientes de
+    este vendedor" (buscador sin tildes, "Marcar los sin vendedor", "Quitar
+    todos"). Al guardar, `guardarCartera` asigna los marcados y deja sin
+    vendedor los desmarcados (lógica pura en `lib/domain/asignacion-clientes.ts`).
+  - Página `/cuenta` (enlace "Mi cuenta" en la barra lateral, todos los
+    roles): cambiar contraseña pidiendo la actual; conectar/desconectar
+    Google o Microsoft con `linkIdentity` (`/auth/vincular`, vuelve por
+    `/auth/callback` con la cookie `vinculo_oauth`). Con login de prueba
+    muestra un aviso y no deja tocar nada.
+  - Revisión de accesibilidad antes de escribir la UI y cambios aplicados:
+    Enter en el buscador no envía, aria-disabled en botones en bloque,
+    errores ligados a los campos (`campoA11y`), aviso del resultado con
+    foco, Label del Select ligado al control.
+  - 131/131 tests, typecheck y lint OK. Probado en local con el login de
+    prueba (selector, buscador, cambio de rol, aviso). La contraseña y la
+    conexión con Google no se pudieron probar de punta a punta (piden un
+    usuario real).
+- **Cómo quedó:** mezclado por PR #39 y en producción (deploy de Vercel OK,
+  `/cuenta` y `/auth/vincular` responden). `main` ahora está protegida: todo
+  cambio entra por PR con el check "Lint, tipos, tests y build".
+
 ### Entrega IS2: informe de cumplimiento y correcciones (rama `docs/entrega-is2`)
 - **Pedido:** leer la "Guía completa de repaso" de IS2, hacer un PDF de qué
   cumple Pedidly y qué no, corregir lo posible y rehacer el diagnóstico.
@@ -16,9 +41,11 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
   en la empresa de prueba (tenant 8); login verificado. La contraseña no se
   guarda en el repo.
 - **Cómo quedó:** informe v2 en `Claude outputs/Informe-cumplimiento-IS2-Pedidly-v2.pdf`:
-  13 de 18 entregables cumplen y 5 en parte (86 %, antes 69 %). Falta (dueño
-  de las cuentas): proteger `main`, encender métricas y Monitor, cliente real
-  y reflexión propia, y 2 correcciones a la IA que lo digan en el commit.
+  13 de 18 entregables cumplen y 5 en parte (86 %, antes 69 %). Después,
+  con Chrome: `main` protegida (PR + check de CI, sin aprobaciones, sin
+  bypass), Web Analytics activado en Vercel (plan incluido; Speed Insights ya
+  estaba) y Monitor ejecutado a mano en verde. Falta: cliente real, reflexión
+  propia y 2 correcciones a la IA que lo digan en el commit.
 
 ### Integración con ERP mezclada a main (PR #34)
 - **Pedido:** traer la rama `feat/integracion-erp` al día con `main`,

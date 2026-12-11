@@ -5,6 +5,13 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-09_
 
+## Cartera del vendedor y Mi cuenta (PR #39, en producción)
+- [ ] Supabase → Authentication → Sign In / Providers: activar "Allow
+  manual linking" (sin eso, "Conectar Google" muestra un aviso).
+- [ ] Activar Microsoft (azure) en Supabase si se quiere ese botón (hoy
+  solo Google está activo).
+- [ ] Probar con un vendedor real: cambiar contraseña y conectar Google.
+
 ## Integración con ERP (rama `feat/integracion-erp`)
 - [x] `20261212100001_integracion_erp.sql` aplicada (el cron de ERP responde OK, 2026-12-10).
 - [ ] `ERP_CREDENCIALES_CLAVE` en `.env.local` y en Vercel (2026-12-10). Se
@@ -44,12 +51,15 @@ _Última actualización: 2026-12-09_
 - [ ] Presentación: llenar cliente real y contacto (autor ya está). Las
   credenciales del usuario demo (`demo@pedidly.app`) van solo en el formulario.
 - [ ] Reescribir `docs/reflexion-final.md` con palabras propias (hoy borrador).
-- [ ] Branch protection en `main` exigiendo el check de CI. Las notas de
-  `contexto/` también deben ir por rama y PR (hay 13 commits directos).
+- [x] Branch protection en `main` (2026-12-10): PR obligatorio + check
+  "Lint, tipos, tests y build", sin aprobaciones y sin bypass. Las notas de
+  `contexto/` también van por rama y PR.
 - [x] Observabilidad: logs JSON (`lib/observabilidad/log.ts`), `medir()` en
   pedidos, Speed Insights + Analytics y `monitor.yml` (ver `docs/observabilidad.md`).
-- [ ] Activar Speed Insights y Analytics en Vercel, ejecutar a mano el
-  workflow Monitor (0 ejecuciones al 10-dic) y activar avisos de Actions.
+- [x] Speed Insights (ya estaba) y Web Analytics activados en Vercel; Monitor
+  ejecutado a mano en verde (2026-12-10).
+- [ ] Activar avisos de workflows que fallan en GitHub (Settings →
+  Notifications → Actions) para recibir la alerta del Monitor.
 - [ ] Los próximos 2 o más commits que corrijan algo propuesto por la IA deben
   decir "IA" en el mensaje (la plataforma busca con `git log --grep="IA"`).
 - [ ] Separar "Opciones consideradas" en cada ADR.
