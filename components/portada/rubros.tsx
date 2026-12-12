@@ -137,11 +137,6 @@ export function Rubros() {
               </div>
             </div>
 
-            <div className="rounded-xl bg-muted/60 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">El reto</p>
-              <p className="mt-1 text-sm">{rubro.reto}</p>
-            </div>
-
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Con Pedidly</p>
               <ul className="mt-2 space-y-2">
@@ -156,7 +151,7 @@ export function Rubros() {
           </div>
 
           {/* Ejemplo de pedido del rubro: ilustrativo, no datos reales. */}
-          <div className="self-start rounded-xl border bg-background/70 p-4 shadow-sm">
+          <div className="hidden self-start rounded-xl border bg-background/70 p-4 shadow-sm md:block">
             <div className="flex items-center justify-between border-b pb-3">
               <p className="text-sm font-semibold">Pedido de ejemplo</p>
               <span className="rounded-full bg-[color-mix(in_oklch,var(--azul)_14%,transparent)] px-2 py-0.5 text-xs font-medium text-[var(--azul)]">
@@ -177,7 +172,7 @@ export function Rubros() {
               ))}
             </ul>
             <p className="pt-3 text-xs text-muted-foreground">
-              El cliente lo arma desde su enlace y llega directo a tu tablero de despacho.
+              Llega directo a tu tablero de despacho.
             </p>
           </div>
         </div>

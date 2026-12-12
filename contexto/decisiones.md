@@ -5,6 +5,14 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Portada corta, pensada para móvil — 2026-12-12
+- La portada solo muestra lo esencial: inicio, IA, públicos, pasos, rubros,
+  integraciones, planes y preguntas, con frases de una línea. Lo decorativo
+  largo (celular de públicos, pedido de ejemplo por rubro) se ve solo en
+  pantallas anchas.
+- **Por qué:** pedido del dueño del producto: había demasiado texto para leer
+  en el celular.
+
 ### Sin control de existencias en la app — 2026-12-11
 - Un producto se puede pedir si está activo; no se muestran stock, mínimos,
   «disponible» ni «agotado». Reemplaza el control manual/por cantidades del

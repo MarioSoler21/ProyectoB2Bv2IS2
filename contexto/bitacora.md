@@ -4,6 +4,25 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-12
+
+### Portada con menos texto (pensada para móvil)
+- **Pedido:** la portada (antes del login) tenía mucho texto; reducirlo y
+  quitar lo innecesario pensando en el celular.
+- **Hecho (rama `feat/portada-menos-texto`):**
+  - Fuera las secciones «Funciones» (repetía IA y Para tu equipo) y
+    «Sin / Con Pedidly»; fuera el enlace «Funciones» del menú.
+  - Frases más cortas en el inicio, IA, pasos, públicos, rubros,
+    integraciones, preguntas (de 5 a 4, sin «¿Cuánto cuesta?» porque los
+    planes están justo arriba) y llamado final. Sin subtítulos largos.
+  - En móvil se ocultan el celular ilustrativo de «Para tu equipo» y el
+    pedido de ejemplo de cada rubro; se quitó «El reto» de los rubros.
+  - Integraciones: solo logo y nombre, en 2 columnas en móvil (se mantiene
+    el crédito de licencia de Odoo).
+  - Se quitaron las menciones a stock/existencias/inventario para que la
+    portada coincida con «Sin control de existencias en la app».
+  - Typecheck, lint y 148/148 tests OK; revisado a 390 px en local.
+
 ## 2026-12-11
 
 ### Portada con integraciones, sin stock y precios por producto/cliente

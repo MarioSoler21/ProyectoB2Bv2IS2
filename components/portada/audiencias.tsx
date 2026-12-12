@@ -73,10 +73,10 @@ export function Audiencias() {
             Para {a.quien.toLowerCase()}
           </p>
           <h3 className="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{a.titular}</h3>
-          <p className="mt-4 max-w-2xl text-lg text-pretty text-muted-foreground">{a.gancho}</p>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-3">
+          <p className="mt-3 max-w-2xl text-lg text-pretty text-muted-foreground">{a.gancho}</p>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-3">
             {a.beneficios.map((b) => (
-              <li key={b.titulo} className="brillo rounded-2xl border bg-card p-5 shadow-sm">
+              <li key={b.titulo} className="brillo rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
                 <p className="font-semibold">{b.titulo}</p>
                 <p className="mt-1.5 text-sm text-muted-foreground">{b.texto}</p>
               </li>
@@ -85,7 +85,7 @@ export function Audiencias() {
         </div>
 
         {/* Celular ilustrativo: lo que esa persona ve en Pedidly. */}
-        <div aria-hidden className="mx-auto w-full max-w-[18rem]">
+        <div aria-hidden className="mx-auto hidden w-full max-w-[18rem] lg:block">
           <div className="rounded-[2.2rem] border-[6px] border-foreground/85 bg-background p-3 shadow-2xl">
             <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-foreground/20" />
             <div key={a.id} className="fondo-marino rounded-2xl p-4 duration-500 animate-in fade-in zoom-in-95">

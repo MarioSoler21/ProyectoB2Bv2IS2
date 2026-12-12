@@ -3,7 +3,7 @@ import { ArrowRight, BellRing, Check, ChevronDown, FileSpreadsheet, Lightbulb, S
 
 import { LogoPedidly } from "@/components/logo-pedidly";
 import { Audiencias } from "@/components/portada/audiencias";
-import { DATOS_CLAVE, FUNCIONES, PASOS, PREGUNTAS } from "@/components/portada/contenido";
+import { DATOS_CLAVE, PASOS, PREGUNTAS } from "@/components/portada/contenido";
 import { Aparecer, SeguirBrillo } from "@/components/portada/efectos";
 import { Dispositivos } from "@/components/portada/dispositivos";
 import { Rubros } from "@/components/portada/rubros";
@@ -25,7 +25,6 @@ const ENLACES: { href: string; texto: string; soloAncho?: boolean }[] = [
   { href: "#equipo", texto: "Para tu equipo", soloAncho: true },
   { href: "#como-funciona", texto: "Cómo funciona" },
   { href: "#rubros", texto: "Rubros", soloAncho: true },
-  { href: "#funciones", texto: "Funciones" },
   { href: "#integraciones", texto: "Integraciones" },
   { href: "#planes", texto: "Planes" },
   { href: "#preguntas", texto: "Preguntas" },
@@ -75,14 +74,13 @@ function Titulo({ etiqueta, titulo, texto }: { etiqueta: string; titulo: string;
 
 /** Sistemas con los que se conecta (sección #integraciones de la portada). */
 const INTEGRACIONES = [
-  { nombre: "SAP Business One", logo: LOGO_ERP.sap_b1, texto: "Productos y precios directo de tu SAP." },
-  { nombre: "Odoo", logo: LOGO_ERP.odoo, alto: "max-h-20", texto: "Tu catálogo de Odoo, sin digitar nada." },
+  { nombre: "SAP Business One", logo: LOGO_ERP.sap_b1 },
+  { nombre: "Odoo", logo: LOGO_ERP.odoo, alto: "max-h-20" },
   {
     nombre: "Business Central",
     logo: LOGO_ERP.business_central,
-    texto: "Dynamics 365 Business Central conectado en minutos.",
   },
-  { nombre: "Google Sheets", logo: LOGO_SHEETS, texto: "¿Llevas tus productos en una hoja? También sirve." },
+  { nombre: "Google Sheets", logo: LOGO_SHEETS },
 ];
 
 /** Lo que hace la IA, contado sin tecnicismos (sección #ia de la portada). */
@@ -90,17 +88,17 @@ const IA = [
   {
     icono: Lightbulb,
     titulo: "Pedido sugerido",
-    texto: "Aprende qué compra cada cliente y qué día, y le propone su pedido listo. Él solo ajusta y confirma.",
+    texto: "Le propone a cada cliente su pedido de siempre.",
   },
   {
     icono: FileSpreadsheet,
     titulo: "Tu catálogo en minutos",
-    texto: "Sube tu Excel, PDF o Word y la IA saca productos, precios y unidades. Tú solo revisas.",
+    texto: "Sube tu Excel, PDF o Word y la IA lo ordena.",
   },
   {
     icono: BellRing,
     titulo: "Recordatorios a tiempo",
-    texto: "Sabe qué día suele pedir cada cliente y le avisa por SMS si todavía no pidió.",
+    texto: "Avisa por SMS a quien aún no pidió.",
   },
 ];
 
@@ -135,8 +133,7 @@ export default function Portada() {
                 Tus clientes piden solos. <span className="texto-degradado">Tú solo despachas.</span>
               </h1>
               <p className="mx-auto mt-6 max-w-xl text-lg text-pretty text-muted-foreground lg:mx-0">
-                Pedidly ordena los pedidos de tu distribuidora: tus clientes y vendedores piden desde el celular, y
-                tú los recibes listos para preparar, con el inventario al día.
+                Clientes y vendedores piden desde el celular. Tú lo recibes listo para despachar.
               </p>
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
                 <Button asChild size="lg" className="h-12 px-6 text-base">
@@ -190,9 +187,6 @@ export default function Portada() {
                   <h2 className="mt-5 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
                     {PRODUCTO.lema}
                   </h2>
-                  <p className="mt-4 max-w-md text-lg text-pretty text-white/75">
-                    Pedidly aprende cómo compra cada cliente y hace por ti el trabajo repetitivo.
-                  </p>
                   <Button asChild size="lg" className="mt-8 bg-white bg-none! text-[#001c6b] hover:bg-white/90">
                     <Link href="/registro">
                       Probar Pedidly <ArrowRight aria-hidden />
@@ -227,8 +221,7 @@ export default function Portada() {
           <section id="equipo" className="scroll-mt-16 px-4 py-20 sm:px-6 lg:py-28">
             <Titulo
               etiqueta="Para tu equipo"
-              titulo="Cada persona que toca un pedido trabaja mejor"
-              texto="Vendedores, clientes, bodega y gerencia usan la misma información, cada uno desde su lugar."
+              titulo="Cada quien, desde su lugar"
             />
             <div className="mx-auto mt-12 max-w-6xl">
               <Audiencias />
@@ -239,8 +232,7 @@ export default function Portada() {
           <section id="como-funciona" className="scroll-mt-16 px-4 py-20 sm:px-6 lg:py-28">
             <Titulo
               etiqueta="Cómo funciona"
-              titulo="De la lista de precios al camión, en tres pasos"
-              texto="Empiezas con lo que ya tienes. No hace falta cambiar cómo trabaja tu equipo."
+              titulo="Tres pasos y listo"
             />
             <ol className="mx-auto mt-14 grid max-w-6xl gap-6 md:grid-cols-3">
               {PASOS.map((p, i) => {
@@ -274,70 +266,33 @@ export default function Portada() {
           <section id="rubros" className="fondo-entrada scroll-mt-16 border-y px-4 py-20 sm:px-6 lg:py-28">
             <Titulo
               etiqueta="Rubros"
-              titulo="Hecho para distribuidoras de todo tipo"
-              texto="Si vendes al por mayor a negocios que te piden seguido, Pedidly se adapta a tu catálogo y a tu forma de despachar."
+              titulo="Para distribuidoras de todo tipo"
             />
             <div className="mx-auto mt-14 max-w-6xl">
               <Rubros />
             </div>
           </section>
 
-          {/* Funciones */}
-          <section id="funciones" className="scroll-mt-16 px-4 py-20 sm:px-6 lg:py-28">
-            <Titulo
-              etiqueta="Funciones"
-              titulo="Todo tu flujo de pedidos en un solo lugar"
-              texto="Desde que el cliente pide hasta que el pedido sale de bodega."
-            />
-            <ul className="mx-auto mt-14 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {FUNCIONES.map((f, i) => {
-                const Icono = f.icono;
-                return (
-                  <li key={f.titulo}>
-                    <Aparecer retraso={(i % 4) * 90} className="h-full">
-                      <div className="brillo group h-full rounded-2xl border bg-card p-5 shadow-sm transition-transform duration-300 hover:-translate-y-1">
-                        <span className="grid size-10 place-items-center rounded-lg bg-[color-mix(in_oklch,var(--azul)_12%,transparent)] text-[var(--azul)] transition-colors group-hover:bg-[#001c6b] group-hover:text-white dark:group-hover:bg-[#1a3a9c]">
-                          <Icono className="size-5" aria-hidden />
-                        </span>
-                        <h3 className="mt-4 font-semibold">{f.titulo}</h3>
-                        <p className="mt-1.5 text-sm text-muted-foreground">{f.texto}</p>
-                      </div>
-                    </Aparecer>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
           {/* Integraciones: ERP y Google Sheets */}
           <section id="integraciones" className="fondo-entrada scroll-mt-16 border-y px-4 py-20 sm:px-6 lg:py-28">
             <Titulo
               etiqueta="Integraciones"
-              titulo="Se conecta con el sistema que ya usas"
-              texto="Pedidly trae tu catálogo y tus precios de tu ERP o de una hoja de Google. Solo lee: tu sistema sigue mandando."
+              titulo="Se conecta con tu sistema"
+              texto="Trae tu catálogo y precios. Solo lee, no cambia nada."
             />
-            <ul className="mx-auto mt-14 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mx-auto mt-10 grid max-w-5xl grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {INTEGRACIONES.map((s, i) => (
                 <li key={s.nombre}>
                   <Aparecer retraso={i * 90} className="h-full">
-                    <div className="brillo flex h-full flex-col items-center rounded-2xl border bg-card p-6 text-center shadow-sm transition-transform duration-300 hover:-translate-y-1">
+                    <div className="brillo flex h-full flex-col items-center rounded-2xl border bg-card p-4 text-center shadow-sm transition-transform sm:p-6 duration-300 hover:-translate-y-1">
                       {/* Placa blanca: los logos son de color y en oscuro se perderían. */}
-                      <span className="grid h-20 w-full place-items-center rounded-xl bg-white px-5 ring-1 ring-black/5">
+                      <span className="grid h-16 w-full place-items-center rounded-xl bg-white px-3 ring-1 ring-black/5 sm:h-20 sm:px-5">
                         {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático */}
                         <img src={s.logo} alt="" className={`${"alto" in s ? s.alto : "max-h-12"} w-auto max-w-full object-contain`} />
                       </span>
-                      <h3 className="mt-5 font-semibold">{s.nombre}</h3>
-                      <p className="mt-1.5 text-sm text-muted-foreground">{s.texto}</p>
+                      <h3 className="mt-4 text-sm font-semibold sm:text-base">{s.nombre}</h3>
                     </div>
                   </Aparecer>
-                </li>
-              ))}
-            </ul>
-            <ul className="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              {["Sincroniza cada hora", "Precios al día en el portal", "Solo lectura: no cambia tu sistema"].map((t) => (
-                <li key={t} className="inline-flex items-center gap-1.5">
-                  <Check className="size-4 text-green-600 dark:text-green-400" aria-hidden />
-                  {t}
                 </li>
               ))}
             </ul>
@@ -346,50 +301,12 @@ export default function Portada() {
             </p>
           </section>
 
-          {/* Antes / después */}
-          <section className="px-4 py-20 sm:px-6 lg:py-28">
-            <Aparecer className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border shadow-sm md:grid-cols-2">
-              <div className="bg-muted/50 p-8">
-                <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Sin Pedidly</h2>
-                <ul className="mt-5 space-y-3 text-muted-foreground">
-                  {[
-                    "Pedidos por llamada, mensaje y papel",
-                    "Alguien los vuelve a digitar en la oficina",
-                    "Errores de producto, cantidad y precio",
-                    "Nadie sabe cuánto stock queda",
-                  ].map((t) => (
-                    <li key={t} className="flex gap-3">
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-muted-foreground/40" aria-hidden />
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="fondo-marino p-8 text-white">
-                <h2 className="text-sm font-semibold uppercase tracking-wide text-white/85">Con Pedidly</h2>
-                <ul className="mt-5 space-y-3">
-                  {[
-                    "Cada cliente pide desde su enlace",
-                    "Los pedidos llegan ordenados al tablero",
-                    "Productos y precios salen de tu catálogo",
-                    "El inventario baja solo al despachar",
-                  ].map((t) => (
-                    <li key={t} className="flex gap-3">
-                      <Check className="mt-0.5 size-5 shrink-0" aria-hidden />
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Aparecer>
-          </section>
-
           {/* Planes */}
           <section id="planes" className="fondo-entrada scroll-mt-16 border-y px-4 py-20 sm:px-6 lg:py-28">
             <Titulo
               etiqueta="Planes"
               titulo="Un precio mensual, sin sorpresas"
-              texto="Elige según el tamaño de tu equipo. Puedes cambiar de plan cuando quieras."
+              texto="Cambia de plan cuando quieras."
             />
             <ul className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-3">
               {PLANES.map((plan, i) => {
@@ -459,10 +376,10 @@ export default function Portada() {
               <div aria-hidden className="absolute -right-20 -top-20 size-72 rounded-full bg-white/10 blur-2xl" />
               <div aria-hidden className="absolute -bottom-24 -left-16 size-72 rounded-full bg-white/10 blur-2xl" />
               <h2 className="relative text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-                Ordena los pedidos de tu distribuidora hoy
+                Empieza hoy
               </h2>
               <p className="relative mx-auto mt-4 max-w-xl text-lg text-white/85">
-                Crea tu cuenta, sube tu catálogo y comparte el primer enlace con un cliente.
+                Crea tu cuenta y comparte tu primer enlace.
               </p>
               <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link

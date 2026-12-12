@@ -33,7 +33,7 @@ Variables clave en Vercel (sin valores acá): `NEXT_PUBLIC_SITE_URL`,
 ## 3. Lo que está hecho (por área)
 
 ### Entrada y alta
-- [x] Portada informativa en `/`: rubros que rotan, funciones, planes y preguntas, en azul marino de la marca.
+- [x] Portada informativa en `/`, corta y pensada para móvil: IA, públicos, pasos, rubros que rotan, integraciones, planes y preguntas, en azul marino de la marca.
 - [x] Registro → elegir plan → pago (**simulado**, no hay pasarela real) → bienvenida → panel. El bloqueo por mensualidad está en `lib/cuenta.ts`.
 - [x] Login con correo y contraseña y con Google vía Supabase. Microsoft solo tiene el botón, no está activado.
 - [x] Con sesión, `/` abre el panel directo.
