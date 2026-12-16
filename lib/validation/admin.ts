@@ -135,6 +135,8 @@ export const tenantConfigSchema = z.object({
 /** Recordatorios por SMS (Admin → Configuración). Horas: ver HORA_MINIMA/HORA_MAXIMA del dominio. */
 export const recordatoriosSchema = z.object({
   recordatorios_activo: booleano,
+  recordatorios_canal: z.enum(["sms", "whatsapp"], { message: "Elige SMS o WhatsApp" }),
+  whatsapp_confirmacion_activo: booleano,
   recordatorios_hora: z.coerce
     .number()
     .int("Inválido")

@@ -131,7 +131,7 @@ export default async function ClientesAdminPage({
               <ActivoToggle id={c.id} activo={c.activo} action={setActivoCliente} />
             </div>
             <div className="flex items-center justify-between gap-2 border-t pt-2">
-              <TokenCell id={c.id} token={c.token_unico} nombre={c.nombre_negocio} />
+              <TokenCell id={c.id} token={c.token_unico} nombre={c.nombre_negocio} telefono={c.telefono} empresa={tenant.nombreEmpresa} />
               {acciones(c)}
             </div>
           </li>
@@ -192,7 +192,7 @@ export default async function ClientesAdminPage({
                   )}
                 </TableCell>
                 <TableCell>
-                  <TokenCell id={c.id} token={c.token_unico} nombre={c.nombre_negocio} />
+                  <TokenCell id={c.id} token={c.token_unico} nombre={c.nombre_negocio} telefono={c.telefono} empresa={tenant.nombreEmpresa} />
                 </TableCell>
                 <TableCell>
                   <ActivoToggle

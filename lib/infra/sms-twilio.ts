@@ -9,9 +9,16 @@
  * Variables (en Vercel, nunca en el repo):
  *   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN y
  *   TWILIO_FROM (número de Twilio, +1…) o TWILIO_MESSAGING_SERVICE_SID.
+ *
+ * WhatsApp usa la misma API con "whatsapp:" delante de los números:
+ *   TWILIO_WHATSAPP_FROM (número de WhatsApp Business aprobado, +…).
+ * Para escribirle a alguien que no escribió en las últimas 24 h, Meta exige
+ * una plantilla aprobada: TWILIO_WA_PLANTILLA_RECORDATORIO y
+ * TWILIO_WA_PLANTILLA_CONFIRMACION (ContentSid HX…). Sin plantilla se manda
+ * el texto libre, que solo llega dentro de esa ventana (o en el sandbox).
  */
 
-import type { EnviadorSms, ResultadoSms } from "@/lib/aplicacion/enviar-recordatorios";
+import type { EnviadorSms, PlantillaMensaje, ResultadoSms } from "@/lib/aplicacion/enviar-recordatorios";
 import { log } from "@/lib/observabilidad/log";
 
 const TIEMPO_MAXIMO_MS = 10_000;
@@ -21,18 +28,27 @@ type ConfigTwilio = {
   authToken: string;
   from?: string;
   messagingServiceSid?: string;
+  /** "whatsapp" antepone "whatsapp:" a los números. Por defecto, SMS. */
+  canal?: "sms" | "whatsapp";
 };
 
 export function smsTwilio(config: ConfigTwilio, hacerFetch: typeof fetch = fetch): EnviadorSms {
+  const prefijo = config.canal === "whatsapp" ? "whatsapp:" : "";
   const url = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(config.accountSid)}/Messages.json`;
   const autorizacion = `Basic ${Buffer.from(`${config.accountSid}:${config.authToken}`).toString("base64")}`;
 
   return {
     simulado: false,
-    async enviar(destino: string, texto: string): Promise<ResultadoSms> {
-      const cuerpo = new URLSearchParams({ To: destino, Body: texto });
+    async enviar(destino: string, texto: string, plantilla?: PlantillaMensaje): Promise<ResultadoSms> {
+      const cuerpo = new URLSearchParams({ To: `${prefijo}${destino}` });
+      if (plantilla) {
+        cuerpo.set("ContentSid", plantilla.contentSid);
+        cuerpo.set("ContentVariables", JSON.stringify(plantilla.variables));
+      } else {
+        cuerpo.set("Body", texto);
+      }
       if (config.messagingServiceSid) cuerpo.set("MessagingServiceSid", config.messagingServiceSid);
-      else if (config.from) cuerpo.set("From", config.from);
+      else if (config.from) cuerpo.set("From", `${prefijo}${config.from.replace(/^whatsapp:/, "")}`);
 
       try {
         const respuesta = await hacerFetch(url, {
@@ -70,4 +86,36 @@ export function enviadorSmsDesdeEntorno(env: Record<string, string | undefined> 
     return smsTwilio({ accountSid, authToken, from, messagingServiceSid });
   }
   return smsSimulado;
+}
+
+/** No manda nada por WhatsApp: para probar sin número de WhatsApp Business. */
+export const whatsappSimulado: EnviadorSms = {
+  simulado: true,
+  async enviar(_destino: string, texto: string): Promise<ResultadoSms> {
+    log.info("whatsapp.simulado", { largo: texto.length });
+    return { ok: true, id: "simulado" };
+  },
+};
+
+/** true si hay credenciales de Twilio y número de WhatsApp. */
+export function whatsappConfigurado(env: Record<string, string | undefined> = process.env): boolean {
+  return Boolean(env.TWILIO_ACCOUNT_SID?.trim() && env.TWILIO_AUTH_TOKEN?.trim() && env.TWILIO_WHATSAPP_FROM?.trim());
+}
+
+export function enviadorWhatsAppDesdeEntorno(env: Record<string, string | undefined> = process.env): EnviadorSms {
+  if (!whatsappConfigurado(env)) return whatsappSimulado;
+  return smsTwilio({
+    accountSid: env.TWILIO_ACCOUNT_SID!.trim(),
+    authToken: env.TWILIO_AUTH_TOKEN!.trim(),
+    from: env.TWILIO_WHATSAPP_FROM!.trim(),
+    canal: "whatsapp",
+  });
+}
+
+/** ContentSid de las plantillas aprobadas por Meta (opcionales). */
+export function plantillasWhatsApp(env: Record<string, string | undefined> = process.env) {
+  return {
+    recordatorio: env.TWILIO_WA_PLANTILLA_RECORDATORIO?.trim() || null,
+    confirmacion: env.TWILIO_WA_PLANTILLA_CONFIRMACION?.trim() || null,
+  };
 }

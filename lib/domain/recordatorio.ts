@@ -110,13 +110,18 @@ export function segmentosSms(texto: string): { segmentos: number; caracteres: nu
   return { segmentos: n <= LARGO_SMS ? 1 : Math.ceil(n / 153), caracteres: n, unicode };
 }
 
+export type CanalRecordatorio = "sms" | "whatsapp";
+export const CANALES_RECORDATORIO: readonly CanalRecordatorio[] = ["sms", "whatsapp"];
+
 /**
- * Arma el texto del SMS reemplazando {negocio}, {contacto}, {empresa} y
- * {enlace}, sin tildes que encarezcan el mensaje.
+ * Arma el texto reemplazando {negocio}, {contacto}, {empresa} y {enlace}.
+ * Por SMS quita las tildes que encarecen el mensaje; por WhatsApp no hace
+ * falta.
  */
 export function armarMensaje(
   plantilla: string | null | undefined,
   datos: { negocio: string; contacto?: string | null; empresa: string; enlace: string },
+  canal: CanalRecordatorio = "sms",
 ): string {
   const base = plantilla?.trim() || MENSAJE_PREDETERMINADO;
   const texto = base
@@ -125,7 +130,7 @@ export function armarMensaje(
     .replaceAll("{empresa}", datos.empresa.trim());
   // Sin {enlace} el mensaje no sirve: se agrega al final.
   const conEnlace = texto.includes("{enlace}") ? texto.replaceAll("{enlace}", datos.enlace) : `${texto} ${datos.enlace}`;
-  return aTextoSms(conEnlace);
+  return canal === "whatsapp" ? conEnlace : aTextoSms(conEnlace);
 }
 
 export type MotivoOmision = "sin_telefono" | "no_le_toca" | "ya_pidio" | "ya_avisado" | "no_quiere";

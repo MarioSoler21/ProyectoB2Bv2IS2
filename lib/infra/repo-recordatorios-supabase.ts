@@ -50,7 +50,7 @@ export function repoRecordatoriosSupabase(): RecordatoriosRepository {
     async empresasConRecordatorios(): Promise<EmpresaConRecordatorios[]> {
       const { data, error } = await supabase
         .from("tenants")
-        .select("id, nombre_empresa, nombre_app, recordatorios_hora, recordatorios_mensaje")
+        .select("id, nombre_empresa, nombre_app, recordatorios_hora, recordatorios_mensaje, recordatorios_canal")
         .eq("activo", true)
         .eq("recordatorios_activo", true);
       if (error) {
@@ -65,6 +65,7 @@ export function repoRecordatoriosSupabase(): RecordatoriosRepository {
         empresa: t.nombre_app?.trim() || t.nombre_empresa,
         hora: t.recordatorios_hora ?? null,
         mensaje: t.recordatorios_mensaje ?? null,
+        canal: t.recordatorios_canal === "whatsapp" ? "whatsapp" : "sms",
       }));
     },
 
@@ -134,10 +135,10 @@ export function repoRecordatoriosSupabase(): RecordatoriosRepository {
       }));
     },
 
-    async reservar(tenantId, clienteId, fecha, telefono) {
+    async reservar(tenantId, clienteId, fecha, telefono, canal) {
       const { data, error } = await supabase
         .from("recordatorios_sms")
-        .insert({ tenant_id: tenantId, cliente_id: clienteId, fecha, telefono })
+        .insert({ tenant_id: tenantId, cliente_id: clienteId, fecha, telefono, canal })
         .select("id")
         .single();
       if (error) {
