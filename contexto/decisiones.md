@@ -5,6 +5,16 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Factura con CAI ahora, preparada para la electrónica — 2026-12-16
+- Se emite factura con CAI (rango autorizado por el SAR). El cálculo y el
+  caso de uso no dependen del CAI: el emisor es un puerto (`EmisorFiscal`)
+  que se cambia por uno electrónico cuando el SAR publique formatos.
+- Se factura solo un pedido despachado o entregado (antes se puede editar).
+  Una factura no se edita: se anula con motivo y se emite otra.
+- Solo el admin factura.
+- **Por qué:** la factura electrónica empieza en 2027 por etapas y sin fecha
+  para pymes; mientras tanto el CAI es lo válido. Elegido por el usuario.
+
 ### Sin control de existencias en la app — 2026-12-11
 - Un producto se puede pedir si está activo; no se muestran stock, mínimos,
   «disponible» ni «agotado». Reemplaza el control manual/por cantidades del

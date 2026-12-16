@@ -10,6 +10,7 @@ import {
   BarChart3,
   Download,
   Package,
+  Receipt,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,6 +24,7 @@ const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/admin", label: "Admin", icon: Settings },
   { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
   { href: "/descargas", label: "Descargas", icon: Download },
+  { href: "/facturas", label: "Facturas", icon: Receipt },
 ];
 
 const NOMBRE_CORTO: Record<string, string> = { "/mis-clientes": "Clientes", "/dashboard": "Números" };

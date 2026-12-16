@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Receipt, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { BuscadorProductos } from "@/components/pedido/buscador-productos";
@@ -17,7 +18,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -46,6 +47,8 @@ type Props = {
   pedido: PedidoDespacho | null;
   catalogo: ProductoPortal[];
   productosPorId: ReadonlyMap<number, ProductoPortal>;
+  /** Admin: en un pedido despachado o entregado aparece "Facturar". */
+  puedeFacturar?: boolean;
   onCerrar: () => void;
 };
 
@@ -53,7 +56,7 @@ type Props = {
  * Detalle editable de un pedido. En escritorio es un modal centrado; en
  * móvil sube desde abajo (bottom sheet) con el pie de acciones fijo.
  */
-export function DialogoPedido({ pedido, catalogo, productosPorId, onCerrar }: Props) {
+export function DialogoPedido({ pedido, catalogo, productosPorId, puedeFacturar = false, onCerrar }: Props) {
   return (
     <Dialog open={pedido !== null} onOpenChange={(abierto) => !abierto && onCerrar()}>
       <DialogContent className="flex max-h-[90dvh] flex-col gap-0 p-0 max-sm:top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none sm:max-w-lg">
@@ -64,6 +67,7 @@ export function DialogoPedido({ pedido, catalogo, productosPorId, onCerrar }: Pr
             pedido={pedido}
             catalogo={catalogo}
             productosPorId={productosPorId}
+            puedeFacturar={puedeFacturar}
             onCerrar={onCerrar}
           />
         )}
@@ -76,6 +80,7 @@ function EdicionPedido({
   pedido,
   catalogo,
   productosPorId,
+  puedeFacturar,
   onCerrar,
 }: Props & { pedido: PedidoDespacho }) {
   const [lineas, setLineas] = useState<LineaPedido[]>(pedido.lineas);
@@ -182,6 +187,15 @@ function EdicionPedido({
             {guardando ? "Guardando…" : "Guardar cambios"}
           </Button>
         </div>
+        {soloLectura && puedeFacturar && pedido.estado !== "anulado" && (
+          <Link
+            href={`/facturas/nueva?pedido=${pedido.id}`}
+            className={buttonVariants({ variant: "outline", className: "h-10" })}
+          >
+            <Receipt className="size-4" />
+            Facturar
+          </Link>
+        )}
         {!soloLectura && (
           <ConfirmarAnulacion numero={pedido.numero} deshabilitado={guardando} onConfirmar={anularPedido} />
         )}

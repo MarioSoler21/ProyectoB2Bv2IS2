@@ -1,5 +1,6 @@
 import { exigirPermiso } from "@/lib/auth/acceso";
 import { listClientes, listVendedores, listZonas } from "@/lib/data/admin";
+import { fiscalClientes } from "@/lib/data/facturacion";
 import { clientesSinRecordatorios } from "@/lib/data/recordatorios";
 import { TIPO_CLIENTE_LABEL } from "@/lib/admin-labels";
 import { coincideConsulta } from "@/lib/filtro-texto";
@@ -30,11 +31,12 @@ export default async function ClientesAdminPage({
 }) {
   const { q } = await searchParams;
   const tenant = await exigirPermiso("administrar");
-  const [todos, zonas, vendedores, sinRecordatorios] = await Promise.all([
+  const [todos, zonas, vendedores, sinRecordatorios, fiscal] = await Promise.all([
     listClientes(tenant.id),
     listZonas(tenant.id),
     listVendedores(tenant.id),
     clientesSinRecordatorios(tenant.id),
+    fiscalClientes(Number(tenant.id)),
   ]);
 
   const zonaNombre = new Map(zonas.map((z) => [z.id, z.nombre]));
@@ -76,6 +78,7 @@ export default async function ClientesAdminPage({
         zonas={zonas}
         vendedores={vendedores}
         recibeRecordatorios={sinRecordatorios ? !sinRecordatorios.has(c.id) : undefined}
+        fiscal={fiscal ? (fiscal.get(c.id) ?? { rtn: null, razonSocial: null }) : undefined}
       />
     </div>
   );
@@ -93,7 +96,11 @@ export default async function ClientesAdminPage({
             {sinVendedor > 0 && ` · ${sinVendedor} activos sin vendedor (ningún vendedor los ve)`}
           </p>
         </div>
-        <ClienteDialog zonas={zonas} vendedores={vendedores} />
+        <ClienteDialog
+          zonas={zonas}
+          vendedores={vendedores}
+          fiscal={fiscal ? { rtn: null, razonSocial: null } : undefined}
+        />
       </div>
 
       <BuscadorUrl

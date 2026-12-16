@@ -29,6 +29,8 @@ const PERMISOS = {
   precios_por_cliente: ["admin", "vendedor"],
   /** Métricas del negocio. */
   ver_dashboard: ["admin"],
+  /** Factura fiscal con CAI: emitir, anular y configurar rangos. */
+  facturar: ["admin"],
   /** Usuarios, clientes, catálogo, stock, zonas y configuración. */
   administrar: ["admin"],
 } as const satisfies Record<string, readonly Rol[]>;
@@ -47,6 +49,7 @@ export const SECCIONES = [
   { href: "/admin", permiso: "administrar" },
   { href: "/dashboard", permiso: "ver_dashboard" },
   { href: "/descargas", permiso: "descargar_reportes" },
+  { href: "/facturas", permiso: "facturar" },
 ] as const satisfies readonly { href: string; permiso: Permiso }[];
 
 export type HrefSeccion = (typeof SECCIONES)[number]["href"];

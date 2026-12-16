@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { normalizarRtn } from "@/lib/domain/factura";
 import { faltaMigracion } from "@/lib/infra/repo-recordatorios-supabase";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, parseId, pgErrorState } from "@/lib/admin-action-utils";
@@ -28,6 +29,34 @@ async function validarVendedor(tenantId: string, vendedorId: number | null): Pro
   return null;
 }
 
+/**
+ * RTN y razón social para la factura. Va aparte: el formulario solo manda
+ * estos campos si la migración de facturación está aplicada.
+ */
+function leerFiscal(formData: FormData): { rtn: string | null; razon_social: string | null } | FormState | null {
+  const rtnTexto = formData.get("rtn");
+  if (typeof rtnTexto !== "string") return null;
+  const rtn = rtnTexto.trim() ? normalizarRtn(rtnTexto) : null;
+  if (rtnTexto.trim() && !rtn) return { ok: false, fieldErrors: { rtn: ["El RTN tiene 14 dígitos."] } };
+  const razon = String(formData.get("razon_social") ?? "").trim();
+  if (razon.length > 200) return { ok: false, fieldErrors: { razon_social: ["Máximo 200 caracteres."] } };
+  return { rtn, razon_social: razon || null };
+}
+
+async function guardarFiscal(
+  tenantId: string,
+  id: number,
+  fiscal: { rtn: string | null; razon_social: string | null } | null,
+): Promise<FormState | null> {
+  if (!fiscal) return null;
+  const { error } = await createAdminClient()
+    .from("clientes")
+    .update(fiscal)
+    .eq("id", id)
+    .eq("tenant_id", tenantId);
+  return error && !faltaMigracion(error) ? pgErrorState(error) : null;
+}
+
 export async function crearCliente(
   _prev: FormState,
   formData: FormData,
@@ -37,12 +66,18 @@ export async function crearCliente(
   if (!parsed.ok) return parsed.state;
   const vendedorInvalido = await validarVendedor(tenant.id, parsed.data.vendedor_id);
   if (vendedorInvalido) return vendedorInvalido;
+  const fiscal = leerFiscal(formData);
+  if (fiscal && "ok" in fiscal) return fiscal;
 
   const supabase = createAdminClient();
-  const { error } = await supabase
+  const { data: creado, error } = await supabase
     .from("clientes")
-    .insert({ ...parsed.data, tenant_id: tenant.id });
+    .insert({ ...parsed.data, tenant_id: tenant.id })
+    .select("id")
+    .single();
   if (error) return pgErrorState(error);
+  const errorFiscal = await guardarFiscal(tenant.id, Number(creado.id), fiscal);
+  if (errorFiscal) return errorFiscal;
 
   revalidatePath("/admin/clientes");
   revalidatePath("/mis-clientes");
@@ -60,6 +95,8 @@ export async function actualizarCliente(
   if (!parsed.ok) return parsed.state;
   const vendedorInvalido = await validarVendedor(tenant.id, parsed.data.vendedor_id);
   if (vendedorInvalido) return vendedorInvalido;
+  const fiscal = leerFiscal(formData);
+  if (fiscal && "ok" in fiscal) return fiscal;
 
   const supabase = createAdminClient();
   const { error } = await supabase
@@ -79,6 +116,8 @@ export async function actualizarCliente(
       .eq("tenant_id", tenant.id);
     if (errorRec && !faltaMigracion(errorRec)) return pgErrorState(errorRec);
   }
+  const errorFiscal = await guardarFiscal(tenant.id, id, fiscal);
+  if (errorFiscal) return errorFiscal;
 
   revalidatePath("/admin/clientes");
   revalidatePath("/mis-clientes");

@@ -6,6 +6,22 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-16
 
+### Factura fiscal con CAI
+- **Pedido:** PR 3 de 3 para salir al mercado. Antes de programar se revisó
+  la factura electrónica del SAR (desde el 6 de enero de 2027, por etapas;
+  el CAI sigue mientras a la empresa no le toque). El usuario eligió "CAI
+  ahora, adaptable".
+- **Hecho (rama `feat/factura-cai`):** sección Facturas (solo admin):
+  configurar datos fiscales y rangos CAI, emitir desde Despacho (pedido
+  despachado o entregado) con vista previa, ver, PDF y anular con motivo.
+  ISV 15 %/18 %/exento por producto, RTN y razón social del cliente,
+  exonerados, total en letras. Número asignado en la base con el rango
+  bloqueado (`emitir_factura`). El emisor es un puerto (`EmisorFiscal`) para
+  cambiarlo por la factura electrónica. Migración
+  `20261218100001_factura_cai.sql`, `docs/factura.md`,
+  `tests/factura.test.ts` (161 tests en verde, build ok). La migración no se
+  pudo ejecutar en local (Docker apagado).
+
 ### Presentación del producto (requisito 14 de IS2)
 - **Pedido:** un HTML autocontenido que venda y explique Pedidly (8 secciones,
   ≥3 visuales, ≥700 palabras, responsive, enlaces y código de verificación).

@@ -28,10 +28,13 @@ export function ClienteDialog({
   zonas,
   vendedores,
   recibeRecordatorios,
+  fiscal,
 }: {
   cliente?: ClienteRow;
   zonas: Opcion[];
   vendedores: Opcion[];
+  /** RTN y razón social; undefined = falta la migración de facturación: no se muestra. */
+  fiscal?: { rtn: string | null; razonSocial: string | null };
   /** undefined = la migración de recordatorios no está aplicada: no se muestra. */
   recibeRecordatorios?: boolean;
 }) {
@@ -90,6 +93,16 @@ export function ClienteDialog({
               defaultValue={cliente?.direccion ?? ""}
             />
           </Field>
+          {fiscal && (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="RTN" name="rtn" errors={errors}>
+                <Input id="rtn" name="rtn" inputMode="numeric" placeholder="14 dígitos" defaultValue={fiscal.rtn ?? ""} />
+              </Field>
+              <Field label="Razón social (factura)" name="razon_social" errors={errors}>
+                <Input id="razon_social" name="razon_social" defaultValue={fiscal.razonSocial ?? ""} />
+              </Field>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <SelectField
               name="zona_id"

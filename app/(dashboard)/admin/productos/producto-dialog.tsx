@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { UNIDADES } from "@/lib/validation/admin";
 import { UNIDAD_LABEL } from "@/lib/admin-labels";
 import type { ProductoRow } from "@/lib/data/admin";
+import { TASA_LABEL, TASAS_ISV, type TasaIsv } from "@/lib/domain/factura";
 import {
   EntityDialog,
   Field,
@@ -20,12 +21,17 @@ type CatOpt = { id: number; nombre: string };
 
 const UNIDAD_OPTS = UNIDADES.map((u) => ({ value: u, label: UNIDAD_LABEL[u] }));
 
+const ISV_OPTS = TASAS_ISV.map((t) => ({ value: String(t), label: TASA_LABEL[t] }));
+
 export function ProductoDialog({
   producto,
   categorias,
+  tasaIsv,
 }: {
   producto?: ProductoRow;
   categorias: CatOpt[];
+  /** ISV del producto; undefined = falta la migración de facturación: no se muestra. */
+  tasaIsv?: TasaIsv;
 }) {
   const editar = !!producto;
   const catOpts = categorias.map((c) => ({
@@ -118,6 +124,15 @@ export function ProductoDialog({
               />
             </Field>
           </div>
+          {tasaIsv !== undefined && (
+            <SelectField
+              name="tasa_isv"
+              label="ISV"
+              errors={errors}
+              options={ISV_OPTS}
+              defaultValue={String(tasaIsv)}
+            />
+          )}
           <SwitchField
             name="activo"
             label="Activo"

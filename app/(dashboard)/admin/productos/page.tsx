@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Users } from "lucide-react";
 
 import { listProductos, listCategorias } from "@/lib/data/admin";
+import { tasasIsv } from "@/lib/data/facturacion";
 import { money } from "@/lib/admin-labels";
 import { coincideConsulta } from "@/lib/filtro-texto";
 import { BuscadorUrl } from "@/components/buscador-url";
@@ -27,7 +28,13 @@ export default async function ProductosAdminPage({
 }) {
   const { q } = await searchParams;
   const tenant = await exigirPermiso("administrar");
-  const [todos, categorias] = await Promise.all([listProductos(tenant.id), listCategorias(tenant.id)]);
+  const [todos, categorias, tasas] = await Promise.all([
+    listProductos(tenant.id),
+    listCategorias(tenant.id),
+    tasasIsv(Number(tenant.id)),
+  ]);
+  // undefined = falta la migración de facturación: el formulario no muestra el ISV.
+  const tasaDe = (id?: number) => (tasas ? (id ? (tasas.get(id) ?? 15) : 15) : undefined);
 
   const catNombre = new Map(categorias.map((c) => [c.id, c.nombre]));
   const productos = todos.filter((p) =>
@@ -49,7 +56,7 @@ export default async function ProductosAdminPage({
             {q ? `${productos.length} de ${todos.length}` : todos.length} en {tenant.nombreEmpresa}
           </p>
         </div>
-        <ProductoDialog categorias={categorias} />
+        <ProductoDialog categorias={categorias} tasaIsv={tasaDe()} />
       </div>
 
       <BuscadorUrl
@@ -90,7 +97,7 @@ export default async function ProductosAdminPage({
                 </div>
               </div>
               <div className="flex flex-col items-end gap-2">
-                <ProductoDialog producto={p} categorias={categorias} />
+                <ProductoDialog producto={p} categorias={categorias} tasaIsv={tasaDe(p.id)} />
                 <ActivoToggle id={p.id} nombre={p.nombre} activo={p.activo} action={setActivoProducto} />
               </div>
             </li>
@@ -159,7 +166,7 @@ export default async function ProductosAdminPage({
                   />
                 </TableCell>
                 <TableCell className="text-right">
-                  <ProductoDialog producto={p} categorias={categorias} />
+                  <ProductoDialog producto={p} categorias={categorias} tasaIsv={tasaDe(p.id)} />
                 </TableCell>
               </TableRow>
             ))}

@@ -5,6 +5,19 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-10_
 
+## Factura con CAI (rama `feat/factura-cai`)
+- [ ] Aplicar `20261218100001_factura_cai.sql` en Supabase antes de mezclar
+  (no se ejecutó en local).
+- [ ] Revisión de un contador: campos impresos, exonerados, leyendas.
+- [ ] Probar: datos fiscales, rango de prueba, ISV de productos, despachar
+  un pedido, facturar, descargar PDF y anular.
+- [ ] Al mezclar después de crédito (PR #52) hay conflictos esperables en
+  `admin/clientes/actions.ts`, `permisos.ts`, menú, home, robots y contexto.
+- [ ] Factura electrónica: cuando el SAR publique formatos y fechas, otro
+  `EmisorFiscal` (firma, CAEE, envío en 24 h, JSON); inscribirse como
+  prestador de servicios de emisión si Pedidly emite por terceros.
+- [ ] Más adelante: notas de crédito y débito.
+
 ## Control de existencias (rama `feat/control-existencias-manual`)
 - [x] `20261215100001_control_existencias.sql` aplicada (verificado 2026-12-11).
 - [ ] Revisar duplicados en el catálogo ("Lomo de Cerdo" / "LOMO DE CERDO",
