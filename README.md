@@ -119,3 +119,8 @@ Nada entra directo a `main`. Cada cambio se hace en una rama `feat/…` o
 siguen [Conventional Commits](https://www.conventionalcommits.org/es/)
 (`feat(portal): …`, `fix(importacion): …`). Cuando se corrige algo que propuso
 la IA, el mensaje lo dice.
+
+## Verificación del curso
+
+Código de verificación de Ingeniería de Software II (prueba de propiedad):
+`LEARN-CAP-8FCEDD08`
