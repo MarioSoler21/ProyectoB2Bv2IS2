@@ -5,6 +5,16 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-10_
 
+## WhatsApp (rama `feat/whatsapp`)
+- [ ] Aplicar `20261216100001_whatsapp.sql` en Supabase **antes** de mezclar
+  (sin ella los recordatorios no salen y Configuración avisa que falta).
+- [ ] Probar: botón de WhatsApp en Admin → Clientes, confirmación en Mis
+  clientes, y en Configuración elegir WhatsApp y encender la confirmación
+  (debe quedar "Simulado").
+- [ ] Para envío real: remitente de WhatsApp en Twilio + 2 plantillas
+  aprobadas por Meta (ver `docs/whatsapp.md`) y variables en Vercel.
+- [ ] Siguen: crédito básico (PR 2) y factura con CAI (PR 3).
+
 ## Control de existencias (rama `feat/control-existencias-manual`)
 - [x] `20261215100001_control_existencias.sql` aplicada (verificado 2026-12-11).
 - [ ] Revisar duplicados en el catálogo ("Lomo de Cerdo" / "LOMO DE CERDO",

@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
-import { Copy, RefreshCw, Loader2 } from "lucide-react";
+import { Copy, RefreshCw, Loader2, MessageCircle } from "lucide-react";
 
 import {
   AlertDialog,
@@ -16,6 +16,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { enlaceWhatsApp, mensajePortal } from "@/lib/domain/whatsapp";
 import type { FormState } from "@/lib/validation/admin";
 import { regenerarTokenCliente } from "./actions";
 
@@ -25,11 +26,17 @@ export function TokenCell({
   id,
   token,
   nombre,
+  telefono,
+  empresa,
 }: {
   id: number;
   token: string;
   /** Nombre del negocio, para que la confirmación diga de quién es el link. */
   nombre: string;
+  /** Teléfono del cliente: el botón de WhatsApp abre su chat directo. */
+  telefono: string | null;
+  /** Nombre de la empresa, para el mensaje de WhatsApp. */
+  empresa: string;
 }) {
   const [state, formAction] = useActionState(regenerarTokenCliente, initial);
   const [confirmando, setConfirmando] = useState(false);
@@ -42,11 +49,13 @@ export function TokenCell({
     } else if (state.error) toast.error(state.error);
   }, [state]);
 
+  // Siempre en el dominio oficial (NEXT_PUBLIC_SITE_URL), aunque el admin
+  // esté entrando por otra dirección; en local, la de la página.
+  const urlPortal = () =>
+    new URL(`/pedidos/${token}/cliente`, process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin).toString();
+
   const copiar = async () => {
-    // Siempre en el dominio oficial (NEXT_PUBLIC_SITE_URL), aunque el admin
-    // esté entrando por otra dirección; en local, la de la página.
-    const base = process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin;
-    const url = new URL(`/pedidos/${token}/cliente`, base).toString();
+    const url = urlPortal();
     try {
       await navigator.clipboard.writeText(url);
       toast.success("Link del portal copiado.");
@@ -68,6 +77,20 @@ export function TokenCell({
         onClick={copiar}
       >
         <Copy className="size-3.5" />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-xs"
+        className="text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-700 dark:text-emerald-400"
+        aria-label={`Enviar link del portal por WhatsApp a ${nombre}`}
+        title={telefono ? "Enviar por WhatsApp" : "Enviar por WhatsApp (sin teléfono: eliges el contacto)"}
+        onClick={() => {
+          const texto = mensajePortal({ negocio: nombre, empresa, enlace: urlPortal() });
+          window.open(enlaceWhatsApp(telefono, texto), "_blank", "noopener,noreferrer");
+        }}
+      >
+        <MessageCircle className="size-3.5" />
       </Button>
       {/* Separado de "Copiar" y con confirmación: un clic de más deja sin servir el link del cliente. */}
       <AlertDialog open={confirmando} onOpenChange={setConfirmando}>

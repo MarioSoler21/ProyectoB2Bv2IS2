@@ -1,5 +1,5 @@
 /**
- * GET /api/cron/recordatorios — corre el envío de recordatorios por SMS.
+ * GET /api/cron/recordatorios — corre el envío de recordatorios (SMS o WhatsApp).
  *
  * Lo llama cada hora .github/workflows/recordatorios.yml con
  * `Authorization: Bearer <CRON_SECRET>`. Sin ese secreto responde 401: así
@@ -11,7 +11,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import { enviarRecordatorios } from "@/lib/aplicacion/enviar-recordatorios";
 import { repoRecordatoriosSupabase } from "@/lib/infra/repo-recordatorios-supabase";
-import { enviadorSmsDesdeEntorno } from "@/lib/infra/sms-twilio";
+import { enviadorSmsDesdeEntorno, enviadorWhatsAppDesdeEntorno, plantillasWhatsApp } from "@/lib/infra/sms-twilio";
 import { log, medir } from "@/lib/observabilidad/log";
 import { URL_SITIO } from "@/lib/sitio";
 
@@ -34,6 +34,7 @@ export async function GET(request: Request) {
   }
 
   const sms = enviadorSmsDesdeEntorno();
+  const whatsapp = enviadorWhatsAppDesdeEntorno();
   try {
     const resumen = await medir(
       "recordatorios.corrida",
@@ -41,12 +42,14 @@ export async function GET(request: Request) {
         enviarRecordatorios({
           repo: repoRecordatoriosSupabase(),
           sms,
+          whatsapp,
+          plantillaWhatsApp: plantillasWhatsApp().recordatorio,
           enlacePortal: (token) => new URL(`/pedidos/${encodeURIComponent(token)}/cliente`, URL_SITIO).toString(),
         }),
-      { simulado: sms.simulado },
+      { simulado: sms.simulado, whatsappSimulado: whatsapp.simulado },
     );
-    log.info("recordatorios.resumen", { ...resumen, simulado: sms.simulado });
-    return Response.json({ ok: true, simulado: sms.simulado, ...resumen }, { headers: { "Cache-Control": "no-store" } });
+    log.info("recordatorios.resumen", { ...resumen, simulado: sms.simulado, whatsappSimulado: whatsapp.simulado });
+    return Response.json({ ok: true, simulado: sms.simulado, whatsappSimulado: whatsapp.simulado, ...resumen }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ ok: false, error: "Falló el envío de recordatorios." }, { status: 500 });
   }

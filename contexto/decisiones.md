@@ -5,6 +5,19 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Salir al mercado: WhatsApp, crédito básico y factura con CAI — 2026-12-16
+- Pedidly no compite con WhatsApp: lo usa. Botones wa.me (gratis, ya) para el
+  link del portal y la confirmación del pedido; envío automático por Twilio
+  WhatsApp en modo simulado hasta tener número de WhatsApp Business y
+  plantillas aprobadas por Meta. El recordatorio se elige por empresa: SMS o
+  WhatsApp.
+- Crédito: alcance **básico** (contado/crédito, abonos, saldo por cliente; sin
+  límites ni antigüedad). Factura: **fiscal con CAI** (rango, fecha límite,
+  correlativo, ISV), a revisar con un contador antes de usar con clientes.
+- Se entrega en 3 PRs en ese orden.
+- **Por qué:** análisis crítico de salida al mercado; en Honduras casi nadie
+  lee SMS y una distribuidora necesita crédito y factura para operar.
+
 ### Sin control de existencias en la app — 2026-12-11
 - Un producto se puede pedir si está activo; no se muestran stock, mínimos,
   «disponible» ni «agotado». Reemplaza el control manual/por cantidades del

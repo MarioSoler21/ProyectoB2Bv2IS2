@@ -15,6 +15,7 @@ import { crearPedido as crearPedidoCasoDeUso } from "@/lib/aplicacion/crear-pedi
 import { sesionConPermiso } from "@/lib/auth/acceso";
 import { getClienteDeCartera } from "@/lib/data/catalogo";
 import { repoSupabase } from "@/lib/infra/repo-supabase";
+import { confirmarPedidosDespues } from "@/lib/data/whatsapp";
 
 function leerCantidades(formData: FormData): Map<number, number> {
   const cantidades = new Map<number, number>();
@@ -47,6 +48,10 @@ export async function crearPedido(formData: FormData) {
     origen,
     cantidades: leerCantidades(formData),
   }), { origen, empresa: sesion.id });
+
+  // Si la empresa lo tiene encendido, al cliente le llega la confirmación
+  // por WhatsApp después de responder (no demora ni tumba el pedido).
+  confirmarPedidosDespues(Number(sesion.id), [pedido.numeroPedido]);
 
   redirect(`/mis-clientes?creado=${pedido.numeroPedido}`);
 }

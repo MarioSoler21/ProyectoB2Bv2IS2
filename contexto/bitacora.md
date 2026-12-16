@@ -6,6 +6,23 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-16
 
+### WhatsApp: link del portal, confirmación del pedido y recordatorios
+- **Pedido:** salir al mercado viviendo dentro de WhatsApp (análisis crítico:
+  la competencia real es WhatsApp). Decisión del usuario: botones wa.me ya +
+  envío automático por Twilio en modo simulado; 3 PRs (WhatsApp → crédito →
+  factura SAR).
+- **Hecho (rama `feat/whatsapp`):**
+  - Botón verde de WhatsApp en Admin → Clientes (manda el link del portal).
+  - En Mis clientes, al crear un pedido: "Enviar por WhatsApp" con número,
+    productos y total (solo si el cliente es de la cartera).
+  - Configuración → "Mensajes a tus clientes": recordatorio por SMS o
+    WhatsApp y "Confirmar cada pedido por WhatsApp" (automático con `after()`
+    en el portal y en Mis clientes; una vez por pedido).
+  - Twilio WhatsApp con plantillas aprobadas opcionales; sin
+    `TWILIO_WHATSAPP_FROM` queda simulado.
+  - Migración `20261216100001_whatsapp.sql`, `docs/whatsapp.md`,
+    `tests/whatsapp.test.ts` (161 tests en verde).
+
 ### Presentación del producto (requisito 14 de IS2)
 - **Pedido:** un HTML autocontenido que venda y explique Pedidly (8 secciones,
   ≥3 visuales, ≥700 palabras, responsive, enlaces y código de verificación).

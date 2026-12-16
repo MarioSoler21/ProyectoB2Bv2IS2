@@ -3,6 +3,7 @@ import { getTenant } from "@/lib/data/admin";
 import {
   getConfigRecordatorios,
   proveedorSmsConfigurado,
+  proveedorWhatsAppConfigurado,
   ultimosRecordatorios,
 } from "@/lib/data/recordatorios";
 import { toBranding } from "@/lib/branding";
@@ -68,10 +69,11 @@ export default async function ConfiguracionAdminPage() {
               config={recordatorios}
               empresa={row.nombre_app?.trim() || row.nombre_empresa}
               proveedorListo={proveedorSmsConfigurado()}
+              whatsappListo={proveedorWhatsAppConfigurado()}
             />
           ) : (
             <p className="max-w-xl rounded-xl p-4 text-sm text-muted-foreground ring-1 ring-foreground/10">
-              Recordatorios por SMS: falta aplicar la migración en la base de datos.
+              Recordatorios y WhatsApp: falta aplicar la migración en la base de datos.
             </p>
           )}
 
@@ -83,7 +85,7 @@ export default async function ConfiguracionAdminPage() {
                   <li key={e.id} className="flex items-center justify-between gap-3 py-2">
                     <span className="min-w-0 truncate">{e.negocio}</span>
                     <span className="shrink-0 text-xs text-muted-foreground" title={e.error ?? undefined}>
-                      {ESTADO_ENVIO[e.estado] ?? e.estado} · {formatoMomento.format(new Date(e.creado))}
+                      {e.canal === "whatsapp" ? "WhatsApp" : "SMS"} · {ESTADO_ENVIO[e.estado] ?? e.estado} · {formatoMomento.format(new Date(e.creado))}
                     </span>
                   </li>
                 ))}
