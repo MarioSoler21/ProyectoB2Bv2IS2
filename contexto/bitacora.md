@@ -4,6 +4,20 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-16
+
+### Presentación del producto (requisito 14 de IS2)
+- **Pedido:** un HTML autocontenido que venda y explique Pedidly (8 secciones,
+  ≥3 visuales, ≥700 palabras, responsive, enlaces y código de verificación).
+- **Hecho (rama `docs/presentacion-verificacion`):** `public/presentacion.html`
+  ya cumplía casi todo (8 secciones, 3 SVG inline, sin CSS/JS externo,
+  viewport, enlaces a www.pedidly.app y al repo). Se le agregó el código de
+  verificación del curso (meta tag y sección Autor) y se actualizaron las
+  cifras (45 PRs fusionados, 148 tests).
+- **URL:** https://www.pedidly.app/presentacion.html (después del merge).
+
+---
+
 ## 2026-12-11
 
 ### Portada con integraciones, sin stock y precios por producto/cliente
