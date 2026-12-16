@@ -12,6 +12,7 @@ import type {
   OrigenPedido,
   ProductoCatalogo,
 } from "./pedido";
+import type { CondicionPago } from "./cuentas";
 
 export type NuevoPedido = {
   tenantId: string;
@@ -27,6 +28,8 @@ export type NuevoPedido = {
   total: number;
   /** Primera entrada del historial del pedido. */
   historial: { empleadoId: number | null; comentario: string };
+  /** Contado o crédito. Sin valor, la base toma la del cliente. */
+  condicionPago?: CondicionPago;
 };
 
 export type PedidoGuardado = { id: number; numeroPedido: number };

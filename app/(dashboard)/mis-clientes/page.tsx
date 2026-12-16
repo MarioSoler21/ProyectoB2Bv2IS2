@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleCheck, Phone, User } from "lucide-react";
+import { CircleCheck, Phone, User, Wallet } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +11,8 @@ import {
 import { exigirPermiso } from "@/lib/auth/acceso";
 import { puede } from "@/lib/auth/permisos";
 import { getCartera } from "@/lib/data/catalogo";
+import { saldosDeCartera } from "@/lib/data/cuentas";
+import { money } from "@/lib/admin-labels";
 import { coincideConsulta } from "@/lib/filtro-texto";
 import { BuscadorUrl } from "@/components/buscador-url";
 
@@ -22,7 +24,7 @@ export default async function MisClientesPage({
   const { creado, q } = await searchParams;
   const numeroCreado = /^\d+$/.test(creado ?? "") ? creado : null;
   const tenant = await exigirPermiso("tomar_pedidos");
-  const cartera = await getCartera(tenant);
+  const [cartera, saldos] = await Promise.all([getCartera(tenant), saldosDeCartera(tenant)]);
   const clientes = cartera.filter((c) =>
     coincideConsulta([c.nombre_negocio, c.nombre_contacto, c.telefono], q),
   );
@@ -89,6 +91,15 @@ export default async function MisClientesPage({
                     <Phone className="size-3.5 shrink-0" aria-hidden />
                     {cliente.telefono}
                   </p>
+                )}
+                {saldos?.has(cliente.id) && (
+                  <Link
+                    href={`/cuentas/${cliente.id}`}
+                    className="flex items-center gap-2 font-medium text-amber-700 hover:underline dark:text-amber-400"
+                  >
+                    <Wallet className="size-3.5 shrink-0" aria-hidden />
+                    Debe {money.format(saldos.get(cliente.id) ?? 0)}
+                  </Link>
                 )}
               </CardContent>
               <CardContent>

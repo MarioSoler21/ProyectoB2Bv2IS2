@@ -27,6 +27,8 @@ const PERMISOS = {
   descargar_reportes: ["admin", "despacho"],
   /** Por producto: qué clientes lo ven y a qué precio (el vendedor, solo su cartera). */
   precios_por_cliente: ["admin", "vendedor"],
+  /** Cuentas por cobrar: saldos y abonos (el vendedor, solo su cartera). */
+  cuentas_por_cobrar: ["admin", "vendedor"],
   /** Métricas del negocio. */
   ver_dashboard: ["admin"],
   /** Usuarios, clientes, catálogo, stock, zonas y configuración. */
@@ -44,6 +46,7 @@ export const SECCIONES = [
   { href: "/mis-clientes", permiso: "tomar_pedidos" },
   { href: "/productos", permiso: "precios_por_cliente" },
   { href: "/despacho", permiso: "despachar" },
+  { href: "/cuentas", permiso: "cuentas_por_cobrar" },
   { href: "/admin", permiso: "administrar" },
   { href: "/dashboard", permiso: "ver_dashboard" },
   { href: "/descargas", permiso: "descargar_reportes" },

@@ -15,6 +15,7 @@ import {
   excedeCantidadMaxima,
   type OrigenPedido,
 } from "@/lib/domain/pedido";
+import type { CondicionPago } from "@/lib/domain/cuentas";
 import { errorAgotados } from "@/lib/domain/existencias";
 import type { PedidoGuardado, PedidoRepository } from "@/lib/domain/puertos";
 
@@ -27,6 +28,8 @@ export type CrearPedidoInput = {
   empleadoId: number | null;
   origen: OrigenPedido;
   cantidades: Map<number, number>;
+  /** Contado o crédito elegido al crear. Sin valor, el del cliente. */
+  condicionPago?: CondicionPago;
 };
 
 export const ERROR_SIN_LINEAS = "Elige al menos un producto con cantidad mayor a cero.";
@@ -34,7 +37,7 @@ export const ERROR_CANTIDAD_MAXIMA = `La cantidad máxima por producto es ${CANT
 
 export async function crearPedido(
   repo: PedidoRepository,
-  { tenantId, clienteId, zonaId, vendedorId, empleadoId, origen, cantidades }: CrearPedidoInput,
+  { tenantId, clienteId, zonaId, vendedorId, empleadoId, origen, cantidades, condicionPago }: CrearPedidoInput,
 ): Promise<PedidoGuardado> {
   const catalogo = await repo.catalogoActivo(tenantId, clienteId);
   const agotados = catalogo.filter((p) => p.agotado && (cantidades.get(p.id) ?? 0) > 0);
@@ -56,5 +59,6 @@ export async function crearPedido(
     lineas,
     ...calcularTotales(lineas),
     historial: { empleadoId, comentario: comentarioInicial(origen) },
+    ...(condicionPago ? { condicionPago } : {}),
   });
 }

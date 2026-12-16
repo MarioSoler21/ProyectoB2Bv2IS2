@@ -10,6 +10,7 @@ import {
   BarChart3,
   Download,
   Package,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -20,12 +21,17 @@ const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/mis-clientes", label: "Mis clientes", icon: Users },
   { href: "/productos", label: "Productos", icon: Package },
   { href: "/despacho", label: "Despacho", icon: Truck },
+  { href: "/cuentas", label: "Cuentas por cobrar", icon: Wallet },
   { href: "/admin", label: "Admin", icon: Settings },
   { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
   { href: "/descargas", label: "Descargas", icon: Download },
 ];
 
-const NOMBRE_CORTO: Record<string, string> = { "/mis-clientes": "Clientes", "/dashboard": "Números" };
+const NOMBRE_CORTO: Record<string, string> = {
+  "/mis-clientes": "Clientes",
+  "/dashboard": "Números",
+  "/cuentas": "Cobros",
+};
 
 function useNavVisible(permitidas: readonly string[]) {
   const pathname = usePathname();
