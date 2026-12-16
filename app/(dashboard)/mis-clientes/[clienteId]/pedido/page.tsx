@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { exigirPermiso } from "@/lib/auth/acceso";
 import { getClienteDeCartera, getProductos } from "@/lib/data/catalogo";
 import { condicionesCliente } from "@/lib/data/condiciones-cliente";
+import { condicionDeCliente } from "@/lib/data/cuentas";
 import { estadosDeEmpresa, getModoExistencias } from "@/lib/data/existencias";
 import { aplicarCondiciones } from "@/lib/domain/condiciones-cliente";
 import { historialCliente, plantillasCliente } from "@/lib/data/sugerencias";
@@ -42,9 +43,10 @@ export default async function NuevoPedidoPage({
 
   // El pedido del vendedor suele ser para mañana: se ofrece lo de ese día.
   const dia = diaSemana(sumarDias(hoyISO(), 1));
-  const [plantillas, historial] = await Promise.all([
+  const [plantillas, historial, condicionPago] = await Promise.all([
     plantillasCliente(tenant.id, cliente.id),
     historialCliente(tenant.id, cliente.id),
+    condicionDeCliente(tenant.id, cliente.id),
   ]);
   // La sugerencia no ofrece agotados.
   const ids = new Set(productos.filter((p) => !p.agotado).map((p) => p.id));
@@ -77,6 +79,7 @@ export default async function NuevoPedidoPage({
         productos={productos}
         sugerencia={sugerencia.lineas}
         detalleSugerencia={detalle}
+        condicionInicial={condicionPago}
       />
     </main>
   );

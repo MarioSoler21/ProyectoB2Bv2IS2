@@ -6,6 +6,7 @@ import { faltaMigracion } from "@/lib/infra/repo-recordatorios-supabase";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, parseId, pgErrorState } from "@/lib/admin-action-utils";
 import { parseForm, clienteSchema, type FormState } from "@/lib/validation/admin";
+import { esCondicionPago } from "@/lib/domain/cuentas";
 
 /**
  * La FK clientes.vendedor_id no impide asignar un usuario de otra empresa ni
@@ -28,6 +29,19 @@ async function validarVendedor(tenantId: string, vendedorId: number | null): Pro
   return null;
 }
 
+/** Contado o crédito por defecto. Aparte: sin la migración de crédito, el resto se guarda igual. */
+async function guardarCondicionPago(tenantId: string, clienteId: number, formData: FormData): Promise<FormState | null> {
+  const condicion = formData.get("condicion_pago");
+  if (!esCondicionPago(condicion)) return null;
+  const { error } = await createAdminClient()
+    .from("clientes")
+    .update({ condicion_pago: condicion })
+    .eq("id", clienteId)
+    .eq("tenant_id", tenantId);
+  if (error && !faltaMigracion(error)) return pgErrorState(error);
+  return null;
+}
+
 export async function crearCliente(
   _prev: FormState,
   formData: FormData,
@@ -39,10 +53,15 @@ export async function crearCliente(
   if (vendedorInvalido) return vendedorInvalido;
 
   const supabase = createAdminClient();
-  const { error } = await supabase
+  const { data: creado, error } = await supabase
     .from("clientes")
-    .insert({ ...parsed.data, tenant_id: tenant.id });
+    .insert({ ...parsed.data, tenant_id: tenant.id })
+    .select("id")
+    .single();
   if (error) return pgErrorState(error);
+
+  const errorCondicion = await guardarCondicionPago(tenant.id, Number(creado.id), formData);
+  if (errorCondicion) return errorCondicion;
 
   revalidatePath("/admin/clientes");
   revalidatePath("/mis-clientes");
@@ -68,6 +87,9 @@ export async function actualizarCliente(
     .eq("id", id)
     .eq("tenant_id", tenant.id);
   if (error) return pgErrorState(error);
+
+  const errorCondicion = await guardarCondicionPago(tenant.id, id, formData);
+  if (errorCondicion) return errorCondicion;
 
   // Va aparte: si la migración de recordatorios no está aplicada, el resto se guarda igual.
   const recordatorios = formData.get("recibir_recordatorios");

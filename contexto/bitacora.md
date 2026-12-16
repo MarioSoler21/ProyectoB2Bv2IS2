@@ -6,6 +6,18 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ## 2026-12-16
 
+### Crédito básico y cuentas por cobrar
+- **Pedido:** PR 2 de 3 para salir al mercado (alcance básico elegido por el
+  usuario: contado/crédito, abonos y saldo; sin límites ni antigüedad).
+- **Hecho (rama `feat/credito`):** condición de pago por cliente (Admin →
+  Clientes) y por pedido (elegible en el resumen del vendedor; el portal toma
+  la del cliente por trigger). Sección nueva "Cuentas por cobrar" (`/cuentas`
+  y `/cuentas/[id]`): total por cobrar, saldo por cliente, movimientos con
+  saldo acumulado, registrar abono (admin y vendedor de su cartera), anular
+  abono y cambiar condición (solo admin). "Debe L …" en Mis clientes.
+  Migración `20261217100001_credito_basico.sql`, `docs/credito.md`,
+  `tests/cuentas.test.ts` (154 tests en verde).
+
 ### Presentación del producto (requisito 14 de IS2)
 - **Pedido:** un HTML autocontenido que venda y explique Pedidly (8 secciones,
   ≥3 visuales, ≥700 palabras, responsive, enlaces y código de verificación).

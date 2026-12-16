@@ -1,5 +1,6 @@
 "use client";
 
+import { CONDICIONES_PAGO, CONDICION_LABEL, type CondicionPago } from "@/lib/domain/cuentas";
 import { Plus, Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -28,12 +29,15 @@ export function ClienteDialog({
   zonas,
   vendedores,
   recibeRecordatorios,
+  condicionPago,
 }: {
   cliente?: ClienteRow;
   zonas: Opcion[];
   vendedores: Opcion[];
   /** undefined = la migración de recordatorios no está aplicada: no se muestra. */
   recibeRecordatorios?: boolean;
+  /** Contado o crédito por defecto. undefined = falta la migración de crédito. */
+  condicionPago?: CondicionPago;
 }) {
   const editar = !!cliente;
   const zonaOpts = zonas.map((z) => ({ value: String(z.id), label: z.nombre }));
@@ -131,6 +135,15 @@ export function ClienteDialog({
             label="Activo"
             defaultChecked={cliente?.activo ?? true}
           />
+          {condicionPago !== undefined && (
+            <SelectField
+              name="condicion_pago"
+              label="Condición de pago"
+              errors={errors}
+              options={CONDICIONES_PAGO.map((c) => ({ value: c, label: CONDICION_LABEL[c] }))}
+              defaultValue={condicionPago}
+            />
+          )}
           {recibeRecordatorios !== undefined && (
             <SwitchField
               name="recibir_recordatorios"

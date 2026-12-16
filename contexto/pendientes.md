@@ -5,6 +5,13 @@ Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 
 _Última actualización: 2026-12-10_
 
+## Crédito básico (rama `feat/credito`)
+- [ ] Aplicar `20261217100001_credito_basico.sql` en Supabase antes de mezclar.
+- [ ] Probar: marcar un cliente "Crédito", crear pedido, despacharlo, ver el
+  saldo en Cuentas por cobrar, registrar y anular un abono.
+- [ ] Más adelante (fuera del alcance básico): límite y días de crédito,
+  vencidos y antigüedad de saldos.
+
 ## Control de existencias (rama `feat/control-existencias-manual`)
 - [x] `20261215100001_control_existencias.sql` aplicada (verificado 2026-12-11).
 - [ ] Revisar duplicados en el catálogo ("Lomo de Cerdo" / "LOMO DE CERDO",

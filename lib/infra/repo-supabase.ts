@@ -10,6 +10,7 @@ import { estadosDeEmpresa } from "@/lib/data/existencias";
 import { sePuedePedir } from "@/lib/domain/existencias";
 import { aplicarCondiciones } from "@/lib/domain/condiciones-cliente";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { faltaMigracion } from "./repo-recordatorios-supabase";
 import type { ProductoCatalogo } from "@/lib/domain/pedido";
 import type {
   NuevoPedido,
@@ -89,6 +90,17 @@ export function repoSupabase(): PedidoRepository {
         empleado_id: pedido.historial.empleadoId,
         comentario: pedido.historial.comentario,
       });
+
+      // Aparte del insert: si la migración de crédito no está aplicada, el
+      // pedido se crea igual (y queda de contado).
+      if (pedido.condicionPago) {
+        const { error: errorCondicion } = await supabase
+          .from("pedidos")
+          .update({ condicion_pago: pedido.condicionPago })
+          .eq("id", data.id)
+          .eq("tenant_id", pedido.tenantId);
+        if (errorCondicion && !faltaMigracion(errorCondicion)) throw errorCondicion;
+      }
 
       return { id: Number(data.id), numeroPedido: Number(data.numero_pedido) };
     },

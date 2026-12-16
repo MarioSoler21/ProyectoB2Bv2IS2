@@ -7,6 +7,7 @@ import {
   BarChart3,
   Download,
   Package,
+  Wallet,
   ArrowRight,
   type LucideIcon,
 } from "lucide-react";
@@ -25,6 +26,7 @@ const ACCESOS: Record<HrefSeccion, { label: string; desc: string; icon: LucideIc
   "/mis-clientes": { label: "Mis clientes", desc: "Tu cartera y nuevo pedido", icon: Users },
   "/productos": { label: "Productos", desc: "Qué clientes ven cada producto y a qué precio", icon: Package },
   "/despacho": { label: "Despacho", desc: "Confirmar, preparar, despachar y entregar", icon: Truck },
+  "/cuentas": { label: "Cuentas por cobrar", desc: "Quién debe, cuánto, y registrar abonos", icon: Wallet },
   "/admin": { label: "Admin", desc: "Usuarios, clientes, catálogo y precios", icon: Settings },
   "/dashboard": { label: "Dashboard", desc: "Cómo va el negocio", icon: BarChart3 },
   "/descargas": { label: "Descargas", desc: "Reportes de pedidos en PDF o CSV", icon: Download },

@@ -15,6 +15,7 @@ import { crearPedido as crearPedidoCasoDeUso } from "@/lib/aplicacion/crear-pedi
 import { sesionConPermiso } from "@/lib/auth/acceso";
 import { getClienteDeCartera } from "@/lib/data/catalogo";
 import { repoSupabase } from "@/lib/infra/repo-supabase";
+import { esCondicionPago, type CondicionPago } from "@/lib/domain/cuentas";
 
 function leerCantidades(formData: FormData): Map<number, number> {
   const cantidades = new Map<number, number>();
@@ -46,6 +47,7 @@ export async function crearPedido(formData: FormData) {
     empleadoId: sesion.usuarioId,
     origen,
     cantidades: leerCantidades(formData),
+    condicionPago: esCondicionPago(formData.get("condicion_pago")) ? (formData.get("condicion_pago") as CondicionPago) : undefined,
   }), { origen, empresa: sesion.id });
 
   redirect(`/mis-clientes?creado=${pedido.numeroPedido}`);

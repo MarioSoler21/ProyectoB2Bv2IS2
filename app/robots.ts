@@ -15,6 +15,7 @@ export default function robots(): MetadataRoute.Robots {
         "/admin",
         "/despacho",
         "/descargas",
+        "/cuentas",
         "/mis-clientes",
         "/operador",
         "/pedido",

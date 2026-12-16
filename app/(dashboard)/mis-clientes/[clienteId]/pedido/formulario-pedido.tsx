@@ -24,6 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { CONDICIONES_PAGO, CONDICION_LABEL, type CondicionPago } from "@/lib/domain/cuentas";
 import { CANTIDAD_MAXIMA } from "@/lib/domain/pedido";
 import { coincideConsulta } from "@/lib/filtro-texto";
 import type { LineaPedido } from "@/lib/portal/types";
@@ -57,8 +58,11 @@ export function FormularioPedido({
   productos,
   sugerencia,
   detalleSugerencia,
+  condicionInicial,
 }: {
   clienteId: number;
+  /** Condición del cliente. null = el crédito no está disponible (falta la migración). */
+  condicionInicial: CondicionPago | null;
   productos: ProductoPedido[];
   /** Pedido sugerido para este cliente: se ofrece arriba, no se carga solo. */
   sugerencia: LineaPedido[];
@@ -97,6 +101,7 @@ export function FormularioPedido({
   const [consulta, setConsulta] = useState("");
   const [revisando, setRevisando] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [condicion, setCondicion] = useState<CondicionPago | null>(condicionInicial);
 
   const lineas = productos.filter((p) => (cantidades[p.id] ?? 0) > 0);
   const total = lineas.reduce((suma, p) => suma + p.precio * cantidades[p.id], 0);
@@ -120,6 +125,7 @@ export function FormularioPedido({
       }}
     >
       <input type="hidden" name="clienteId" value={clienteId} />
+      {condicion && <input type="hidden" name="condicion_pago" value={condicion} />}
 
       {sugerido.length > 0 && (
         <OfertaSugerido
@@ -258,6 +264,28 @@ export function FormularioPedido({
             <span>Total</span>
             <span className="tabular-nums">{formatoMoneda.format(total)}</span>
           </p>
+          {condicion && (
+            <div role="radiogroup" aria-label="Condición de pago" className="flex items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Pago:</span>
+              {CONDICIONES_PAGO.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={condicion === c}
+                  disabled={enviando}
+                  onClick={() => setCondicion(c)}
+                  className={`rounded-full px-3 py-1 ring-1 transition-colors ${
+                    condicion === c
+                      ? "bg-primary text-primary-foreground ring-primary"
+                      : "text-foreground ring-foreground/15 hover:bg-muted"
+                  }`}
+                >
+                  {CONDICION_LABEL[c]}
+                </button>
+              ))}
+            </div>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={enviando}>Seguir editando</AlertDialogCancel>
             <Button type="button" disabled={enviando} onClick={confirmar}>
