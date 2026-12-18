@@ -47,3 +47,6 @@ next-env.d.ts
 # supabase
 supabase/.branches
 supabase/.temp
+
+# Archivos solo de esta PC (informes, capturas, logos, SQL suelto)
+/local/
