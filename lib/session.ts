@@ -11,7 +11,7 @@ import { getTenant } from "@/lib/data/admin";
  * Sesion real de la app: usuario autenticado con Supabase Auth (correo +
  * contraseña, ver app/login/) + su(s) fila(s) en public.usuarios + el
  * tenant activo. Un mismo auth.users puede tener una fila usuarios por
- * tenant (README-arquitectura.md §2) — cuando eso pasa, el usuario puede
+ * tenant (docs/arquitectura-multitenant.md §2) — cuando eso pasa, el usuario puede
  * cambiar de negocio activo (ver `negocios` + setActiveTenant) sin volver a
  * loguearse.
  *

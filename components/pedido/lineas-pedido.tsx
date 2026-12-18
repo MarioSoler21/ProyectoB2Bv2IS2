@@ -46,7 +46,9 @@ export function LineasPedido({ lineas, productosPorId, onCambiarCantidad, onQuit
 
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{producto.nombre}</p>
-                  <p className="font-mono text-xs text-muted-foreground">{producto.sku}</p>
+                  <p className="truncate font-mono text-xs text-muted-foreground" title={producto.sku}>
+                    {producto.sku}
+                  </p>
                 </div>
 
                 <SelectorCantidad

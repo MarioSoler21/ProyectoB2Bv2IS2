@@ -126,47 +126,52 @@ function EdicionPedido({
         </DialogDescription>
       </DialogHeader>
 
-      {/* fieldset disabled: un pedido que ya salió se ve pero no se toca. */}
-      <fieldset disabled={soloLectura || guardando} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
-        {soloLectura && (
-          <p className="rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
-            Este pedido ya fue despachado; no se puede editar.
-          </p>
-        )}
+      {/* El scroll va en un div: un <fieldset> mide al menos lo que su
+          contenido (min-inline-size: min-content), así que un SKU largo lo
+          ensanchaba más que el modal y el contenido tapaba el pie.
+          fieldset disabled: un pedido que ya salió se ve pero no se toca. */}
+      <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
+        <fieldset disabled={soloLectura || guardando} className="m-0 min-w-0 space-y-4 border-0 p-4">
+          {soloLectura && (
+            <p className="rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
+              Este pedido ya fue despachado; no se puede editar.
+            </p>
+          )}
 
-        {!soloLectura && (
-          <BuscadorProductos
-            productos={catalogo}
-            lineas={lineas}
-            onAgregar={(id) => setLineas((actual) => agregarUno(actual, id))}
-          />
-        )}
+          {!soloLectura && (
+            <BuscadorProductos
+              productos={catalogo}
+              lineas={lineas}
+              onAgregar={(id) => setLineas((actual) => agregarUno(actual, id))}
+            />
+          )}
 
-        {lineas.length > 0 ? (
-          <LineasPedido
-            lineas={lineas}
-            productosPorId={productosPorId}
-            onCambiarCantidad={(id, cantidad) => setLineas((actual) => fijarCantidad(actual, id, cantidad))}
-            onQuitar={(id) => setLineas((actual) => quitarLinea(actual, id))}
-          />
-        ) : (
-          <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-            El pedido no tiene productos. Agrega al menos uno para guardarlo.
-          </p>
-        )}
+          {lineas.length > 0 ? (
+            <LineasPedido
+              lineas={lineas}
+              productosPorId={productosPorId}
+              onCambiarCantidad={(id, cantidad) => setLineas((actual) => fijarCantidad(actual, id, cantidad))}
+              onQuitar={(id) => setLineas((actual) => quitarLinea(actual, id))}
+            />
+          ) : (
+            <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+              El pedido no tiene productos. Agrega al menos uno para guardarlo.
+            </p>
+          )}
 
-        <div className="space-y-1.5">
-          <Label htmlFor={`notas-${pedido.id}`}>Notas</Label>
-          <Textarea
-            id={`notas-${pedido.id}`}
-            value={notas}
-            onChange={(e) => setNotas(e.target.value)}
-            maxLength={NOTAS_MAX_CARACTERES}
-            placeholder="Indicaciones para la entrega…"
-            className="min-h-20"
-          />
-        </div>
-      </fieldset>
+          <div className="space-y-1.5">
+            <Label htmlFor={`notas-${pedido.id}`}>Notas</Label>
+            <Textarea
+              id={`notas-${pedido.id}`}
+              value={notas}
+              onChange={(e) => setNotas(e.target.value)}
+              maxLength={NOTAS_MAX_CARACTERES}
+              placeholder="Indicaciones para la entrega…"
+              className="min-h-20"
+            />
+          </div>
+        </fieldset>
+      </div>
 
       <DialogFooter className="m-0 flex-col gap-2 rounded-none border-t bg-transparent p-4 sm:flex-col">
         <div className="flex items-center justify-between text-sm">
