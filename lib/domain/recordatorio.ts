@@ -120,7 +120,7 @@ export function segmentosSms(texto: string): { segmentos: number; caracteres: nu
  */
 export function armarMensaje(
   plantilla: string | null | undefined,
-  datos: { negocio: string; contacto?: string | null; empresa: string; enlace: string },
+  datos: DatosRecordatorio,
   canal: Canal = "whatsapp",
 ): string {
   const base = plantilla?.trim() || MENSAJE_PREDETERMINADO;
@@ -131,6 +131,17 @@ export function armarMensaje(
   // Sin {enlace} el mensaje no sirve: se agrega al final.
   const conEnlace = texto.includes("{enlace}") ? texto.replaceAll("{enlace}", datos.enlace) : `${texto} ${datos.enlace}`;
   return canal === "sms" ? aTextoSms(conEnlace) : conEnlace;
+}
+
+export type DatosRecordatorio = { negocio: string; contacto?: string | null; empresa: string; enlace: string };
+
+/**
+ * Variables de la plantilla de WhatsApp aprobada (Twilio Content API). La
+ * plantilla tiene que usar este orden:
+ *   "Hola {{1}}, hoy es tu día de pedido con {{2}}. Haz tu pedido aquí: {{3}}"
+ */
+export function variablesPlantilla(datos: DatosRecordatorio): Record<"1" | "2" | "3", string> {
+  return { "1": datos.negocio.trim(), "2": datos.empresa.trim(), "3": datos.enlace };
 }
 
 export type MotivoOmision = "sin_telefono" | "no_le_toca" | "ya_pidio" | "ya_avisado" | "no_quiere";

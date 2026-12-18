@@ -13,6 +13,7 @@ import {
   esHoraDeEnviar,
   type Canal,
   type ClienteRecordatorio,
+  type DatosRecordatorio,
   type MotivoOmision,
 } from "@/lib/domain/recordatorio";
 import { ZONA_HORARIA, hoyISO } from "@/lib/portal/fechas";
@@ -47,7 +48,11 @@ export interface EnviadorMensajes {
   /** true cuando no hay proveedor configurado: no sale ningún mensaje real. */
   readonly simulado: boolean;
   readonly canal: Canal;
-  enviar(destino: string, texto: string): Promise<ResultadoEnvio>;
+  /**
+   * Manda `texto`. Si el proveedor usa una plantilla aprobada (WhatsApp),
+   * arma el mensaje con `datos` en lugar del texto libre.
+   */
+  enviar(destino: string, texto: string, datos?: DatosRecordatorio): Promise<ResultadoEnvio>;
 }
 
 export type ResumenRecordatorios = {
@@ -104,13 +109,14 @@ export async function enviarRecordatorios(
         continue;
       }
 
-      const texto = armarMensaje(empresa.mensaje, {
+      const datos: DatosRecordatorio = {
         negocio: cliente.negocio,
         contacto: cliente.contacto,
         empresa: empresa.empresa,
         enlace: enlacePortal(cliente.token),
-      }, mensajero.canal);
-      const resultado = await mensajero.enviar(decision.telefono, texto);
+      };
+      const texto = armarMensaje(empresa.mensaje, datos, mensajero.canal);
+      const resultado = await mensajero.enviar(decision.telefono, texto, datos);
       mandadosEmpresa++;
 
       if (resultado.ok) {
