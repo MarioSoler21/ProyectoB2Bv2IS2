@@ -68,6 +68,12 @@ cron corre como máximo una vez al día, y cada empresa elige su hora.
   del cliente, WhatsApp solo deja mandar **plantillas aprobadas**: el
   recordatorio tendrá que registrarse como plantilla (Content API,
   `ContentSid`) antes de usarlo con clientes reales.
+- **Plantilla en la app:** con `TWILIO_CONTENT_SID=HX…` el recordatorio sale
+  como plantilla (`ContentSid` + `ContentVariables`) en vez de texto libre.
+  Crearla en Twilio → Content Template Builder, categoría *Utility*, con el
+  cuerpo `Hola {{1}}, hoy es tu día de pedido con {{2}}. Haz tu pedido aquí: {{3}}`
+  ({{1}} negocio, {{2}} empresa, {{3}} enlace) y mandarla a aprobar por
+  WhatsApp. Con plantilla, el mensaje del panel no se usa: manda la plantilla.
 - Para volver a SMS: `RECORDATORIOS_CANAL=sms` y un número de Twilio con SMS.
 
 ## Observabilidad

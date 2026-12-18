@@ -216,6 +216,20 @@ test("Twilio por WhatsApp: antepone whatsapp: a los dos números", async () => {
   assert.equal((init.headers as Record<string, string>).authorization, `Basic ${Buffer.from("AC1:secreto").toString("base64")}`);
 });
 
+test("Twilio por WhatsApp con plantilla: manda ContentSid y las variables, sin Body", async () => {
+  let cuerpo: URLSearchParams | undefined;
+  const fetchFalso = (async (_url: string, init: RequestInit) => {
+    cuerpo = init.body as URLSearchParams;
+    return new Response(JSON.stringify({ sid: "SM7" }), { status: 201 });
+  }) as unknown as typeof fetch;
+  const wa = mensajeroTwilio({ accountSid: "AC1", authToken: "x", from: "+17372508034", contentSid: "HX123" }, fetchFalso);
+  const datos = { negocio: "Ferretería Uno", empresa: "Distribuidora Sol", enlace: "https://x.app/p/1" };
+  assert.deepEqual(await wa.enviar("+50499990000", "texto libre", datos), { ok: true, id: "SM7" });
+  assert.equal(cuerpo?.get("ContentSid"), "HX123");
+  assert.deepEqual(JSON.parse(cuerpo?.get("ContentVariables") ?? "{}"), { 1: "Ferretería Uno", 2: "Distribuidora Sol", 3: "https://x.app/p/1" });
+  assert.equal(cuerpo?.get("Body"), null);
+});
+
 test("Twilio por SMS: los números van tal cual", async () => {
   let cuerpo: URLSearchParams | undefined;
   const fetchFalso = (async (_url: string, init: RequestInit) => {

@@ -12,10 +12,14 @@
  *   TWILIO_FROM (número de Twilio habilitado para WhatsApp, +1…; en el
  *   sandbox es +14155238886) o TWILIO_MESSAGING_SERVICE_SID.
  *   RECORDATORIOS_CANAL (opcional): whatsapp (por defecto) o sms.
+ *   TWILIO_CONTENT_SID (opcional, solo WhatsApp): plantilla aprobada (HX…).
+ *   Fuera de la ventana de 24 h WhatsApp rechaza el texto libre (error 21654,
+ *   "ContentSid Required"); con la plantilla el mensaje sale siempre. Las
+ *   variables van en el orden de variablesPlantilla (dominio).
  */
 
 import type { EnviadorMensajes, ResultadoEnvio } from "@/lib/aplicacion/enviar-recordatorios";
-import type { Canal } from "@/lib/domain/recordatorio";
+import { variablesPlantilla, type Canal, type DatosRecordatorio } from "@/lib/domain/recordatorio";
 import { log } from "@/lib/observabilidad/log";
 
 const TIEMPO_MAXIMO_MS = 10_000;
@@ -26,6 +30,7 @@ type ConfigTwilio = {
   from?: string;
   messagingServiceSid?: string;
   canal?: Canal;
+  contentSid?: string;
 };
 
 /** "+50499990000" → "whatsapp:+50499990000" (sin duplicar el prefijo). */
@@ -42,8 +47,14 @@ export function mensajeroTwilio(config: ConfigTwilio, hacerFetch: typeof fetch =
   return {
     simulado: false,
     canal,
-    async enviar(destino: string, texto: string): Promise<ResultadoEnvio> {
-      const cuerpo = new URLSearchParams({ To: direccion(destino), Body: texto });
+    async enviar(destino: string, texto: string, datosPlantilla?: DatosRecordatorio): Promise<ResultadoEnvio> {
+      const cuerpo = new URLSearchParams({ To: direccion(destino) });
+      if (canal === "whatsapp" && config.contentSid && datosPlantilla) {
+        cuerpo.set("ContentSid", config.contentSid);
+        cuerpo.set("ContentVariables", JSON.stringify(variablesPlantilla(datosPlantilla)));
+      } else {
+        cuerpo.set("Body", texto);
+      }
       if (config.messagingServiceSid) cuerpo.set("MessagingServiceSid", config.messagingServiceSid);
       else if (config.from) cuerpo.set("From", direccion(config.from));
 
@@ -99,6 +110,7 @@ export function mensajeroDesdeEntorno(env: Record<string, string | undefined> = 
     authToken: env.TWILIO_AUTH_TOKEN!.trim(),
     from: env.TWILIO_FROM?.trim() || undefined,
     messagingServiceSid: env.TWILIO_MESSAGING_SERVICE_SID?.trim() || undefined,
+    contentSid: env.TWILIO_CONTENT_SID?.trim() || undefined,
     canal,
   });
 }

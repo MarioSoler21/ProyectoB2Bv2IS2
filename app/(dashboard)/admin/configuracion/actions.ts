@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, pgErrorState } from "@/lib/admin-action-utils";
 import { getConfigRecordatorios } from "@/lib/data/recordatorios";
 import { getTenant } from "@/lib/data/admin";
-import { armarMensaje, normalizarTelefono } from "@/lib/domain/recordatorio";
+import { armarMensaje, normalizarTelefono, type DatosRecordatorio } from "@/lib/domain/recordatorio";
 import { mensajeroDesdeEntorno } from "@/lib/infra/mensajeria-twilio";
 import { faltaMigracion } from "@/lib/infra/repo-recordatorios-supabase";
 import { log } from "@/lib/observabilidad/log";
@@ -142,17 +142,14 @@ export async function enviarPruebaRecordatorio(
 
   const [row, config] = await Promise.all([getTenant(tenant.id), getConfigRecordatorios(tenant.id)]);
   const mensajero = mensajeroDesdeEntorno();
-  const texto = armarMensaje(
-    config?.mensaje,
-    {
-      negocio: "Cliente de prueba",
-      empresa: row?.nombre_app?.trim() || row?.nombre_empresa || "Pedidly",
-      enlace: URL_SITIO.toString(),
-    },
-    mensajero.canal,
-  );
+  const datos: DatosRecordatorio = {
+    negocio: "Cliente de prueba",
+    empresa: row?.nombre_app?.trim() || row?.nombre_empresa || "Pedidly",
+    enlace: URL_SITIO.toString(),
+  };
+  const texto = armarMensaje(config?.mensaje, datos, mensajero.canal);
 
-  const resultado = await mensajero.enviar(telefono, texto);
+  const resultado = await mensajero.enviar(telefono, texto, datos);
   const canal = mensajero.canal === "whatsapp" ? "WhatsApp" : "SMS";
   if (!resultado.ok) {
     log.warn("recordatorios.prueba_fallida", { canal: mensajero.canal });
