@@ -11,7 +11,7 @@ shared schema + `tenant_id` en cada tabla + Row Level Security.
 Stack: Next.js 16 (App Router, TS), Tailwind, React Hook Form + Zod, TanStack
 Query, Supabase (Postgres + Auth JWT por cookie), jsPDF + AutoTable.
 
-Detalle de arquitectura completo en **`README-arquitectura.md`** (por qué
+Detalle de arquitectura completo en **`../arquitectura-multitenant.md`** (por qué
 shared schema+RLS, cómo se resuelve `tenant_id` vía JWT, signup flow, alta de
 tenant nuevo).
 
@@ -25,7 +25,7 @@ tenant nuevo).
   `middleware.ts` (refresco de sesión).
 - `proxy.ts` en la raíz (Next 16 renombró `middleware.ts` → `proxy.ts`; hecho a mano).
 
-### Base de datos (supabase/migrations/, 12 archivos, ver README-arquitectura.md §4)
+### Base de datos (supabase/migrations/, 12 archivos, ver ../arquitectura-multitenant.md §4)
 Esquema completo desde cero: `tenants`, `tenant_contadores` + `siguiente_numero()`
 (correlativos atómicos por tenant), `usuarios`, `zonas`, `clientes`,
 `categorias_producto`, `productos`, `pedidos`, `pedido_items`,
@@ -112,7 +112,7 @@ Con eso: `npm run dev`, entrar a `/login`, elegir "Distribuidora Uno", y
 ## 5. Decisiones/convenciones a recordar
 
 - Shared schema + RLS (no schema-per-tenant/DB-per-tenant) — ver justificación
-  completa en README-arquitectura.md §1.
+  completa en ../arquitectura-multitenant.md §1.
 - `tenant_id` se resuelve del JWT vía `app_metadata.tenant_id` — nunca de
   `user_metadata` (el usuario no puede escribirlo).
 - `numero_pedido` / `correlativo` de factura: correlativos **por tenant**,

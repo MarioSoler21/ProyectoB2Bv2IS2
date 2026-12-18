@@ -21,7 +21,7 @@ import type { PortalRepositorio } from "./repositorio";
 
 /**
  * Implementación real sobre Supabase. Usa service_role (bypassa RLS) porque
- * el portal no tiene usuario autenticado — ver README-arquitectura.md §2 —
+ * el portal no tiene usuario autenticado — ver docs/arquitectura-multitenant.md §2 —
  * así que TODA consulta filtra explícitamente por tenant_id y cliente_id
  * resueltos desde el token.
  */

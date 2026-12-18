@@ -99,6 +99,11 @@ servicios/importacion-ia/  Microservicio de lectura con IA (Docker)
 supabase/migrations/       Esquema, RLS y funciones de Postgres
 tests/                     Tests unitarios
 docs/                      Arquitectura, ADRs, modelo de datos, bitácora de IA
+docs/diagramas/            PDFs de arquitectura y documentación técnica
+docs/historial/            Notas y capturas del arranque del proyecto
+catalogos-prueba/          Archivos de ejemplo para probar la importación
+contexto/                  Memoria de trabajo: resumen, bitácora, decisiones, pendientes
+local/                     Solo en tu PC (no se sube): informes, capturas, logos
 ```
 
 ## Documentación

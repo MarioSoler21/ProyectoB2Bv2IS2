@@ -99,4 +99,4 @@ tareas programadas.
 - [ADR-2: Importación inicial con lector CSV propio donde la IA propone y la persona confirma](adr/0002-importacion-csv-ia-propone-persona-confirma.md)
 
 El detalle del modelo multi-tenant (cómo se resuelve el `tenant_id` del
-usuario) sigue en [`README-arquitectura.md`](../README-arquitectura.md).
+usuario) sigue en [`arquitectura-multitenant.md`](arquitectura-multitenant.md).
