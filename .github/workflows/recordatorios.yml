@@ -1,6 +1,6 @@
-name: Recordatorios SMS
+name: Recordatorios WhatsApp
 
-# Cada hora (minuto 5) le pide a la app que mande los recordatorios por SMS
+# Cada hora (minuto 5) le pide a la app que mande los recordatorios por WhatsApp
 # de "hoy es tu día de pedido". La app decide a qué empresas les toca según la
 # hora que eligió cada una (hora de Honduras) y nunca manda dos veces el
 # mismo día al mismo cliente. Necesita el secreto CRON_SECRET en GitHub

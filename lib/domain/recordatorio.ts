@@ -1,11 +1,14 @@
 /**
- * CAPA: Dominio. Reglas puras del recordatorio por SMS ("hoy te tocaba pedir
- * y todavía no pediste"). Sin base de datos ni proveedor de SMS: se prueban
- * con datos en memoria.
+ * CAPA: Dominio. Reglas puras del recordatorio por WhatsApp o SMS ("hoy te
+ * tocaba pedir y todavía no pediste"). Sin base de datos ni proveedor: se
+ * prueban con datos en memoria.
  */
 
 import { diaSemana } from "@/lib/portal/fechas";
 import type { FechaISO } from "@/lib/portal/types";
+
+/** Por dónde sale el recordatorio. WhatsApp es el canal por defecto. */
+export type Canal = "whatsapp" | "sms";
 
 /** Código de país por defecto (Honduras) para números escritos sin "+". */
 export const CODIGO_PAIS = "504";
@@ -30,7 +33,7 @@ export const LARGO_SMS = 160;
  * Pasa un teléfono escrito a mano ("9999-0000", "+504 3311 2233",
  * "504-8877-6655") al formato internacional E.164 ("+50499990000").
  * Devuelve null si no parece un celular: los fijos de Honduras empiezan con 2
- * y no reciben SMS.
+ * y no tienen WhatsApp ni reciben SMS.
  */
 export function normalizarTelefono(texto: string | null | undefined, codigoPais = CODIGO_PAIS): string | null {
   if (!texto) return null;
@@ -111,12 +114,14 @@ export function segmentosSms(texto: string): { segmentos: number; caracteres: nu
 }
 
 /**
- * Arma el texto del SMS reemplazando {negocio}, {contacto}, {empresa} y
- * {enlace}, sin tildes que encarezcan el mensaje.
+ * Arma el texto del recordatorio reemplazando {negocio}, {contacto},
+ * {empresa} y {enlace}. Por SMS quita las tildes que encarecen el mensaje;
+ * por WhatsApp el texto queda tal cual.
  */
 export function armarMensaje(
   plantilla: string | null | undefined,
   datos: { negocio: string; contacto?: string | null; empresa: string; enlace: string },
+  canal: Canal = "whatsapp",
 ): string {
   const base = plantilla?.trim() || MENSAJE_PREDETERMINADO;
   const texto = base
@@ -125,7 +130,7 @@ export function armarMensaje(
     .replaceAll("{empresa}", datos.empresa.trim());
   // Sin {enlace} el mensaje no sirve: se agrega al final.
   const conEnlace = texto.includes("{enlace}") ? texto.replaceAll("{enlace}", datos.enlace) : `${texto} ${datos.enlace}`;
-  return aTextoSms(conEnlace);
+  return canal === "sms" ? aTextoSms(conEnlace) : conEnlace;
 }
 
 export type MotivoOmision = "sin_telefono" | "no_le_toca" | "ya_pidio" | "ya_avisado" | "no_quiere";
