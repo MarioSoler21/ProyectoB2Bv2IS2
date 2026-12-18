@@ -5,6 +5,16 @@ borra: se marca como reemplazada y se agrega la nueva.
 
 ---
 
+### Factura con CAI ahora, preparada para la electrónica — 2026-12-16
+- Se emite factura con CAI (rango autorizado por el SAR). El cálculo y el
+  caso de uso no dependen del CAI: el emisor es un puerto (`EmisorFiscal`)
+  que se cambia por uno electrónico cuando el SAR publique formatos.
+- Se factura solo un pedido despachado o entregado (antes se puede editar).
+  Una factura no se edita: se anula con motivo y se emite otra.
+- Solo el admin factura.
+- **Por qué:** la factura electrónica empieza en 2027 por etapas y sin fecha
+  para pymes; mientras tanto el CAI es lo válido. Elegido por el usuario.
+
 ### Sin control de existencias en la app — 2026-12-11
 - Un producto se puede pedir si está activo; no se muestran stock, mínimos,
   «disponible» ni «agotado». Reemplaza el control manual/por cantidades del
@@ -88,6 +98,15 @@ borra: se marca como reemplazada y se agrega la nueva.
   permiso de API; Pedidly solo hace GET). SAP: Service Layer v2.
 - Sincronización cada hora por GitHub Actions (como los recordatorios) y
   botón manual; URLs solo https públicas (sin IP privadas ni redirecciones).
+
+### Recordatorios por WhatsApp en vez de SMS — 2026-12-18
+- Mismo adaptador de Twilio con `whatsapp:` en los números; el canal se elige
+  con `RECORDATORIOS_CANAL` (whatsapp por defecto, sms opcional).
+- **Por qué:** los clientes ya usan WhatsApp y el SMS cuesta por segmento; la
+  API de Twilio es la misma, así que no hizo falta otro proveedor.
+- **Ojo:** fuera de la ventana de 24 h WhatsApp solo admite plantillas
+  aprobadas; con clientes reales hay que registrar el recordatorio como
+  plantilla.
 
 ### Recordatorios por SMS: Twilio por REST y cron en GitHub Actions — 2026-12-10
 - El SMS sale por la API REST de Twilio con `fetch` (sin SDK) y lo dispara un

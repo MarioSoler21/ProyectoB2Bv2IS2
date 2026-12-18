@@ -4,7 +4,86 @@ Lo más nuevo arriba. Cada entrada: qué se pidió → qué se hizo → cómo qu
 
 ---
 
+## 2026-12-18
+
+### WhatsApp con plantilla aprobada (PR #57, en main)
+- **Pedido:** que la prueba de WhatsApp funcione (opción 2: plantillas).
+- **Qué pasó:** Twilio devolvía 21654 "ContentSid Required". La cuenta es de
+  prueba en la consola nueva (1console.twilio.com): el número de pruebas es
+  +1 737 250 8034 (no el +1 415 523 8886 viejo) y solo admite plantillas.
+  En Vercel quedaron TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN y
+  TWILIO_FROM=+17372508034 (Production). El 8921-5787 hizo `join twilio-trial`.
+- **Hecho:** `TWILIO_CONTENT_SID` opcional: con él sale ContentSid +
+  ContentVariables {1 negocio, 2 empresa, 3 enlace}. 150/150 tests.
+- **Bloqueo:** crear la plantilla (Content Template Builder) pide pasar la
+  cuenta de Twilio a pagada. Hasta eso, la prueba sigue dando 21654.
+
+### Recordatorios por WhatsApp en vez de SMS (PR #56, en main)
+- **Pedido:** probar WhatsApp desde la app; "haz lo de whatsapp en vez de sms".
+- **Hecho:** el adaptador de Twilio pasó a `lib/infra/mensajeria-twilio.ts` y
+  manda por WhatsApp por defecto (`whatsapp:` en To/From);
+  `RECORDATORIOS_CANAL=sms` vuelve al SMS. Por WhatsApp se conservan las
+  tildes. Nuevo "Probar el WhatsApp" en Admin → Configuración (manda al
+  instante a un celular, no queda en el historial). Doc renombrado a
+  `docs/recordatorios.md` con los pasos del sandbox.
+- **Cómo quedó:** 149/149 tests, eslint y tsc limpios. Mergeado en main
+  (08f1510) y desplegado en Vercel. Twilio sigue sin credenciales: hasta cargarlas, todo es simulado.
+
+### Modal de editar pedido desbordado (PR #54, en main)
+- **Pedido:** en Despacho, el modal del pedido se salía por la derecha y
+  las Notas quedaban tapadas por el pie.
+- **Causa:** el scroll estaba en un `<fieldset>`, que mide al menos lo que
+  su contenido (`min-inline-size: min-content`). Un SKU largo lo ensanchaba
+  y dejaba de hacer scroll.
+- **Hecho:** el scroll pasa a un `div` con `min-w-0` y el fieldset queda
+  adentro (solo para deshabilitar). El SKU se corta con `…`
+  (`lineas-pedido.tsx`). CI en verde; se probó con una reproducción mínima
+  en el navegador, no en la app con sesión iniciada.
+
+### Raíz ordenada en carpetas (PR #55, en main)
+- En git: `diagramas-presentacion/` → `docs/diagramas/`,
+  `README-arquitectura.md` → `docs/arquitectura-multitenant.md`,
+  `CONTEXTO-SESION.md` e `image.png` → `docs/historial/`. README con mapa de
+  carpetas.
+- Solo en la PC (`/local/`, en `.gitignore`): `entrega-is2/informes` (los 3
+  PDF de cumplimiento), `entrega-is2/guia-curso`, `entrega-is2/capturas`,
+  `logos/` (Pedidly y DIBSA), `capturas/` y `sql/pendientes_produccion.sql`.
+- `main` se fusionó en `feat/factura-cai` (sin conflictos).
+
+---
+
+## 2026-12-17
+
+### PDF: temas del reto (M6–M9) aplicados a Pedidly
+- **Pedido:** seguir el informe de cumplimiento con los temas del reto
+  (patrones, arquitectura limpia, C4, colas/idempotencia, caché, PWA,
+  serverless, DORA, observabilidad, cabeceras, datos personales, IA).
+- **Hecho:** `Pedidly — Temas del reto M6–M9 aplicados.pdf` en la raíz (sin
+  commitear, 9 págs.). Cada tema con el archivo donde se ve, el estado y una
+  respuesta de examen. Resultado: 37 temas cumplen, 11 a medias y 4 faltan
+  (trazas, alertas por porcentaje, MTTR y caché de respuestas de la IA).
+  Se verificó que `main` ya está protegida (exige el check del CI). DORA
+  sacado de GitHub: 47 PRs en 21 días, tasa de fallos de alrededor del 10 %.
+
+---
+
 ## 2026-12-16
+
+### Factura fiscal con CAI
+- **Pedido:** PR 3 de 3 para salir al mercado. Antes de programar se revisó
+  la factura electrónica del SAR (desde el 6 de enero de 2027, por etapas;
+  el CAI sigue mientras a la empresa no le toque). El usuario eligió "CAI
+  ahora, adaptable".
+- **Hecho (rama `feat/factura-cai`):** sección Facturas (solo admin):
+  configurar datos fiscales y rangos CAI, emitir desde Despacho (pedido
+  despachado o entregado) con vista previa, ver, PDF y anular con motivo.
+  ISV 15 %/18 %/exento por producto, RTN y razón social del cliente,
+  exonerados, total en letras. Número asignado en la base con el rango
+  bloqueado (`emitir_factura`). El emisor es un puerto (`EmisorFiscal`) para
+  cambiarlo por la factura electrónica. Migración
+  `20261218100001_factura_cai.sql`, `docs/factura.md`,
+  `tests/factura.test.ts` (161 tests en verde, build ok). La migración no se
+  pudo ejecutar en local (Docker apagado).
 
 ### Presentación del producto (requisito 14 de IS2)
 - **Pedido:** un HTML autocontenido que venda y explique Pedidly (8 secciones,

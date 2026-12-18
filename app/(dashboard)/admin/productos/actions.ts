@@ -4,7 +4,9 @@ import { log } from "@/lib/observabilidad/log";
 import { revalidatePath } from "next/cache";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { esTasaIsv } from "@/lib/domain/factura";
 import { problemaImagen, subirImagenProducto } from "@/lib/infra/imagenes-productos";
+import { faltaMigracion } from "@/lib/infra/repo-recordatorios-supabase";
 import { requireAdmin, parseId, pgErrorState } from "@/lib/admin-action-utils";
 import {
   parseForm,
@@ -34,6 +36,23 @@ async function cambioImagen(tenantId: string, formData: FormData): Promise<Cambi
   return {};
 }
 
+/**
+ * ISV del producto (15, 18 o 0 = exento). Va aparte: el formulario solo lo
+ * manda si la migración de facturación está aplicada.
+ */
+async function guardarTasaIsv(tenantId: string, id: number, formData: FormData): Promise<FormState | null> {
+  const valor = formData.get("tasa_isv");
+  if (typeof valor !== "string") return null;
+  const tasa = Number(valor);
+  if (!esTasaIsv(tasa)) return { ok: false, fieldErrors: { tasa_isv: ["Elige 15 %, 18 % o exento."] } };
+  const { error } = await createAdminClient()
+    .from("productos")
+    .update({ tasa_isv: tasa })
+    .eq("id", id)
+    .eq("tenant_id", tenantId);
+  return error && !faltaMigracion(error) ? pgErrorState(error) : null;
+}
+
 function revalidate() {
   revalidatePath("/admin/productos");
   revalidatePath("/pedidos/[token]/cliente", "page");
@@ -53,10 +72,14 @@ export async function crearProducto(
   if ("error" in imagen) return { ok: false, fieldErrors: { imagen: [imagen.error] } };
 
   const supabase = createAdminClient();
-  const { error } = await supabase
+  const { data: creado, error } = await supabase
     .from("productos")
-    .insert({ ...parsed.data, ...imagen, tenant_id: tenant.id });
+    .insert({ ...parsed.data, ...imagen, tenant_id: tenant.id })
+    .select("id")
+    .single();
   if (error) return pgErrorState(error);
+  const errorIsv = await guardarTasaIsv(tenant.id, Number(creado.id), formData);
+  if (errorIsv) return errorIsv;
 
   revalidate();
   return { ok: true };
@@ -81,6 +104,8 @@ export async function actualizarProducto(
     .eq("id", id)
     .eq("tenant_id", tenant.id);
   if (error) return pgErrorState(error);
+  const errorIsv = await guardarTasaIsv(tenant.id, id, formData);
+  if (errorIsv) return errorIsv;
 
   revalidate();
   return { ok: true };

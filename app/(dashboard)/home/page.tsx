@@ -6,6 +6,7 @@ import {
   Settings,
   BarChart3,
   Download,
+  Receipt,
   Package,
   ArrowRight,
   type LucideIcon,
@@ -28,6 +29,7 @@ const ACCESOS: Record<HrefSeccion, { label: string; desc: string; icon: LucideIc
   "/admin": { label: "Admin", desc: "Usuarios, clientes, catálogo y precios", icon: Settings },
   "/dashboard": { label: "Dashboard", desc: "Cómo va el negocio", icon: BarChart3 },
   "/descargas": { label: "Descargas", desc: "Reportes de pedidos en PDF o CSV", icon: Download },
+  "/facturas": { label: "Facturas", desc: "Factura fiscal con CAI de los pedidos despachados", icon: Receipt },
 };
 
 export default async function HomePage() {

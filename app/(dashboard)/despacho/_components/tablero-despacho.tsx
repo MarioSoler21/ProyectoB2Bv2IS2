@@ -29,7 +29,7 @@ import { DialogoPedido } from "./dialogo-pedido";
 import { GrupoDiaEncabezado } from "./grupo-dia";
 import { TarjetaDespacho } from "./tarjeta-despacho";
 
-type Props = Datos & { empresa: string };
+type Props = Datos & { empresa: string; puedeFacturar: boolean };
 
 /**
  * Cuánto queda a la vista el aviso con "Deshacer". El servidor acepta deshacer
@@ -49,6 +49,7 @@ function aplicarCambio(pedidos: PedidoDespacho[], { ids, hacia }: Cambio): Pedid
  */
 export function TableroDespacho({
   empresa,
+  puedeFacturar,
   hoy,
   pedidos,
   etiquetasDia,
@@ -209,6 +210,7 @@ export function TableroDespacho({
         pedido={pedidoAbierto}
         catalogo={catalogo}
         productosPorId={productosPorId}
+        puedeFacturar={puedeFacturar}
         onCerrar={() => setAbiertoId(null)}
       />
     </>
