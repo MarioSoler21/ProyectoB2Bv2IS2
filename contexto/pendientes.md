@@ -3,7 +3,17 @@
 Ordenado por prioridad. Al terminar algo, sacarlo de acá y anotarlo en
 `bitacora.md`.
 
-_Última actualización: 2026-12-10_
+_Última actualización: 2026-12-17_
+
+## Brechas del reto M6–M9 (PDF del 2026-12-17, sección 7)
+- [ ] `/api/health` profundo: `select 1` a Supabase con un tiempo máximo y
+  503 si falla.
+- [ ] `x-request-id` entre la app y el microservicio de IA, en los logs de los dos lados.
+- [ ] Alerta por tasa de errores (más del 5 % en 15 min), no solo por caída.
+- [ ] Caché de lecturas de la IA por SHA-256(archivo + versión de prompt + modelo).
+- [ ] Registrar incidentes para medir el MTTR. Diagrama C4 nivel 3.
+- [ ] Índices `pedido_items(producto_id)` y `pedidos(tenant_id, fecha_entrega)`;
+  agregar `rtn` al filtro `SENSIBLE` del logger.
 
 ## Factura con CAI (rama `feat/factura-cai`)
 - [ ] Aplicar `20261218100001_factura_cai.sql` en Supabase antes de mezclar
@@ -66,9 +76,12 @@ _Última actualización: 2026-12-10_
 - [ ] El `CRON_SECRET` actual es de prueba: cambiarlo por uno al azar (en los
   tres lugares a la vez) antes de tener clientes reales.
 - [ ] Probar en modo simulado (Configuración → encender → ver "Simulado").
-- [ ] Cuenta de Twilio + número con SMS; `TWILIO_*` en Vercel y `.env.local`
+- [ ] Twilio con sandbox de WhatsApp (`join` desde cada celular de prueba);
+  `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM=+14155238886` en Vercel y `.env.local`.
+  Para clientes reales: remitente WhatsApp Business aprobado y el recordatorio como plantilla (`ContentSid`)
   (al 2026-12-11 siguen vacías: sin eso no sale ningún SMS).
-- [ ] Opcional: WhatsApp como segundo canal; reintentar los fallidos.
+- [ ] Twilio pagado → plantilla "Hola {{1}}, hoy es tu día de pedido con {{2}}. Haz tu pedido aquí: {{3}}" (Utility) aprobada → `TWILIO_CONTENT_SID=HX…` en Vercel y redeploy.
+- [x] WhatsApp como canal de los recordatorios (PR #56). Falta: reintentar los fallidos.
 
 ## Entrega de Ingeniería de Software II (auditoría 2026-12-10)
 - [x] SonarCloud: las 8 vulnerabilidades y 2 smells corregidos en PR

@@ -99,6 +99,15 @@ borra: se marca como reemplazada y se agrega la nueva.
 - Sincronización cada hora por GitHub Actions (como los recordatorios) y
   botón manual; URLs solo https públicas (sin IP privadas ni redirecciones).
 
+### Recordatorios por WhatsApp en vez de SMS — 2026-12-18
+- Mismo adaptador de Twilio con `whatsapp:` en los números; el canal se elige
+  con `RECORDATORIOS_CANAL` (whatsapp por defecto, sms opcional).
+- **Por qué:** los clientes ya usan WhatsApp y el SMS cuesta por segmento; la
+  API de Twilio es la misma, así que no hizo falta otro proveedor.
+- **Ojo:** fuera de la ventana de 24 h WhatsApp solo admite plantillas
+  aprobadas; con clientes reales hay que registrar el recordatorio como
+  plantilla.
+
 ### Recordatorios por SMS: Twilio por REST y cron en GitHub Actions — 2026-12-10
 - El SMS sale por la API REST de Twilio con `fetch` (sin SDK) y lo dispara un
   workflow de GitHub Actions cada hora; sin credenciales el envío es simulado.
