@@ -100,7 +100,7 @@ const IA = [
   {
     icono: BellRing,
     titulo: "Recordatorios a tiempo",
-    texto: "Sabe qué día suele pedir cada cliente y le avisa por SMS si todavía no pidió.",
+    texto: "Sabe qué día suele pedir cada cliente y le avisa por WhatsApp si todavía no pidió.",
   },
 ];
 

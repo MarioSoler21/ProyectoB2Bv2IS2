@@ -147,7 +147,7 @@ export function ClienteDialog({
           {recibeRecordatorios !== undefined && (
             <SwitchField
               name="recibir_recordatorios"
-              label="Recordatorios por SMS"
+              label="Recordatorios por WhatsApp"
               defaultChecked={recibeRecordatorios}
             />
           )}

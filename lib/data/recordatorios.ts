@@ -4,7 +4,7 @@ import { faltaMigracion } from "@/lib/infra/repo-recordatorios-supabase";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Lecturas de los recordatorios por SMS para el panel. Si la migración
+ * Lecturas de los recordatorios (WhatsApp o SMS) para el panel. Si la migración
  * 20261211100001 todavía no se aplicó, devuelven null en vez de romper la
  * página.
  */
@@ -80,10 +80,3 @@ export async function clientesSinRecordatorios(tenantId: string): Promise<Set<nu
   return new Set((data ?? []).map((c) => Number(c.id)));
 }
 
-/** true si hay credenciales de Twilio: sin ellas los envíos quedan "simulados". */
-export function proveedorSmsConfigurado(): boolean {
-  const env = process.env;
-  return Boolean(
-    env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && (env.TWILIO_FROM || env.TWILIO_MESSAGING_SERVICE_SID),
-  );
-}

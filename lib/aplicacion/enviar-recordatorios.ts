@@ -1,8 +1,8 @@
 /**
  * CAPA: Caso de uso (aplicación).
  *
- * Manda por SMS el recordatorio "hoy es tu día de pedido" a los clientes que
- * todavía no pidieron. Recibe el repositorio y el enviador de SMS por
+ * Manda por WhatsApp (o SMS) el recordatorio "hoy es tu día de pedido" a los
+ * clientes que todavía no pidieron. Recibe el repositorio y el enviador por
  * parámetro: Supabase + Twilio en producción, fakes en memoria en los tests.
  */
 
@@ -11,7 +11,9 @@ import {
   armarMensaje,
   decidirRecordatorio,
   esHoraDeEnviar,
+  type Canal,
   type ClienteRecordatorio,
+  type DatosRecordatorio,
   type MotivoOmision,
 } from "@/lib/domain/recordatorio";
 import { ZONA_HORARIA, hoyISO } from "@/lib/portal/fechas";
@@ -40,12 +42,17 @@ export interface RecordatoriosRepository {
   completar(id: number, estado: EstadoEnvio, detalle: { proveedorId?: string; error?: string }): Promise<void>;
 }
 
-export type ResultadoSms = { ok: true; id: string } | { ok: false; error: string };
+export type ResultadoEnvio = { ok: true; id: string } | { ok: false; error: string };
 
-export interface EnviadorSms {
+export interface EnviadorMensajes {
   /** true cuando no hay proveedor configurado: no sale ningún mensaje real. */
   readonly simulado: boolean;
-  enviar(destino: string, texto: string): Promise<ResultadoSms>;
+  readonly canal: Canal;
+  /**
+   * Manda `texto`. Si el proveedor usa una plantilla aprobada (WhatsApp),
+   * arma el mensaje con `datos` en lugar del texto libre.
+   */
+  enviar(destino: string, texto: string, datos?: DatosRecordatorio): Promise<ResultadoEnvio>;
 }
 
 export type ResumenRecordatorios = {
@@ -58,7 +65,7 @@ export type ResumenRecordatorios = {
   omitidos: Partial<Record<MotivoOmision | "limite", number>>;
 };
 
-/** Tope por empresa y corrida, para que un error de datos no dispare miles de SMS. */
+/** Tope por empresa y corrida, para que un error de datos no dispare miles de mensajes. */
 export const LIMITE_POR_EMPRESA = 300;
 
 const formatoHora = new Intl.DateTimeFormat("en-US", { timeZone: ZONA_HORARIA, hour: "numeric", hourCycle: "h23" });
@@ -69,10 +76,10 @@ export function horaLocal(ahora: Date): number {
 }
 
 export async function enviarRecordatorios(
-  deps: { repo: RecordatoriosRepository; sms: EnviadorSms; enlacePortal: (token: string) => string },
+  deps: { repo: RecordatoriosRepository; mensajero: EnviadorMensajes; enlacePortal: (token: string) => string },
   ahora: Date = new Date(),
 ): Promise<ResumenRecordatorios> {
-  const { repo, sms, enlacePortal } = deps;
+  const { repo, mensajero, enlacePortal } = deps;
   const hoy = hoyISO(ahora);
   const hora = horaLocal(ahora);
   const resumen: ResumenRecordatorios = { fecha: hoy, hora, empresas: 0, enviados: 0, simulados: 0, fallidos: 0, omitidos: {} };
@@ -102,18 +109,19 @@ export async function enviarRecordatorios(
         continue;
       }
 
-      const texto = armarMensaje(empresa.mensaje, {
+      const datos: DatosRecordatorio = {
         negocio: cliente.negocio,
         contacto: cliente.contacto,
         empresa: empresa.empresa,
         enlace: enlacePortal(cliente.token),
-      });
-      const resultado = await sms.enviar(decision.telefono, texto);
+      };
+      const texto = armarMensaje(empresa.mensaje, datos, mensajero.canal);
+      const resultado = await mensajero.enviar(decision.telefono, texto, datos);
       mandadosEmpresa++;
 
       if (resultado.ok) {
-        await repo.completar(id, sms.simulado ? "simulado" : "enviado", { proveedorId: resultado.id });
-        if (sms.simulado) resumen.simulados++;
+        await repo.completar(id, mensajero.simulado ? "simulado" : "enviado", { proveedorId: resultado.id });
+        if (mensajero.simulado) resumen.simulados++;
         else resumen.enviados++;
       } else {
         await repo.completar(id, "fallido", { error: resultado.error });

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   enviarRecordatorios,
   horaLocal,
-  type EnviadorSms,
+  type EnviadorMensajes,
   type EstadoEnvio,
   type RecordatoriosRepository,
 } from "../lib/aplicacion/enviar-recordatorios";
@@ -18,7 +18,7 @@ import {
   segmentosSms,
   type ClienteRecordatorio,
 } from "../lib/domain/recordatorio";
-import { enviadorSmsDesdeEntorno, smsSimulado, smsTwilio } from "../lib/infra/sms-twilio";
+import { canalDesdeEntorno, mensajeroDesdeEntorno, mensajeroTwilio } from "../lib/infra/mensajeria-twilio";
 
 // 2026-12-10 es jueves (día 4).
 const HOY = "2026-12-10";
@@ -66,11 +66,16 @@ test("solo se envía desde la hora elegida y hasta las 19 h", () => {
   assert.equal(horaLocal(A_LAS_DOS), 14);
 });
 
-test("el mensaje reemplaza los datos, agrega el enlace y quita tildes caras", () => {
+test("el mensaje reemplaza los datos, agrega el enlace y por SMS quita tildes caras", () => {
   const datos = { negocio: "Ferretería Uno", contacto: "Ana", empresa: "Distribuidora Sol", enlace: "https://x.app/p/1" };
   assert.equal(
-    armarMensaje(null, datos),
+    armarMensaje(null, datos, "sms"),
     "Hola Ferreteria Uno, hoy es tu dia de pedido con Distribuidora Sol. Haz tu pedido aqui: https://x.app/p/1",
+  );
+  // Por WhatsApp (el canal por defecto) el texto queda con sus tildes.
+  assert.equal(
+    armarMensaje(null, datos),
+    "Hola Ferretería Uno, hoy es tu día de pedido con Distribuidora Sol. Haz tu pedido aquí: https://x.app/p/1",
   );
   assert.equal(armarMensaje("Hola {contacto}, te esperamos", datos), "Hola Ana, te esperamos https://x.app/p/1");
   // é y ñ existen en GSM-7 y se mantienen; ó no.
@@ -132,16 +137,17 @@ function repoEnMemoria(clientes: ClienteRecordatorio[], hora: number | null = 14
   return { repo, completados };
 }
 
-function smsFalso(simulado = false, falla = false) {
+function mensajeroFalso(simulado = false, falla = false) {
   const enviados: { destino: string; texto: string }[] = [];
-  const sms: EnviadorSms = {
+  const mensajero: EnviadorMensajes = {
     simulado,
+    canal: "whatsapp",
     async enviar(destino, texto) {
       enviados.push({ destino, texto });
       return falla ? { ok: false, error: "rechazado" } : { ok: true, id: `SM${enviados.length}` };
     },
   };
-  return { sms, enviados };
+  return { mensajero, enviados };
 }
 
 const enlacePortal = (token: string) => `https://www.pedidly.app/pedidos/${token}/cliente`;
@@ -152,8 +158,8 @@ test("caso de uso: avisa solo a quien le toca y no pidió", async () => {
     cliente({ id: 2, diasDePedido: [HOY] }),
     cliente({ id: 3, telefono: null }),
   ]);
-  const { sms, enviados } = smsFalso();
-  const resumen = await enviarRecordatorios({ repo, sms, enlacePortal }, A_LAS_DOS);
+  const { mensajero, enviados } = mensajeroFalso();
+  const resumen = await enviarRecordatorios({ repo, mensajero, enlacePortal }, A_LAS_DOS);
 
   assert.equal(resumen.enviados, 1);
   assert.deepEqual(resumen.omitidos, { ya_pidio: 1, sin_telefono: 1 });
@@ -164,63 +170,93 @@ test("caso de uso: avisa solo a quien le toca y no pidió", async () => {
 
 test("caso de uso: una segunda corrida el mismo día no repite el SMS", async () => {
   const { repo } = repoEnMemoria([cliente()]);
-  const { sms, enviados } = smsFalso();
-  await enviarRecordatorios({ repo, sms, enlacePortal }, A_LAS_DOS);
-  const segunda = await enviarRecordatorios({ repo, sms, enlacePortal }, A_LAS_DOS);
+  const { mensajero, enviados } = mensajeroFalso();
+  await enviarRecordatorios({ repo, mensajero, enlacePortal }, A_LAS_DOS);
+  const segunda = await enviarRecordatorios({ repo, mensajero, enlacePortal }, A_LAS_DOS);
   assert.equal(enviados.length, 1);
   assert.equal(segunda.omitidos.ya_avisado, 1);
 });
 
 test("caso de uso: antes de la hora elegida no manda nada", async () => {
   const { repo } = repoEnMemoria([cliente()], 16);
-  const { sms, enviados } = smsFalso();
-  const resumen = await enviarRecordatorios({ repo, sms, enlacePortal }, A_LAS_DOS);
+  const { mensajero, enviados } = mensajeroFalso();
+  const resumen = await enviarRecordatorios({ repo, mensajero, enlacePortal }, A_LAS_DOS);
   assert.equal(resumen.empresas, 0);
   assert.equal(enviados.length, 0);
 });
 
 test("caso de uso: registra fallidos y simulados", async () => {
   const fallido = repoEnMemoria([cliente()]);
-  const r1 = await enviarRecordatorios({ repo: fallido.repo, sms: smsFalso(false, true).sms, enlacePortal }, A_LAS_DOS);
+  const r1 = await enviarRecordatorios({ repo: fallido.repo, mensajero: mensajeroFalso(false, true).mensajero, enlacePortal }, A_LAS_DOS);
   assert.equal(r1.fallidos, 1);
   assert.equal(fallido.completados[0].estado, "fallido");
 
   const simulado = repoEnMemoria([cliente()]);
-  const r2 = await enviarRecordatorios({ repo: simulado.repo, sms: smsFalso(true).sms, enlacePortal }, A_LAS_DOS);
+  const r2 = await enviarRecordatorios({ repo: simulado.repo, mensajero: mensajeroFalso(true).mensajero, enlacePortal }, A_LAS_DOS);
   assert.equal(r2.simulados, 1);
   assert.equal(simulado.completados[0].estado, "simulado");
 });
 
-test("Twilio: arma el POST con autenticación y devuelve el id", async () => {
+test("Twilio por WhatsApp: antepone whatsapp: a los dos números", async () => {
   const pedidos: { url: string; init: RequestInit }[] = [];
   const fetchFalso = (async (url: string, init: RequestInit) => {
     pedidos.push({ url, init });
     return new Response(JSON.stringify({ sid: "SM123" }), { status: 201 });
   }) as unknown as typeof fetch;
 
-  const sms = smsTwilio({ accountSid: "AC1", authToken: "secreto", from: "+15550001111" }, fetchFalso);
-  assert.deepEqual(await sms.enviar("+50499990000", "Hola"), { ok: true, id: "SM123" });
+  const wa = mensajeroTwilio({ accountSid: "AC1", authToken: "secreto", from: "+14155238886" }, fetchFalso);
+  assert.equal(wa.canal, "whatsapp");
+  assert.deepEqual(await wa.enviar("+50499990000", "Hola"), { ok: true, id: "SM123" });
 
   const [{ url, init }] = pedidos;
   assert.equal(url, "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json");
   const cuerpo = init.body as URLSearchParams;
-  assert.equal(cuerpo.get("To"), "+50499990000");
-  assert.equal(cuerpo.get("From"), "+15550001111");
+  assert.equal(cuerpo.get("To"), "whatsapp:+50499990000");
+  assert.equal(cuerpo.get("From"), "whatsapp:+14155238886");
   assert.equal((init.headers as Record<string, string>).authorization, `Basic ${Buffer.from("AC1:secreto").toString("base64")}`);
+});
+
+test("Twilio por WhatsApp con plantilla: manda ContentSid y las variables, sin Body", async () => {
+  let cuerpo: URLSearchParams | undefined;
+  const fetchFalso = (async (_url: string, init: RequestInit) => {
+    cuerpo = init.body as URLSearchParams;
+    return new Response(JSON.stringify({ sid: "SM7" }), { status: 201 });
+  }) as unknown as typeof fetch;
+  const wa = mensajeroTwilio({ accountSid: "AC1", authToken: "x", from: "+17372508034", contentSid: "HX123" }, fetchFalso);
+  const datos = { negocio: "Ferretería Uno", empresa: "Distribuidora Sol", enlace: "https://x.app/p/1" };
+  assert.deepEqual(await wa.enviar("+50499990000", "texto libre", datos), { ok: true, id: "SM7" });
+  assert.equal(cuerpo?.get("ContentSid"), "HX123");
+  assert.deepEqual(JSON.parse(cuerpo?.get("ContentVariables") ?? "{}"), { 1: "Ferretería Uno", 2: "Distribuidora Sol", 3: "https://x.app/p/1" });
+  assert.equal(cuerpo?.get("Body"), null);
+});
+
+test("Twilio por SMS: los números van tal cual", async () => {
+  let cuerpo: URLSearchParams | undefined;
+  const fetchFalso = (async (_url: string, init: RequestInit) => {
+    cuerpo = init.body as URLSearchParams;
+    return new Response(JSON.stringify({ sid: "SM9" }), { status: 201 });
+  }) as unknown as typeof fetch;
+  const sms = mensajeroTwilio({ accountSid: "AC1", authToken: "x", from: "+15550001111", canal: "sms" }, fetchFalso);
+  await sms.enviar("+50499990000", "Hola");
+  assert.equal(cuerpo?.get("To"), "+50499990000");
+  assert.equal(cuerpo?.get("From"), "+15550001111");
 });
 
 test("Twilio: un rechazo vuelve como error legible", async () => {
   const fetchFalso = (async () =>
     new Response(JSON.stringify({ code: 21211, message: "Invalid 'To' Phone Number" }), { status: 400 })) as unknown as typeof fetch;
-  const sms = smsTwilio({ accountSid: "AC1", authToken: "x", from: "+1" }, fetchFalso);
-  assert.deepEqual(await sms.enviar("+504", "Hola"), { ok: false, error: "Twilio 400 (21211): Invalid 'To' Phone Number" });
+  const wa = mensajeroTwilio({ accountSid: "AC1", authToken: "x", from: "+1" }, fetchFalso);
+  assert.deepEqual(await wa.enviar("+504", "Hola"), { ok: false, error: "Twilio 400 (21211): Invalid 'To' Phone Number" });
 });
 
-test("sin credenciales de Twilio el enviador es simulado", () => {
-  assert.equal(enviadorSmsDesdeEntorno({}), smsSimulado);
-  assert.equal(enviadorSmsDesdeEntorno({ TWILIO_ACCOUNT_SID: "AC1", TWILIO_AUTH_TOKEN: "x" }), smsSimulado);
+test("sin credenciales de Twilio el enviador es simulado; el canal por defecto es WhatsApp", () => {
+  assert.equal(mensajeroDesdeEntorno({}).simulado, true);
+  assert.equal(mensajeroDesdeEntorno({ TWILIO_ACCOUNT_SID: "AC1", TWILIO_AUTH_TOKEN: "x" }).simulado, true);
   assert.equal(
-    enviadorSmsDesdeEntorno({ TWILIO_ACCOUNT_SID: "AC1", TWILIO_AUTH_TOKEN: "x", TWILIO_FROM: "+1" }).simulado,
+    mensajeroDesdeEntorno({ TWILIO_ACCOUNT_SID: "AC1", TWILIO_AUTH_TOKEN: "x", TWILIO_FROM: "+1" }).simulado,
     false,
   );
+  assert.equal(canalDesdeEntorno({}), "whatsapp");
+  assert.equal(canalDesdeEntorno({ RECORDATORIOS_CANAL: "SMS" }), "sms");
+  assert.equal(mensajeroDesdeEntorno({ RECORDATORIOS_CANAL: "sms" }).canal, "sms");
 });
