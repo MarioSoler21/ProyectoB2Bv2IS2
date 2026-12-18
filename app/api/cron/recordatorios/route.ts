@@ -1,5 +1,5 @@
 /**
- * GET /api/cron/recordatorios — corre el envío de recordatorios por SMS.
+ * GET /api/cron/recordatorios — corre el envío de recordatorios por WhatsApp (o SMS).
  *
  * Lo llama cada hora .github/workflows/recordatorios.yml con
  * `Authorization: Bearer <CRON_SECRET>`. Sin ese secreto responde 401: así
@@ -11,7 +11,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import { enviarRecordatorios } from "@/lib/aplicacion/enviar-recordatorios";
 import { repoRecordatoriosSupabase } from "@/lib/infra/repo-recordatorios-supabase";
-import { enviadorSmsDesdeEntorno } from "@/lib/infra/sms-twilio";
+import { mensajeroDesdeEntorno } from "@/lib/infra/mensajeria-twilio";
 import { log, medir } from "@/lib/observabilidad/log";
 import { URL_SITIO } from "@/lib/sitio";
 
@@ -33,20 +33,20 @@ export async function GET(request: Request) {
     return Response.json({ ok: false, error: "No autorizado." }, { status: 401 });
   }
 
-  const sms = enviadorSmsDesdeEntorno();
+  const mensajero = mensajeroDesdeEntorno();
   try {
     const resumen = await medir(
       "recordatorios.corrida",
       () =>
         enviarRecordatorios({
           repo: repoRecordatoriosSupabase(),
-          sms,
+          mensajero,
           enlacePortal: (token) => new URL(`/pedidos/${encodeURIComponent(token)}/cliente`, URL_SITIO).toString(),
         }),
-      { simulado: sms.simulado },
+      { simulado: mensajero.simulado, canal: mensajero.canal },
     );
-    log.info("recordatorios.resumen", { ...resumen, simulado: sms.simulado });
-    return Response.json({ ok: true, simulado: sms.simulado, ...resumen }, { headers: { "Cache-Control": "no-store" } });
+    log.info("recordatorios.resumen", { ...resumen, simulado: mensajero.simulado, canal: mensajero.canal });
+    return Response.json({ ok: true, simulado: mensajero.simulado, canal: mensajero.canal, ...resumen }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ ok: false, error: "Falló el envío de recordatorios." }, { status: 500 });
   }

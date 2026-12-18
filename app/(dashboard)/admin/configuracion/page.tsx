@@ -2,13 +2,14 @@ import { exigirPermiso } from "@/lib/auth/acceso";
 import { getTenant } from "@/lib/data/admin";
 import {
   getConfigRecordatorios,
-  proveedorSmsConfigurado,
   ultimosRecordatorios,
 } from "@/lib/data/recordatorios";
+import { canalDesdeEntorno, proveedorConfigurado } from "@/lib/infra/mensajeria-twilio";
 import { toBranding } from "@/lib/branding";
 import { AdminTabs } from "../_components/admin-tabs";
 import { ConfigForm } from "./config-form";
 import { LogoUploader } from "./logo-uploader";
+import { PruebaRecordatorioForm } from "./prueba-recordatorio-form";
 import { RecordatoriosForm } from "./recordatorios-form";
 
 const ESTADO_ENVIO: Record<string, string> = {
@@ -64,14 +65,18 @@ export default async function ConfiguracionAdminPage() {
           <ConfigForm tenant={row} />
 
           {recordatorios ? (
-            <RecordatoriosForm
-              config={recordatorios}
-              empresa={row.nombre_app?.trim() || row.nombre_empresa}
-              proveedorListo={proveedorSmsConfigurado()}
-            />
+            <>
+              <RecordatoriosForm
+                config={recordatorios}
+                empresa={row.nombre_app?.trim() || row.nombre_empresa}
+                proveedorListo={proveedorConfigurado()}
+                canal={canalDesdeEntorno()}
+              />
+              <PruebaRecordatorioForm canal={canalDesdeEntorno()} />
+            </>
           ) : (
             <p className="max-w-xl rounded-xl p-4 text-sm text-muted-foreground ring-1 ring-foreground/10">
-              Recordatorios por SMS: falta aplicar la migración en la base de datos.
+              Recordatorios: falta aplicar la migración en la base de datos.
             </p>
           )}
 

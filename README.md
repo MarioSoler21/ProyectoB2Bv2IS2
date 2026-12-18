@@ -35,7 +35,7 @@ Security en Postgres.
 | App web | Next.js 16 (App Router), React 19, Tailwind, shadcn/ui | Vercel (`pdx1`) |
 | Base de datos, login y fotos | Supabase (Postgres + RLS, Auth, Storage) | Supabase (us-west-2) |
 | Lectura de archivos con IA | Microservicio Node en `servicios/importacion-ia` + Google Gemini | Render (Docker) |
-| SMS de recordatorio | Twilio | — |
+| WhatsApp de recordatorio | Twilio | — |
 | Tareas programadas y monitor | GitHub Actions | GitHub |
 
 ## Cómo correrlo en local

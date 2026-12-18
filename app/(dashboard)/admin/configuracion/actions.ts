@@ -4,7 +4,13 @@ import { revalidatePath } from "next/cache";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, pgErrorState } from "@/lib/admin-action-utils";
+import { getConfigRecordatorios } from "@/lib/data/recordatorios";
+import { getTenant } from "@/lib/data/admin";
+import { armarMensaje, normalizarTelefono } from "@/lib/domain/recordatorio";
+import { mensajeroDesdeEntorno } from "@/lib/infra/mensajeria-twilio";
 import { faltaMigracion } from "@/lib/infra/repo-recordatorios-supabase";
+import { log } from "@/lib/observabilidad/log";
+import { URL_SITIO } from "@/lib/sitio";
 import {
   parseForm,
   recordatoriosSchema,
@@ -116,4 +122,44 @@ export async function actualizarRecordatorios(
 
   revalidatePath("/admin/configuracion");
   return { ok: true };
+}
+
+export type EstadoPrueba = { ok: boolean; error?: string; aviso?: string };
+
+/**
+ * Manda el recordatorio de la empresa a un número, para probar el canal
+ * (WhatsApp o SMS) sin esperar al cron. No queda en el historial de envíos.
+ */
+export async function enviarPruebaRecordatorio(
+  _prev: EstadoPrueba,
+  formData: FormData,
+): Promise<EstadoPrueba> {
+  const tenant = await requireAdmin();
+  const telefono = normalizarTelefono(String(formData.get("telefono") ?? ""));
+  if (!telefono) {
+    return { ok: false, error: "Escribe un celular válido (8 dígitos, o con + y código de país)." };
+  }
+
+  const [row, config] = await Promise.all([getTenant(tenant.id), getConfigRecordatorios(tenant.id)]);
+  const mensajero = mensajeroDesdeEntorno();
+  const texto = armarMensaje(
+    config?.mensaje,
+    {
+      negocio: "Cliente de prueba",
+      empresa: row?.nombre_app?.trim() || row?.nombre_empresa || "Pedidly",
+      enlace: URL_SITIO.toString(),
+    },
+    mensajero.canal,
+  );
+
+  const resultado = await mensajero.enviar(telefono, texto);
+  const canal = mensajero.canal === "whatsapp" ? "WhatsApp" : "SMS";
+  if (!resultado.ok) {
+    log.warn("recordatorios.prueba_fallida", { canal: mensajero.canal });
+    return { ok: false, error: `No salió el ${canal}: ${resultado.error}` };
+  }
+  if (mensajero.simulado) {
+    return { ok: true, aviso: `Simulado: falta configurar Twilio, así que no salió ningún ${canal}.` };
+  }
+  return { ok: true, aviso: `${canal} enviado a ${telefono}.` };
 }

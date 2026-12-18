@@ -38,7 +38,7 @@ C4Context
 
   System_Ext(supabase, "Supabase", "Postgres administrado, autenticación y almacenamiento de fotos")
   System_Ext(gemini, "Google Gemini", "Modelo de IA que lee catálogos en PDF, Word o Excel")
-  System_Ext(twilio, "Twilio", "Envía SMS de recordatorio a los clientes")
+  System_Ext(twilio, "Twilio", "Envía recordatorios por WhatsApp a los clientes")
   System_Ext(erp, "ERP de la distribuidora", "SAP Business One, Odoo o Business Central")
   System_Ext(github, "GitHub Actions", "Dispara las tareas programadas y el monitor de salud")
 
@@ -72,7 +72,7 @@ C4Container
 
   System_Ext(auth, "Supabase Auth y Storage", "Usuarios, JWT con tenant_id en app_metadata; fotos de productos")
   System_Ext(gemini, "Google Gemini", "Convierte PDF, Word o Excel en filas de la plantilla")
-  System_Ext(twilio, "Twilio", "SMS")
+  System_Ext(twilio, "Twilio", "WhatsApp")
   System_Ext(erp, "ERP de la distribuidora", "SAP Business One, Odoo o Business Central (solo lectura)")
 
   Rel(equipo, navegador, "Usa", "HTTPS")
@@ -89,7 +89,7 @@ C4Container
 
 Desde el diagrama original se agregaron tres piezas, cada una por un motivo:
 la lectura con IA salió a un **microservicio** porque es lenta y pesada (y así
-la app no depende de Gemini); los **recordatorios por SMS** y la
+la app no depende de Gemini); los **recordatorios por WhatsApp** y la
 **sincronización con ERP** corren fuera del camino crítico, disparados por
 tareas programadas.
 
